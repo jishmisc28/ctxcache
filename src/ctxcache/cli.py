@@ -75,6 +75,30 @@ def cmd_report(args: argparse.Namespace) -> int:
     else:
         print("\nprefix breaks: 0 (perfect prefix stability)")
 
+    by_call: dict[int, dict[str, Any]] = {}
+    for b in breaks_list:
+        call_num = b.get("call")
+        if isinstance(call_num, int) and call_num not in by_call:
+            by_call[call_num] = b
+
+    header = (
+        "turn  prompt tokens  cached tokens  hit share  cause  "
+        "first changed segment  cost  avoidable tokens"
+    )
+    print(f"\n{header}")
+    for call in ledger.list_calls(session_id):
+        prompt = int(call["read_tokens"]) + int(call["write_tokens"]) + int(call["uncached_tokens"])
+        cached = int(call["read_tokens"])
+        share = f"{(cached / prompt):.3f}" if prompt else "0.000"
+        br = by_call.get(int(call["call_index"]))
+        cause = str(br.get("cause")) if br else ""
+        segment = str(br.get("level")) if br else ""
+        # The ledger has no avoidable-token column. Leave the cell blank.
+        print(
+            f"{call['call_index']}  {prompt}  {cached}  {share}  {cause}  "
+            f"{segment}  {call['cost_usd']}  "
+        )
+
     return 0
 
 

@@ -170,6 +170,15 @@ class Ledger:
                 )
             conn.commit()
 
+    def list_calls(self, session_id: str) -> list[dict[str, Any]]:
+        """Return stored call rows for a session. No prompt text is in this table."""
+        with self._get_connection() as conn:
+            cur = conn.execute(
+                "SELECT * FROM calls WHERE session_id = ? ORDER BY call_index, id",
+                (session_id,),
+            )
+            return [dict(row) for row in cur.fetchall()]
+
     def get_session_summary(self, session_id: str) -> dict[str, Any] | None:
         with self._get_connection() as conn:
             cur = conn.execute("SELECT * FROM sessions WHERE session_id = ?", (session_id,))

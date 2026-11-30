@@ -29,6 +29,20 @@ def test_cli_report(tmp_path: Path, capsys: None) -> None:
 
     exit_code = main(["report", "--session", "test-session-1", "--ledger", str(ledger_file)])
     assert exit_code == 0
+    captured = capsys.readouterr()
+    for column in (
+        "turn",
+        "prompt tokens",
+        "cached tokens",
+        "hit share",
+        "cause",
+        "first changed segment",
+        "cost",
+        "avoidable tokens",
+    ):
+        assert column in captured.out
+    assert "4000" in captured.out
+    assert "0.800" in captured.out
 
 
 def test_cli_diagnose(tmp_path: Path) -> None:
