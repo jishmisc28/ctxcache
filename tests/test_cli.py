@@ -148,6 +148,17 @@ def test_cli_guard(tmp_path: Path) -> None:
     assert exit_code_bad == 1
 
 
+def test_cli_demo(capsys: Any) -> None:
+    exit_code = main(["demo"])
+    assert exit_code == 0
+    captured = capsys.readouterr()
+    assert "volatile_in_prefix" in captured.out
+    assert "tools_reordered" in captured.out
+    assert "history_rewritten" in captured.out
+    assert "simulator $" in captured.out
+    assert "fixed" in captured.out
+
+
 def test_cli_bench() -> None:
     """Verifies that ctxcache bench --report executes and generates report."""
     exit_code = main(["bench", "--report"])
