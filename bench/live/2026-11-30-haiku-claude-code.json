@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-30",
+  "model": "claude-haiku-5-5",
+  "path": "Claude Code CLI 2.1.332, claude -p --output-format json. A thin client forwarded that usage into ctxcache.wrap.",
+  "price_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "price_read_on": "2026-11-30",
+  "prices_per_million": {
+    "input": "0.10",
+    "cache_write_1h": "0.20",
+    "cache_read": "0.01",
+    "output": "0.50"
+  },
+  "note": "The CLI set its own 1-hour cache_control and added its own tokens. About 1,000 of those tokens changed on every call. The raw stdout stayed on the machine that ran Claude Code. The dollars below were recomputed from the reported token fields and the price page, and they matched.",
+  "calls": [
+    {
+      "call": "new clock, safe",
+      "input_tokens": 2,
+      "cache_write_input_tokens": 6224,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 4,
+      "usd": "0.00124700"
+    },
+    {
+      "call": "new clock, optimize",
+      "input_tokens": 2,
+      "cache_write_input_tokens": 1509,
+      "cache_read_input_tokens": 4728,
+      "output_tokens": 4,
+      "usd": "0.00035128",
+      "note": "optimize moved the clock out of the system text. This clock value had not been sent before."
+    }
+  ],
+  "difference_usd": "0.00089572",
+  "session_total_usd": "0.00852512",
+  "session_calls": 17
+}

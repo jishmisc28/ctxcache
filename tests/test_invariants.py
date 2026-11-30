@@ -265,21 +265,22 @@ def test_changes_reported(tmp_path: Path) -> None:
 
 
 def test_usage_reconciles_anthropic() -> None:
-    """INV-06: read + write + uncached equals Anthropic's total input exactly."""
+    """INV-06: input_tokens is the uncached tail. Cache fields are added to it."""
     from ctxcache.adapters.anthropic import parse_anthropic_usage
 
     raw = {
-        "input_tokens": 5000,
-        "cache_read_input_tokens": 3500,
-        "cache_creation_input_tokens": 1000,
-        "output_tokens": 200,
+        "input_tokens": 2,
+        "cache_read_input_tokens": 5208,
+        "cache_creation_input_tokens": 998,
+        "output_tokens": 4,
     }
     usage = parse_anthropic_usage(raw)
-    assert usage.read + usage.write + usage.uncached == raw["input_tokens"]
-    assert usage.read == 3500
-    assert usage.write == 1000
-    assert usage.uncached == 500
-    assert usage.output == 200
+    assert usage.uncached == 2
+    assert usage.read == 5208
+    assert usage.write == 998
+    assert usage.output == 4
+    assert usage.total_input == 6208
+    assert usage.read + usage.write + usage.uncached == usage.total_input
 
 
 def test_usage_reconciles_openai() -> None:

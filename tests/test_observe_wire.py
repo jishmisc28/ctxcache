@@ -125,6 +125,33 @@ def test_observe_anthropic_does_not_inject_a_field(isolated_home: None) -> None:
     assert sent["messages"] is messages
 
 
+def test_observe_returns_live_anthropic_usage(isolated_home: None) -> None:
+    """A real Haiku usage object must not raise after the provider has answered."""
+
+    class Messages:
+        def create(self, **kwargs: Any) -> SimpleNamespace:
+            return SimpleNamespace(
+                usage={
+                    "input_tokens": 2,
+                    "cache_creation_input_tokens": 6207,
+                    "cache_read_input_tokens": 0,
+                    "output_tokens": 4,
+                }
+            )
+
+    class Root:
+        def __init__(self) -> None:
+            self.messages = Messages()
+
+    wrapped = ctxcache.wrap(Root(), mode="observe")
+    response = wrapped.messages.create(
+        model="claude-haiku-5-5",
+        system="rules",
+        messages=[{"role": "user", "content": "ok"}],
+    )
+    assert response.usage["cache_creation_input_tokens"] == 6207
+
+
 def test_observe_gemini_does_not_inject_a_field(isolated_home: None) -> None:
     root = GeminiRoot()
     contents = [{"role": "user", "parts": [{"text": "hello"}]}]

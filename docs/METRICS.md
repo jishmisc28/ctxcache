@@ -44,7 +44,7 @@ $$\text{total\_input} = \text{read} + \text{write} + \text{uncached}$$
   - `input_tokens` $\rightarrow$ `total_input`
   - `cache_read_input_tokens` $\rightarrow$ `read`
   - `cache_creation_input_tokens` $\rightarrow$ `write`
-  - `uncached = input_tokens - read - write`
+  - `uncached = input_tokens`. Cache read and cache write are not inside that field. `total_input = input_tokens + cache_read_input_tokens + cache_creation_input_tokens`.
 - **OpenAI:**
   - `prompt_tokens` $\rightarrow$ `total_input`
   - `prompt_tokens_details.cached_tokens` $\rightarrow$ `read`

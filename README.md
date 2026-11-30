@@ -21,7 +21,9 @@ LIVE, one Kimi K3 session: the standing document, no-cache vs cached cost, the b
 
 [`bench/live/2026-11-12-tools.json`](bench/live/2026-11-12-tools.json) is the tool session: one tool description changed, and the cache-read count on that turn stayed high.
 
-LIVE, 2026-11-30, the same short prompt twice: Nova Micro, Nova Lite, Nova Pro, and Kimi K3 returned a cache read on the second call. gpt-oss returned no cache field, and both of those calls cost **$0.00014265**. A clock on the first line of the Nova Micro prompt dropped the read to 0. Receipt: [`bench/live/2026-11-30-model-proof.json`](bench/live/2026-11-30-model-proof.json). This run cost **$0.00525445**. It is not the 42% simulator figure.
+LIVE, 2026-11-30, the same short prompt twice: Nova Micro, Nova Lite, Nova Pro, and Kimi K3 returned a cache read on the second call. gpt-oss returned no cache field, and both of those calls cost **$0.00014265**. A clock on the first line of the Nova Micro prompt dropped the read to 0. Receipt: [`bench/live/2026-11-30-model-proof.json`](bench/live/2026-11-30-model-proof.json). This run cost **$0.00525445**.
+
+LIVE, the same day, one new clock on a Haiku 5.5 prompt: `safe` cost **$0.00124700** and read 0 cached tokens. `optimize` moved the clock and cost **$0.00035128**, with 4,728 tokens read from cache. That call cost **$0.00089572** less. Claude Code had already turned caching on. Receipt: [`bench/live/2026-11-30-haiku-claude-code.json`](bench/live/2026-11-30-haiku-claude-code.json).
 
 ![CtxCache measured proof](docs/media/ctxcache-cost-proof-preview.gif)
 
@@ -68,7 +70,7 @@ ctxcache scenarios --html ctxcache-scenarios.html
 
 On Amazon Bedrock the Chat Completions URL that answers is `https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions`, and the gpt-oss-120b id is `openai.gpt-oss-120b-1:0`. On 2 Nov 2026 two identical 1,699-token prompts came back with no cached-token field. Optimize mode still moves a clock out of the system message. It does not invent a cache discount the provider did not report.
 
-Nova Micro on the Converse API did return a cache read. Through `ctxcache.wrap` in observe mode, the second identical call reported 3,601 cached input tokens and 6 uncached tokens. The dollar cost is not stated here, because this model has no sourced price in `providers.toml` yet.
+Nova Micro on the Converse API did return a cache read. Through `ctxcache.wrap` in observe mode, the second identical call reported 3,601 cached input tokens and 6 uncached tokens. The priced Nova calls are the 2026-11-30 receipt above.
 
 Optional provider and integration extras:
 ```bash
@@ -98,7 +100,7 @@ response = client.messages.create(
 ```
 
 ### 2. `safe` Mode (Content-Equivalent Stabilization)
-Adds, removes, or modifies no prompt or tool text (claim C-04). Restores the first-seen tool order and injects cache breakpoints/metadata strictly matching provider rules (e.g. Anthropic `cache_control` breakpoints, OpenAI cache keys).
+Adds, removes, or modifies no prompt or tool text (claim C-04). Restores the first-seen tool order. On OpenAI it can set `prompt_cache_key`. It does not write Anthropic `cache_control` blocks.
 
 ```python
 client = ctxcache.wrap(Anthropic(), mode="safe")
