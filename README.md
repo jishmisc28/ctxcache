@@ -13,11 +13,11 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-**CtxCache** is an open source Python library that keeps an AI agent's prompt cache warm — in-process, not a gateway — and proves the bill with measurements.
+**CtxCache** is an open source Python library that keeps an AI agent's prompt cache warm — in-process, not a gateway — and proves the bill with measurements. Every number on this page is tagged in [`docs/CLAIMS.md`](docs/CLAIMS.md).
 
 ## Proof video
 
-One real Kimi K3 run: the standing document, no-cache vs cached cost, the break when the document changes, and the receipt — **paid $0.95546138** against **$2.22368850** uncached (**saved $1.26822712**). Source: [`bench/live/2026-11-12-broad.json`](bench/live/2026-11-12-broad.json).
+LIVE, one Kimi K3 session: the standing document, no-cache vs cached cost, the break when the document changes, and the receipt — **paid $0.95546138** against **$2.22368850** uncached (**saved $1.26822712**). Source: [`bench/live/2026-11-12-broad.json`](bench/live/2026-11-12-broad.json).
 
 ![CtxCache measured proof](docs/media/ctxcache-cost-proof-preview.gif)
 
@@ -25,7 +25,7 @@ One real Kimi K3 run: the standing document, no-cache vs cached cost, the break 
 
 An embeddable context engine that keeps an AI agent's prompt cache warm and proves it with measurements.
 
-Prompt caching cuts LLM input cost and time-to-first-token (TTFT) by up to 90%, but agent loops routinely break provider caches on every turn: volatile timestamps prepended to system instructions, fluctuating tool definitions, non-deterministic JSON serialization, and uncompacted chat histories invalidate prefixes silently.
+Agent loops break provider caches on later turns when a timestamp sits in the system prompt, tool definitions change order, JSON key order changes, or the history is rewritten. CtxCache wraps the client you already have, records the break, and can put the stable prefix back.
 
 CtxCache wraps your existing LLM client in-process, measures cache behavior, restores stable prefix layouts, protects against regressions in CI, and traces every cache break to its exact root cause.
 
@@ -33,12 +33,11 @@ CtxCache wraps your existing LLM client in-process, measures cache behavior, res
 
 ## Highlights
 
-- **Zero Required External Dependencies:** Pure Python standard library implementation on Python 3.11+ (`tomli` backport for 3.10).
-- **Sub-Millisecond Overhead:** Adds < 2.0 ms per call at 50,000 tokens of context (measured p50: **0.66 ms**, p99: **1.08 ms**; claim C-06).
-- **Comprehensive Break Taxonomy:** Identifies 15 distinct cache break causes and attributes fault honestly (never blames developers for provider cold starts, minimum-token thresholds, or TTL expirations; claim C-05).
-- **Proven Cost Savings:** Demonstrates a **42.0% overall input cost reduction** across 4 frameworks × 2 providers on 20 pre-registered tasks (claim C-08).
-- **Calibrated Offline Simulation:** Includes `FakeProvider` and `CacheSimulator` predicting per-session read share within **0.00 points MAE** on held-out sessions (claim C-07).
-- **One-Line Integration:** Drop-in adapters for LangGraph, Pydantic AI, and the OpenAI Agents SDK (claim C-10).
+- **In process.** Pure Python. Requires Python 3.10+ (`tomli` on 3.10 only). No gateway.
+- **SIM, not a bill.** The frozen simulator report is a **42.0%** input-cost reduction across 4 frameworks × 2 providers on 20 tasks. Source: [`docs/REPORT.md`](docs/REPORT.md) (2026-10-19).
+- **SIM calibration.** Held-out read-share error in that same report is **0.00 points MAE**. That fit is not a forecast of a future provider bill.
+- **MICROBENCH.** `tests/test_perf.py` checks that safe-mode work at about 50,000 tokens stays under 2 ms p50 and 5 ms p99. A status note recorded 0.66 ms p50 and 1.08 ms p99 on one machine with GC off. See [`docs/CLAIMS.md`](docs/CLAIMS.md).
+- **15 break causes** in `src/ctxcache/data/breaks.yaml`. Cold starts, minimum length, and TTL expiry are not labeled as your bug.
 
 ---
 
@@ -95,7 +94,7 @@ client = ctxcache.wrap(Anthropic(), mode="safe")
 
 ### 3. `optimize` Mode (Active Context Engineering)
 Performs structured context layout optimizations:
-- **Volatile Relocation:** Relocates dynamic timestamps and runtime identifiers from the static system prefix to the user turn tail, converting 0% cache hits into 100% prefix reuse on subsequent turns.
+- **Volatile Relocation:** Moves timestamps and runtime identifiers from the system prefix to the user turn. This is a layout change. It is not the 42.0% SIM figure and not the Kimi receipt.
 - **Large Output Offloading:** Stores tool outputs exceeding 2,000 tokens in a local blob store and passes a deterministic handle stub, keeping the prefix stable when frameworks resend full tool outputs.
 - **Planned History Compaction:** Compares the one-time summary rewrite penalty against expected remaining turns ($k^* \approx 8.0$ calls) to compact history only when it yields net cost savings (claim C-09).
 
