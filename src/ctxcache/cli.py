@@ -241,6 +241,58 @@ def cmd_guard(args: argparse.Namespace) -> int:
         return 0
 
 
+def cmd_check(args: argparse.Namespace) -> int:
+    """Run a command against a local trace directory and fail on a new prefix break.
+
+    Exit codes:
+    0  at least one call, no user-caused prefix break
+    1  a user-caused prefix break was recorded
+    2  the command exited non-zero
+    3  no calls were recorded (allowed with --allow-empty)
+    """
+    import subprocess
+    import tempfile
+
+    from ctxcache.guard import is_user_caused
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        env = dict(os.environ)
+        env["CTXCACHE_TRACE_DIR"] = tmp_dir
+        env["CTXCACHE_HOME"] = tmp_dir
+        res = subprocess.run(args.run, shell=True, env=env)
+        if res.returncode != 0:
+            print(f"ctxcache check: command exited {res.returncode}")
+            return 2
+
+        calls = 0
+        user_breaks: list[dict[str, Any]] = []
+        for trace_file in Path(tmp_dir).glob("*.jsonl"):
+            with open(trace_file, encoding="utf-8") as handle:
+                for line in handle:
+                    if not line.strip():
+                        continue
+                    calls += 1
+                    call = json.loads(line)
+                    for item in call.get("breaks", []):
+                        cause = str(item.get("cause", ""))
+                        caused = item.get("user_caused")
+                        if caused is None:
+                            caused = is_user_caused(cause)
+                        if caused:
+                            user_breaks.append(item)
+
+        if calls == 0 and not args.allow_empty:
+            print("ctxcache check: no calls recorded")
+            return 3
+        if user_breaks:
+            print(f"ctxcache check: {len(user_breaks)} user-caused prefix break(s)")
+            for item in user_breaks:
+                print(f"  {item.get('cause', '')}  {item.get('level', '')}")
+            return 1
+        print(f"ctxcache check: {calls} call(s), no user-caused prefix break")
+        return 0
+
+
 def cmd_bench(args: argparse.Namespace) -> int:
     """Run benchmark suite and generate Cache Efficiency Report."""
     cwd = Path.cwd()
@@ -318,6 +370,28 @@ def main(argv: list[str] | None = None) -> int:
     p_guard.add_argument("--baseline", default=None, help="Directory or file with baseline traces")
     p_guard.add_argument("--run", required=True, help="Command to run agent test suite")
 
+    # check
+    p_check = subparsers.add_parser(
+        "check",
+        help="Run a command on the local fake provider and fail on a user-caused prefix break",
+        description=(
+            "Runs COMMAND with CTXcache_HOME and CTXcache_TRACE_DIR pointed at an empty directory. "
+            "The command should call ctxcache.wrap around ctxcache.testing.FakeProvider so no "
+            "network is used. "
+            "Exit 0: calls recorded and no user-caused prefix break. "
+            "Exit 1: a user-caused prefix break (tool reorder, volatile system text, "
+            "rewritten history, or another user-caused cause). "
+            "Exit 2: the command exited non-zero. "
+            "Exit 3: no calls recorded. Pass --allow-empty to allow that."
+        ),
+    )
+    p_check.add_argument("--run", required=True, help="Command to run")
+    p_check.add_argument(
+        "--allow-empty",
+        action="store_true",
+        help="Exit 0 when the command records no calls",
+    )
+
     # demo
     subparsers.add_parser(
         "demo",
@@ -351,6 +425,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_replay(args)
     elif args.command == "guard":
         return cmd_guard(args)
+    elif args.command == "check":
+        return cmd_check(args)
     elif args.command == "demo":
         return cmd_demo(args)
     elif args.command == "scenarios":

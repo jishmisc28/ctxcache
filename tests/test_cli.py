@@ -173,6 +173,19 @@ def test_cli_demo(capsys: Any) -> None:
     assert "fixed" in captured.out
 
 
+def test_cli_check_clean_and_regression() -> None:
+    root = Path(__file__).resolve().parents[1]
+    clean = root / "tests" / "fixtures" / "check_clean.py"
+    broken = root / "tests" / "fixtures" / "check_reorder.py"
+    assert main(["check", "--run", f"{sys.executable} {clean}"]) == 0
+    assert main(["check", "--run", f"{sys.executable} {broken}"]) == 1
+
+
+def test_cli_check_empty_fails_unless_allowed() -> None:
+    assert main(["check", "--run", "true"]) == 3
+    assert main(["check", "--run", "true", "--allow-empty"]) == 0
+
+
 def test_cli_bench() -> None:
     """Verifies that ctxcache bench --report executes and generates report."""
     exit_code = main(["bench", "--report"])
