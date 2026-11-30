@@ -46,8 +46,10 @@ CtxCache wraps your existing LLM client in-process, measures cache behavior, res
 ## Installation
 
 ```bash
-pip install ctxcache
+pip install "ctxcache @ git+https://github.com/jishmisc28/ctxcache.git@v0.4.0"
 ```
+
+PyPI still serves 0.3.0. That upload does not contain `ctxcache demo`. Use the command above until 0.4.0 is on PyPI.
 
 Run this first. No API key and no network. The prices are the simulator, not a provider bill.
 
