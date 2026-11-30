@@ -307,7 +307,7 @@ class WrappedMethod:
                 recorded_changes=recorded_changes,
             )
 
-        self._finalize_call(
+        self._finalize_quietly(
             response,
             args=args,
             kwargs=kwargs,

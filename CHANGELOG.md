@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- Anthropic `input_tokens` is the uncached tail. A cache read no longer raises after the provider has answered.
+- A recording error on a normal call returns the provider response.
+- `safe` mode does not write Anthropic `cache_control`. The README says so.
+- The README records the one Haiku clock comparison from 2026-11-30.
+
 ## 0.4.0
 
 - `ctxcache demo` runs offline: three named cache breaks, a simulator price, then the fix.
