@@ -49,7 +49,13 @@ CtxCache wraps your existing LLM client in-process, measures cache behavior, res
 pip install ctxcache
 ```
 
-See four cache failures without an API key. The prices are the simulator, not a provider bill.
+Run this first. No API key and no network. The prices are the simulator, not a provider bill.
+
+```bash
+ctxcache demo
+```
+
+The same offline prices, four named cases:
 
 ```bash
 ctxcache scenarios

@@ -235,6 +235,14 @@ def cmd_bench(args: argparse.Namespace) -> int:
     return 0 if summary.get("gate_verified", False) else 1
 
 
+def cmd_demo(_args: argparse.Namespace) -> int:
+    """Run the offline demo. No API key and no network."""
+    from ctxcache.demo import render_demo
+
+    sys.stdout.write(render_demo())
+    return 0
+
+
 def cmd_scenarios(args: argparse.Namespace) -> int:
     """Print the four offline scenarios. Optionally write the HTML page."""
     from ctxcache.scenarios import render_html, run_scenarios
@@ -286,6 +294,12 @@ def main(argv: list[str] | None = None) -> int:
     p_guard.add_argument("--baseline", default=None, help="Directory or file with baseline traces")
     p_guard.add_argument("--run", required=True, help="Command to run agent test suite")
 
+    # demo
+    subparsers.add_parser(
+        "demo",
+        help="Offline demo: three cache breaks, then the fix (no API key)",
+    )
+
     # scenarios
     p_scenarios = subparsers.add_parser(
         "scenarios",
@@ -313,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_replay(args)
     elif args.command == "guard":
         return cmd_guard(args)
+    elif args.command == "demo":
+        return cmd_demo(args)
     elif args.command == "scenarios":
         return cmd_scenarios(args)
     elif args.command == "bench":
