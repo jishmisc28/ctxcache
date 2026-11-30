@@ -6,7 +6,7 @@ Tracks live provider calls, token totals, and spend against approved budget (D-0
 
 - **Approved M0 + Contract Test Budget:** $25.00
 - **Approved GTM Budget:** $30.00
-- **Total Spent to Date:** $0.98023148 priced. One Claude Haiku 4.5 call is listed in tokens only, because that model has no price row.
+- **Total Spent to Date:** $0.98548593 priced. One Claude Haiku 4.5 call is listed in tokens only, because that model has no price row.
 
 ## Spend Log
 
@@ -39,6 +39,17 @@ Tracks live provider calls, token totals, and spend against approved budget (D-0
 | 2026-11-12 | 43269713464 | short probe | us.moonshotai.kimi-k3 | 103 | 0 | 32 | 0.00086790 | 0.00997610 |
 | 2026-11-12 | 43269713464 | agent session, 7 turns | us.moonshotai.kimi-k3 | 672725 | 480390 read, 192159 written | 224 | 0.95546138 | 0.96543748 |
 | 2026-11-12 | 43269713464 | agent session, 7 turns | amazon.nova-pro-v1:0 | 100853 | 72006 read, 28804 written | 112 | 0.01479400 | 0.98023148 |
+| 2026-11-30 | model-proof | same short prompt, call 1 | amazon.nova-micro-v1:0 | 847 | 0 read, 841 written | 2 | 0.00000049 | 0.98023197 |
+| 2026-11-30 | model-proof | same short prompt, call 2 | amazon.nova-micro-v1:0 | 847 | 841 | 2 | 0.00000785 | 0.98023982 |
+| 2026-11-30 | model-proof | clock on the first line | amazon.nova-micro-v1:0 | 871 | 0 read, 865 written | 2 | 0.00000049 | 0.98024031 |
+| 2026-11-30 | model-proof | same short prompt, call 1 | amazon.nova-lite-v1:0 | 847 | 0 read, 841 written | 3 | 0.00000108 | 0.98024139 |
+| 2026-11-30 | model-proof | same short prompt, call 2 | amazon.nova-lite-v1:0 | 847 | 841 | 3 | 0.00001370 | 0.98025509 |
+| 2026-11-30 | model-proof | same short prompt, call 1 | amazon.nova-pro-v1:0 | 847 | 0 read, 841 written | 3 | 0.00001440 | 0.98026949 |
+| 2026-11-30 | model-proof | same short prompt, call 2 | amazon.nova-pro-v1:0 | 847 | 841 | 3 | 0.00018260 | 0.98045209 |
+| 2026-11-30 | model-proof | same short prompt, no cache field | openai.gpt-oss-120b-1:0 | 919 | 0 (field absent) | 8 | 0.00014265 | 0.98059474 |
+| 2026-11-30 | model-proof | same short prompt, no cache field | openai.gpt-oss-120b-1:0 | 919 | 0 (field absent) | 8 | 0.00014265 | 0.98073739 |
+| 2026-11-30 | model-proof | same short prompt, call 1, write at 1.25x | us.moonshotai.kimi-k3 | 944 | 0 read, 937 written | 16 | 0.00415223 | 0.98488962 |
+| 2026-11-30 | model-proof | same short prompt, call 2 | us.moonshotai.kimi-k3 | 944 | 937 | 16 | 0.00059631 | 0.98548593 |
 
 The second identical 1,699-token gpt-oss prompt returned the same usage as the first. No `cached_tokens` field was present. A clock prefixed to that prompt changed the billed input from 1,699 to 1,716. `DeepSeek-V3.1` (`deepseek.v3-v1:0` and `deepseek.v3.1`) was rejected as an invalid model id on this key.
 
@@ -51,6 +62,8 @@ On 2026-11-12 run `43261384508` sent one agent session: the same long instructio
 On 2026-11-12 run `43269713464` raised the cap to $5 and called the models this account can actually run. Kimi K3 wrote 96,078 tokens, then read them on the next five questions. The seventh turn changed the instructions and the read went back to 0. That session cost $0.95546138 against an uncached bill of $2.22368850. Nova Pro did the same shape at 14,401 cached tokens and cost $0.01479400. Claude again asked for the Anthropic use-case form. GPT-5.4, GPT-5.5, GPT-5.6 Luna, Grok 4.6, and Grok 4.7 returned HTTP 403. The per-turn counts are in `bench/live/2026-11-12-broad.json`. This run added $0.97112328.
 
 The same day, a tool session kept that checkpoint on the instructions and sent three tools. The first two attempts were rejected by Nova with HTTP 424, an invalid tool sequence, after the cache had been written. Those calls cost $0.00078748. Run `43264643293` then completed six turns on Nova Micro and Nova Lite. Turn 1 read the 13,266 tokens written by the first attempt. The sixth turn changed one tool description and the cache read stayed: 13,336 of 13,884 on Nova Micro, and 13,300 of 13,776 on Nova Lite. The per-turn counts are in `bench/live/2026-11-12-tools.json`. This run added $0.00220211.
+
+On 2026-11-30 the same short prompt was sent twice through Bedrock Converse on the `tieot` profile in us-east-1. The calls used the AWS CLI, not `ctxcache.wrap`. Nova Micro, Nova Lite, and Nova Pro each wrote 841 tokens and then read 841. Nova Micro and Nova Lite match the 2026-11-11 probe on those counts. A clock on the first line of the Nova Micro prompt wrote 865 and read 0. Kimi K3 rejects `cachePoint`; without it, the first call wrote 937 tokens at the 1.25× write price ($0.00415223 against an uncached $0.00337920) and the second read 937 ($0.00059631 against $0.00337920). gpt-oss rejected the caching request; without it, both calls cost $0.00014265 and the response had no cache field. Claude Haiku 4.5 was refused until the Anthropic use-case form is submitted. Grok 4.7 is not enabled on this account. The receipt is `bench/live/2026-11-30-model-proof.json`. This run added $0.00525445.
 
 On 2026-11-11 a manual probe under a $1 ceiling called Nova again and tried Claude. Nova Micro's two calls cost $0.00000834 against an uncached pair of $0.00005986. Nova Lite's two calls cost $0.00001478 against $0.00010308. On each second call, 841 of 847 input tokens were a cache read. Claude Haiku 5.5 returned HTTP 403, not enabled for this account. Claude 3 Haiku and Claude 3.5 Haiku returned HTTP 404, end of life. Claude Haiku 4.5 answered once: 3,915 input tokens and no cache write, short of that model's 4,096-token cache minimum. The next Haiku 4.5 call returned HTTP 404 asking for the Anthropic use-case form. No dollar figure is stated for that call.
 

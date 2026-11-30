@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-30",
+  "region": "us-east-1",
+  "aws_profile": "tieot",
+  "api": "bedrock-runtime converse",
+  "client": "aws cli. These calls did not go through ctxcache.wrap.",
+  "price_source": "src/ctxcache/data/providers.toml",
+  "spent_priced_usd": "0.00525445",
+  "prompt": "System text is 'The repository rule is stable. ' repeated 140 times. User text is 'Reply with the single word ok.'",
+  "results": [
+    {
+      "model": "amazon.nova-micro-v1:0",
+      "cache_checkpoint": true,
+      "calls": [
+        {
+          "call": "stable-1",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 0,
+          "cache_write_input_tokens": 841,
+          "output_tokens": 2,
+          "usd": "0.00000049",
+          "uncached_baseline_usd": "0.00002993"
+        },
+        {
+          "call": "stable-2",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 841,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2,
+          "usd": "0.00000785",
+          "uncached_baseline_usd": "0.00002993"
+        },
+        {
+          "call": "clock",
+          "note": "The system text starts with 'Current time: 2026-11-30T23:50:00'.",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 0,
+          "cache_write_input_tokens": 865,
+          "output_tokens": 2,
+          "usd": "0.00000049",
+          "uncached_baseline_usd": "0.00003077"
+        }
+      ]
+    },
+    {
+      "model": "amazon.nova-lite-v1:0",
+      "cache_checkpoint": true,
+      "calls": [
+        {
+          "call": "stable-1",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 0,
+          "cache_write_input_tokens": 841,
+          "output_tokens": 3,
+          "usd": "0.00000108",
+          "uncached_baseline_usd": "0.00005154"
+        },
+        {
+          "call": "stable-2",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 841,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3,
+          "usd": "0.00001370",
+          "uncached_baseline_usd": "0.00005154"
+        }
+      ]
+    },
+    {
+      "model": "amazon.nova-pro-v1:0",
+      "cache_checkpoint": true,
+      "calls": [
+        {
+          "call": "stable-1",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 0,
+          "cache_write_input_tokens": 841,
+          "output_tokens": 3,
+          "usd": "0.00001440",
+          "uncached_baseline_usd": "0.00068720"
+        },
+        {
+          "call": "stable-2",
+          "input_tokens": 6,
+          "cache_read_input_tokens": 841,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3,
+          "usd": "0.00018260",
+          "uncached_baseline_usd": "0.00068720"
+        }
+      ]
+    },
+    {
+      "model": "us.moonshotai.kimi-k3",
+      "cache_checkpoint": false,
+      "note": "This model rejects cachePoint. maxTokens is 16 because the model rejects a lower cap. The first call costs more than its uncached baseline because the price row charges a cache write at 1.25x.",
+      "calls": [
+        {
+          "call": "stable-1",
+          "input_tokens": 7,
+          "cache_read_input_tokens": 0,
+          "cache_write_input_tokens": 937,
+          "output_tokens": 16,
+          "usd": "0.00415223",
+          "uncached_baseline_usd": "0.00337920"
+        },
+        {
+          "call": "stable-2",
+          "input_tokens": 7,
+          "cache_read_input_tokens": 937,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 16,
+          "usd": "0.00059631",
+          "uncached_baseline_usd": "0.00337920"
+        }
+      ]
+    },
+    {
+      "model": "openai.gpt-oss-120b-1:0",
+      "cache_checkpoint": false,
+      "note": "A request with cachePoint was refused. These two calls omit it. The response usage has no cache-read field and no cache-write field.",
+      "calls": [
+        {
+          "call": "stable-1",
+          "input_tokens": 919,
+          "cache_read_input_tokens": null,
+          "cache_write_input_tokens": null,
+          "output_tokens": 8,
+          "usd": "0.00014265",
+          "uncached_baseline_usd": "0.00014265"
+        },
+        {
+          "call": "stable-2",
+          "input_tokens": 919,
+          "cache_read_input_tokens": null,
+          "cache_write_input_tokens": null,
+          "output_tokens": 8,
+          "usd": "0.00014265",
+          "uncached_baseline_usd": "0.00014265"
+        }
+      ]
+    }
+  ],
+  "blocked": [
+    {
+      "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "result": "ResourceNotFoundException: Anthropic use-case details have not been submitted for this account."
+    },
+    {
+      "model": "us.xai.grok-4.7",
+      "result": "AccessDeniedException: model is not available for this account."
+    }
+  ]
+}
