@@ -1,0 +1,99 @@
+
+{
+  "milestone": "M4",
+  "gate_verified": true,
+  "overall_savings_pct": 42.0,
+  "calibration_holdout_mae_points": 0.0,
+  "report_matrix": {
+    "gemini": {
+      "custom_loop": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.015606,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.00928,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 40.5
+      },
+      "pydantic_ai": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.015606,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.00928,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 40.5
+      },
+      "openai_agents_sdk": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.015606,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.00928,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 40.5
+      },
+      "langgraph": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.015606,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.00928,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 40.5
+      }
+    },
+    "openai": {
+      "custom_loop": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.320125,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.185397,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 42.1
+      },
+      "pydantic_ai": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.320125,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.185397,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 42.1
+      },
+      "openai_agents_sdk": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.320125,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.185397,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 42.1
+      },
+      "langgraph": {
+        "tasks_tested": 20,
+        "stock_read_share_pct": 0.0,
+        "stock_cost_usd": 0.320125,
+        "stock_pass_rate_pct": 100.0,
+        "opt_read_share_pct": 48.9,
+        "opt_cost_usd": 0.185397,
+        "opt_pass_rate_pct": 100.0,
+        "cost_saving_pct": 42.1
+      }
+    }
+  },
+  "cause_counts": {
+    "volatile_in_prefix": 160
+  },
+  "report_file": "/Users/jishmisc_pro/Documents/hearth/docs/REPORT.md"
+}
+
+[VERIFICATION PASSED] M4 Benchmark Gate: VERIFIED
