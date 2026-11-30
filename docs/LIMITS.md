@@ -2,7 +2,7 @@
 
 What this repository does not prove.
 
-**Observe is checked on the kwargs object, not on wire bytes.** `tests/test_invariants.py` `test_observe_passthrough_bytes` asserts the mock client receives the same `messages` object and the same marker object. `tests/test_chat_optimize.py` `test_wrap_observe_leaves_chat_messages_unchanged` asserts the message list is equal after observe. Neither test reads the HTTP body a provider SDK would serialize later. Wire-byte coverage is T-01 and is not done.
+**Observe is checked on the dict passed into the client method.** `tests/test_observe_wire.py` fails if `mode="observe"` adds a field, including `prompt_cache_key`, on an OpenAI-shaped client, an Anthropic-shaped client, a Gemini-shaped client, or Bedrock Converse. Nested message objects stay the same object. `session_id` is removed before the client sees the call. OpenAI, Anthropic, and Gemini SDKs serialize that dict later; those later bytes are not compared. Bedrock Converse builds the JSON in `src/ctxcache/bedrock_converse.py`, and the same test compares that body. A key outside `system`, `messages`, `inferenceConfig`, and `toolConfig` is not in that JSON.
 
 **OpenAI and Anthropic keys are not assumed.** Live rows that exist are in `docs/BENCH.md`. Models that returned no cache field, or that were not called, are not a savings result.
 
