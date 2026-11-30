@@ -55,6 +55,8 @@ Run this first. No API key and no network. The prices are the simulator, not a p
 ctxcache demo
 ```
 
+A CI job can run `ctxcache check` the same way, with no API key. The workflow file is [`examples/github-action/workflow.yml`](examples/github-action/workflow.yml).
+
 The same offline prices, four named cases:
 
 ```bash

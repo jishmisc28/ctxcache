@@ -1,0 +1,16 @@
+# Example only. Copy the job into your own workflow.
+# ctxcache check runs the command locally. It does not call a provider.
+name: ctxcache
+"on":
+  push:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ctxcache
+      - name: Fail on a user-caused prefix break
+        run: ctxcache check --run "python your_agent_check.py"
