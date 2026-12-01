@@ -1,25 +1,31 @@
 # CtxCache
 
-```
-  ____ _______  ______    _    ____ _   _ _____ 
- / ___|_   _\ \/ / ___|  / \  / ___| | | | ____|
-| |     | |  \  / |     / _ \| |   | |_| |  _|  
-| |___  | |  /  \ |___ / ___ \ |___|  _  | |___ 
- \____| |_| /_/\_\____/_/   \_\____|_| |_|_____|
-```
-
 [![CI](https://github.com/jishmisc28/ctxcache/actions/workflows/ci.yml/badge.svg)](https://github.com/jishmisc28/ctxcache/actions)
 [![PyPI version](https://img.shields.io/pypi/v/ctxcache.svg)](https://pypi.org/project/ctxcache/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-**CtxCache** is an open source Python library that keeps an AI agent's prompt cache warm — in-process, not a gateway — and proves the bill with measurements. Every number on this page is tagged in [`docs/CLAIMS.md`](docs/CLAIMS.md). What is not proven is in [`docs/LIMITS.md`](docs/LIMITS.md).
+CtxCache wraps the LLM client you already have, in process. It records how much of each prompt was served from cache, names the break when a prefix changes, and can put a stable layout back. It is not a proxy. Every number on this page is in [`docs/CLAIMS.md`](docs/CLAIMS.md). What is not proven is in [`docs/LIMITS.md`](docs/LIMITS.md).
 
-## Proof video
+```bash
+pip install ctxcache
+ctxcache demo
+```
 
-LIVE, one Kimi K3 session: the standing document, no-cache vs cached cost, the break when the document changes, and the receipt — **paid $0.95546138** against **$2.22368850** uncached (**saved $1.26822712**). Source: [`bench/live/2026-11-12-broad.json`](bench/live/2026-11-12-broad.json).
+The demo needs no API key and no network. The prices it prints are SIM, from the simulator, not a provider bill.
 
-[`bench/live/2026-11-12-tools.json`](bench/live/2026-11-12-tools.json) is the tool session: one tool description changed, and the cache-read count on that turn stayed high.
+From a clone, the test command is:
+
+```bash
+pip install -e ".[dev]"
+pytest -q -m "not contract"
+```
+
+## Measured without the wrapper
+
+These calls did not go through `ctxcache.wrap`, or the provider cache was set by something else.
+
+One Kimi K3 session paid **$0.95546138** against **$2.22368850** uncached. Receipt: [`bench/live/2026-11-12-broad.json`](bench/live/2026-11-12-broad.json). The tool session is [`bench/live/2026-11-12-tools.json`](bench/live/2026-11-12-tools.json).
 
 The same short prompt, sent twice: Nova Micro, Nova Lite, Nova Pro, and Kimi K3 returned a cache read on the second call. gpt-oss returned no cache field, and both of those calls cost **$0.00014265**. A clock on the first line of the Nova Micro prompt dropped the read to 0. Receipt: [`bench/live/2026-11-30-model-proof.json`](bench/live/2026-11-30-model-proof.json). This run cost **$0.00525445**.
 
@@ -36,43 +42,21 @@ Receipts: [`bench/live/2026-11-30-haiku-claude-code.json`](bench/live/2026-11-30
 
 On Codex, `gpt-6-luna`, `gpt-5.6-terra`, and `gpt-5.6-luna` kept the same cached-token count when a clock was added to the user text. Receipt: [`bench/live/2026-12-01-codex-models.json`](bench/live/2026-12-01-codex-models.json).
 
-A later Sonnet pair through `safe` put `cache_control` on the dict. `claude -p` takes a plain string, so the marker never left. The API recorded 0 tokens on the 5-minute tier and read 2,806 tokens from the CLI's own 1-hour cache on both calls. Receipt: [`bench/live/2026-12-01-sonnet-marker.json`](bench/live/2026-12-01-sonnet-marker.json).
+A later Sonnet pair put `cache_control` on the dict. `claude -p` takes a plain string, so the marker never left. The API recorded 0 tokens on the 5-minute tier and read **2,806** tokens from the CLI's own 1-hour cache on both calls. The pair cost **$0.0084532**. Receipt: [`bench/live/2026-12-01-sonnet-marker.json`](bench/live/2026-12-01-sonnet-marker.json).
 
-![CtxCache measured proof](docs/media/ctxcache-cost-proof-preview.gif)
+## SIM
 
-[Full MP4 (~81s)](docs/media/ctxcache-cost-proof.mp4) · [Release download](https://github.com/jishmisc28/ctxcache/releases/download/proof-video/ctxcache-cost-proof.mp4) · [Live session write-up](docs/REPORT.md)
+The frozen simulator report is a **42.0%** input-cost reduction across 4 frameworks × 2 providers on 20 tasks. Source: [`docs/REPORT.md`](docs/REPORT.md). Held-out read-share error in that report is **0.00 points MAE**. That fit is not a forecast of a provider bill.
 
-An embeddable context engine that keeps an AI agent's prompt cache warm and proves it with measurements.
+`tests/test_perf.py` checks that safe-mode work at about 50,000 tokens stays under 2 ms p50 and 5 ms p99. A status note recorded 0.66 ms p50 and 1.08 ms p99 on one machine with GC off. See [`docs/CLAIMS.md`](docs/CLAIMS.md).
 
-Agent loops break provider caches on later turns when a timestamp sits in the system prompt, tool definitions change order, JSON key order changes, or the history is rewritten. CtxCache wraps the client you already have, records the break, and can put the stable prefix back.
-
-CtxCache wraps your existing LLM client in-process, measures cache behavior, restores stable prefix layouts, protects against regressions in CI, and traces every cache break to its exact root cause.
+There are **15** break causes in `src/ctxcache/data/breaks.yaml`. Cold starts, minimum length, and TTL expiry are not labeled as your bug.
 
 ---
 
-## Highlights
+## Also
 
-- **In process.** Pure Python. Requires Python 3.10+ (`tomli` on 3.10 only). No gateway.
-- **SIM, not a bill.** The frozen simulator report is a **42.0%** input-cost reduction across 4 frameworks × 2 providers on 20 tasks. Source: [`docs/REPORT.md`](docs/REPORT.md) (2026-10-19).
-- **SIM calibration.** Held-out read-share error in that same report is **0.00 points MAE**. That fit is not a forecast of a future provider bill.
-- **MICROBENCH.** `tests/test_perf.py` checks that safe-mode work at about 50,000 tokens stays under 2 ms p50 and 5 ms p99. A status note recorded 0.66 ms p50 and 1.08 ms p99 on one machine with GC off. See [`docs/CLAIMS.md`](docs/CLAIMS.md).
-- **15 break causes** in `src/ctxcache/data/breaks.yaml`. Cold starts, minimum length, and TTL expiry are not labeled as your bug.
-
----
-
-## Installation
-
-```bash
-pip install ctxcache
-```
-
-Run this first. No API key and no network. The prices are the simulator, not a provider bill.
-
-```bash
-ctxcache demo
-```
-
-A CI job can run `ctxcache check` the same way, with no API key. The workflow file is [`examples/github-action/workflow.yml`](examples/github-action/workflow.yml).
+A CI job can run `ctxcache check` with no API key. The workflow file is [`examples/github-action/workflow.yml`](examples/github-action/workflow.yml).
 
 The same offline prices, four named cases:
 
@@ -113,7 +97,7 @@ response = client.messages.create(
 ```
 
 ### 2. `safe` Mode (Content-Equivalent Stabilization)
-Adds, removes, or modifies no prompt or tool text (claim C-04). Restores the first-seen tool order. On OpenAI it can set `prompt_cache_key`. On Anthropic it writes one `cache_control` marker on the system block. The system words stay the same. Observe writes neither.
+Adds, removes, or modifies no prompt or tool text (claim C-04). Restores the first-seen tool order. On OpenAI it sets `prompt_cache_key` only when you pass `session_id`. Callers who omit it do not share one key. On Anthropic it writes one `cache_control` marker on the system block. The system words stay the same. Observe writes neither.
 
 ```python
 client = ctxcache.wrap(Anthropic(), mode="safe")
