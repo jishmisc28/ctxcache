@@ -23,7 +23,18 @@ LIVE, one Kimi K3 session: the standing document, no-cache vs cached cost, the b
 
 The same short prompt, sent twice: Nova Micro, Nova Lite, Nova Pro, and Kimi K3 returned a cache read on the second call. gpt-oss returned no cache field, and both of those calls cost **$0.00014265**. A clock on the first line of the Nova Micro prompt dropped the read to 0. Receipt: [`bench/live/2026-11-30-model-proof.json`](bench/live/2026-11-30-model-proof.json). This run cost **$0.00525445**.
 
-One new clock on a Haiku 5.5 prompt: `safe` cost **$0.00124700** and read 0 cached tokens. `optimize` moved the clock and cost **$0.00035128**, with 4,728 tokens read from cache. That call cost **$0.00089572** less. Claude Code had already turned caching on. Receipt: [`bench/live/2026-11-30-haiku-claude-code.json`](bench/live/2026-11-30-haiku-claude-code.json).
+A new clock left in the system prompt, then the same clock after `optimize` moved it. Claude Code had already turned caching on. The library's share of this table is the move.
+
+| Model | Clock left in place | Clock moved | Less |
+|---|---:|---:|---:|
+| Haiku 5.5 | $0.00124700 | $0.00035128 | $0.00089572 |
+| Sonnet 5.5 | $0.0152880 | $0.0062605 | $0.0090275 |
+| Opus 5.5 | $0.0305200 | $0.0124810 | $0.0180390 |
+| Fable 5.2 | $0.0609920 | $0.0244330 | $0.0365590 |
+
+Receipts: [`bench/live/2026-11-30-haiku-claude-code.json`](bench/live/2026-11-30-haiku-claude-code.json), [`bench/live/2026-12-01-claude-models.json`](bench/live/2026-12-01-claude-models.json). The twelve Sonnet, Opus, and Fable calls cost **$0.2850687** together.
+
+On Codex, `gpt-6-luna`, `gpt-5.6-terra`, and `gpt-5.6-luna` kept the same cached-token count when a clock was added to the user text. Receipt: [`bench/live/2026-12-01-codex-models.json`](bench/live/2026-12-01-codex-models.json).
 
 ![CtxCache measured proof](docs/media/ctxcache-cost-proof-preview.gif)
 
@@ -100,7 +111,7 @@ response = client.messages.create(
 ```
 
 ### 2. `safe` Mode (Content-Equivalent Stabilization)
-Adds, removes, or modifies no prompt or tool text (claim C-04). Restores the first-seen tool order. On OpenAI it can set `prompt_cache_key`. It does not write Anthropic `cache_control` blocks.
+Adds, removes, or modifies no prompt or tool text (claim C-04). Restores the first-seen tool order. On OpenAI it can set `prompt_cache_key`. On Anthropic it writes one `cache_control` marker on the system block. The system words stay the same. Observe writes neither.
 
 ```python
 client = ctxcache.wrap(Anthropic(), mode="safe")

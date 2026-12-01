@@ -39,6 +39,31 @@ logger = logging.getLogger(__name__)
 _CTXCACHE_ONLY = frozenset({"session_id"})
 
 
+def _mark_anthropic_system(provider: str, mod_kwargs: dict[str, Any], plan: Any) -> str | None:
+    """Put one cache_control marker on the Anthropic system text.
+
+    The system words stay the same. A string system becomes one text block so
+    the marker has somewhere to sit. A system the caller already marked is left
+    alone. Observe never reaches this function.
+    """
+    if provider != "anthropic" or not plan.should_cache or not plan.breakpoints:
+        return None
+    system = mod_kwargs.get("system")
+    if not system:
+        return None
+    ttl = "1h" if plan.breakpoints[0].ttl_seconds >= 3600 else "5m"
+    marker = {"type": "ephemeral", "ttl": ttl}
+    if isinstance(system, str):
+        mod_kwargs["system"] = [{"type": "text", "text": system, "cache_control": marker}]
+        return ttl
+    if isinstance(system, list) and system and isinstance(system[-1], dict):
+        if "cache_control" in system[-1]:
+            return None
+        system[-1] = {**system[-1], "cache_control": marker}
+        return ttl
+    return None
+
+
 class WrappedMethod:
     """Intercepts client creation calls to measure, protect, and trace prompt caching."""
 
@@ -219,6 +244,15 @@ class WrappedMethod:
         )
         if plan.should_cache and plan.prompt_cache_key:
             mod_kwargs["prompt_cache_key"] = plan.prompt_cache_key
+        ttl = _mark_anthropic_system(self.provider, mod_kwargs, plan)
+        if ttl is not None:
+            changes_list.append(
+                {
+                    "kind": "cache_control_added",
+                    "ttl": ttl,
+                    "details": "Marked the Anthropic system block for prompt caching",
+                }
+            )
 
         return mod_kwargs, breaks_list, changes_list
 

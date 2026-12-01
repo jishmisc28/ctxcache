@@ -6,6 +6,8 @@ What this repository does not prove.
 
 **OpenAI and Anthropic keys are not assumed.** Live rows that exist are in `docs/BENCH.md`. Models that returned no cache field, or that were not called, are not a savings result.
 
+**The Claude prices in the README were taken while Claude Code set `cache_control`.** `safe` and `optimize` now write that marker on an Anthropic system block. A live run with this version's marker has not been recorded yet.
+
 **The 0.00 MAE is a fit to traces this repo generated.** `docs/REPORT.md` records that error on held-out simulator sessions. It does not forecast a production bill.
 
 **Optimize can move text.** In optimize mode a timestamp or other volatile string can leave the system prefix and land on the user turn. Safe mode does not do that. The move is a layout change, recorded as an action, not a claim that the model saw the same bytes.
