@@ -36,6 +36,8 @@ Receipts: [`bench/live/2026-11-30-haiku-claude-code.json`](bench/live/2026-11-30
 
 On Codex, `gpt-6-luna`, `gpt-5.6-terra`, and `gpt-5.6-luna` kept the same cached-token count when a clock was added to the user text. Receipt: [`bench/live/2026-12-01-codex-models.json`](bench/live/2026-12-01-codex-models.json).
 
+A later Sonnet pair through `safe` put `cache_control` on the dict. `claude -p` takes a plain string, so the marker never left. The API recorded 0 tokens on the 5-minute tier and read 2,806 tokens from the CLI's own 1-hour cache on both calls. Receipt: [`bench/live/2026-12-01-sonnet-marker.json`](bench/live/2026-12-01-sonnet-marker.json).
+
 ![CtxCache measured proof](docs/media/ctxcache-cost-proof-preview.gif)
 
 [Full MP4 (~81s)](docs/media/ctxcache-cost-proof.mp4) · [Release download](https://github.com/jishmisc28/ctxcache/releases/download/proof-video/ctxcache-cost-proof.mp4) · [Live session write-up](docs/REPORT.md)
