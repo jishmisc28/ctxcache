@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- `safe` and `optimize` write one Anthropic `cache_control` marker on the system block. The system text stays the same. `observe` does not write it.
+- README records the Sonnet, Opus, and Fable clock prices, and the Codex runs where a clock left the cached-token count unchanged.
+
 ## 0.4.1
 
 - Anthropic `input_tokens` is the uncached tail. A cache read no longer raises after the provider has answered.

@@ -125,6 +125,44 @@ def test_observe_anthropic_does_not_inject_a_field(isolated_home: None) -> None:
     assert sent["messages"] is messages
 
 
+def test_safe_anthropic_marks_the_system_block(isolated_home: None) -> None:
+    """Safe keeps the system words and adds one cache_control marker."""
+
+    class AnthropicMessages:
+        def __init__(self) -> None:
+            self.sent: list[dict[str, Any]] = []
+
+        def create(self, **kwargs: Any) -> SimpleNamespace:
+            self.sent.append(kwargs)
+            return SimpleNamespace(
+                usage={
+                    "input_tokens": 2,
+                    "cache_creation_input_tokens": 0,
+                    "cache_read_input_tokens": 0,
+                    "output_tokens": 1,
+                }
+            )
+
+    class AnthropicRoot:
+        def __init__(self) -> None:
+            self.messages = AnthropicMessages()
+
+    root = AnthropicRoot()
+    system = "Current time: 2026-12-01T00:30:00\nThe repository rule is stable."
+    wrapped = ctxcache.wrap(root, mode="optimize")
+    wrapped.messages.create(
+        model="claude-sonnet-5-5",
+        system=system,
+        messages=[{"role": "user", "content": "ok"}],
+    )
+    sent = root.messages.sent[0]
+    block = sent["system"][0]
+    assert block["text"] == "The repository rule is stable."
+    assert "Current time:" not in block["text"]
+    assert block["cache_control"] == {"type": "ephemeral", "ttl": "5m"}
+    assert sent["messages"][0]["content"] != "ok"
+
+
 def test_observe_returns_live_anthropic_usage(isolated_home: None) -> None:
     """A real Haiku usage object must not raise after the provider has answered."""
 

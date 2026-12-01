@@ -1,0 +1,12 @@
+{
+  "path": "Codex CLI exec, first turn.completed usage. Not ctxcache.wrap.",
+  "note": "A clock on the first line of the user text left the cached token count unchanged. The cached tokens are Codex's own prefix. No dollar figure is stated.",
+  "runs": [
+    {"model": "gpt-6-luna", "run": "stable", "input_tokens": 23036, "cached_input_tokens": 7424, "cache_write_input_tokens": 0, "output_tokens": 5},
+    {"model": "gpt-6-luna", "run": "clock", "input_tokens": 23414, "cached_input_tokens": 7424, "cache_write_input_tokens": 0, "output_tokens": 5},
+    {"model": "gpt-5.6-terra", "run": "stable", "input_tokens": 23219, "cached_input_tokens": 6912, "cache_write_input_tokens": 0, "output_tokens": 5},
+    {"model": "gpt-5.6-terra", "run": "clock", "input_tokens": 23230, "cached_input_tokens": 6912, "cache_write_input_tokens": 0, "output_tokens": 5},
+    {"model": "gpt-5.6-luna", "run": "stable", "input_tokens": 21807, "cached_input_tokens": 6144, "cache_write_input_tokens": 0, "output_tokens": 5},
+    {"model": "gpt-5.6-luna", "run": "clock", "input_tokens": 21818, "cached_input_tokens": 6144, "cache_write_input_tokens": 0, "output_tokens": 5}
+  ]
+}

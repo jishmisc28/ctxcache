@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ctxcache"
-version = "0.4.1"
+version = "0.4.2"
 description = "Embeddable context engine that keeps an AI agent's prompt cache warm and proves it with measurements."
 readme = "README.md"
 requires-python = ">=3.10"
