@@ -6,7 +6,7 @@ What this repository does not prove.
 
 **OpenAI and Anthropic keys are not assumed.** Live rows that exist are in `docs/BENCH.md`. Models that returned no cache field, or that were not called, are not a savings result.
 
-**The Claude prices in the README were taken while Claude Code set `cache_control`.** `safe` and `optimize` now write that marker on an Anthropic system block. A live run with this version's marker has not been recorded yet.
+**The Claude prices in the README were taken while Claude Code set `cache_control`.** `safe` and `optimize` write that marker on the system block inside this process. On Sonnet, through `claude -p`, the marker was on the dict and absent from the CLI command. The API recorded `ephemeral_5m_input_tokens` 0 and a 1-hour write. Both calls read 2,806 tokens from a cache that was already warm. Receipt: `bench/live/2026-12-01-sonnet-marker.json`. That read is not this library's marker.
 
 **The 0.00 MAE is a fit to traces this repo generated.** `docs/REPORT.md` records that error on held-out simulator sessions. It does not forecast a production bill.
 
