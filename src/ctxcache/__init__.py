@@ -11,7 +11,7 @@ from ctxcache import memory, policies, tools
 from ctxcache.exceptions import CtxCacheError, CtxCachePrefixBreak
 from ctxcache.trace import TraceRecorder, get_trace_recorder
 
-__version__ = "0.3.0"
+__version__ = "0.4.3"
 __all__ = [
     "wrap",
     "session",

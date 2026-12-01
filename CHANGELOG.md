@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+
+- `__version__` matches the package version.
+- The README leads with install and demo. Measurements that did not go through the wrapper are in their own section. The 42% figure stays in the SIM section.
+- An accounting error after the provider answers is logged and does not raise.
+- OpenAI `prompt_cache_key` is sent only when the caller passes `session_id`.
+
 ## 0.4.2
 
 - `safe` and `optimize` write one Anthropic `cache_control` marker on the system block. The system text stays the same. `observe` does not write it.

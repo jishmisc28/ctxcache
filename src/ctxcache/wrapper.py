@@ -92,7 +92,10 @@ class WrappedMethod:
         self._first_seen_tools_order: dict[str, list[dict[str, Any]]] = {}
 
     def _process_safe_request(
-        self, kwargs: dict[str, Any], session_id: str
+        self,
+        kwargs: dict[str, Any],
+        session_id: str,
+        cache_key_session: str | None = None,
     ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
         """Safe mode request processing:
 
@@ -239,7 +242,7 @@ class WrappedMethod:
             provider=self.provider,
             segments=segments,
             expected_calls=expected_calls,
-            session_id=session_id,
+            session_id=cache_key_session,
             expected_pause=expected_pause,
         )
         if plan.should_cache and plan.prompt_cache_key:
@@ -269,7 +272,9 @@ class WrappedMethod:
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         self._call_counter += 1
         call_idx = self._call_counter
-        session_id = str(kwargs.get("session_id", "default"))
+        explicit_session = kwargs.get("session_id")
+        session_id = str(explicit_session) if explicit_session else "default"
+        cache_key_session = str(explicit_session) if explicit_session else None
 
         send_kwargs = kwargs
         recorded_breaks: list[dict[str, Any]] = []
@@ -281,7 +286,7 @@ class WrappedMethod:
         elif self.mode in ("safe", "optimize"):
             try:
                 send_kwargs, recorded_breaks, recorded_changes = self._process_safe_request(
-                    kwargs, session_id
+                    kwargs, session_id, cache_key_session
                 )
             except CtxCachePrefixBreak:
                 raise

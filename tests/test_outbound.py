@@ -80,6 +80,73 @@ def test_openai_create_still_receives_prompt_cache_key(
     assert sent.get("prompt_cache_key") == "ctxcache:oa-1"
 
 
+def test_openai_without_session_id_sends_no_cache_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
+
+    class ChatCompletions:
+        def __init__(self) -> None:
+            self.kwargs: dict[str, Any] | None = None
+
+        def create(self, **kwargs: Any) -> SimpleNamespace:
+            self.kwargs = kwargs
+            return SimpleNamespace(usage={"prompt_tokens": 5, "completion_tokens": 1})
+
+    class _Chat:
+        def __init__(self) -> None:
+            self.completions = ChatCompletions()
+
+    class Client:
+        def __init__(self) -> None:
+            self.chat = _Chat()
+
+    client = Client()
+    wrapped = ctxcache.wrap(client, mode="safe")
+    response = wrapped.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": "Hello"}],
+    )
+    sent = client.chat.completions.kwargs
+    assert response.usage["prompt_tokens"] == 5
+    assert sent is not None
+    assert "prompt_cache_key" not in sent
+
+
+def test_accounting_error_still_returns_the_response(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
+
+    def boom(_usage: Any) -> Any:
+        raise ValueError("parser failed after the provider answered")
+
+    monkeypatch.setattr("ctxcache.wrapper.parse_anthropic_usage", boom)
+
+    class AnthropicMessages:
+        def create(self, **kwargs: Any) -> SimpleNamespace:
+            return SimpleNamespace(
+                marker="kept",
+                usage={
+                    "input_tokens": 2,
+                    "cache_read_input_tokens": 0,
+                    "cache_creation_input_tokens": 0,
+                    "output_tokens": 1,
+                },
+            )
+
+    class AnthropicRoot:
+        def __init__(self) -> None:
+            self.messages = AnthropicMessages()
+
+    wrapped = ctxcache.wrap(AnthropicRoot(), mode="observe")
+    response = wrapped.messages.create(
+        model="claude-haiku-5-5",
+        messages=[{"role": "user", "content": "ok"}],
+    )
+    assert response.marker == "kept"
+
+
 def test_contents_parts_become_one_message() -> None:
     messages = contents_as_messages(
         [{"role": "user", "parts": [{"text": "Hello"}, {"text": "there"}]}]
