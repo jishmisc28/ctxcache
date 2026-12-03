@@ -1,4 +1,4 @@
-"""SQLite facts store and temporal superseding model for CtxCache memory (BUILD_HANDBOOK §5.7, INV-12)."""
+"""SQLite facts store and temporal superseding model for CtxCache memory."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Prompt cache planner: breakpoints, TTL, and cache key planning (BUILD_HANDBOOK §5.3, §5.4, INV-11)."""
+"""Prompt cache planner: breakpoints, TTL, and cache key planning."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class CachePlan:
 
 
 class TTLOptimizer:
-    """Predicts inter-call gaps and chooses between 5-minute and 1-hour TTL (BUILD_HANDBOOK §5.4).
+    """Predicts inter-call gaps and chooses between 5-minute and 1-hour TTL.
 
     Break-even rule (§5.4):
     For a stable prefix of P tokens with k expected gaps longer than 5 minutes before session ends:

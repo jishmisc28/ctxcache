@@ -1,4 +1,4 @@
-"""CtxCache Memory subsystem: temporal structured facts with cache-friendly placement (BUILD_HANDBOOK §5.7)."""
+"""CtxCache Memory subsystem: temporal structured facts with cache-friendly placement."""
 
 from __future__ import annotations
 

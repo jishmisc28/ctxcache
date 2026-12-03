@@ -1,4 +1,4 @@
-"""OpenTelemetry instrumentation for prompt caching spans (BUILD_HANDBOOK §4.1, D-10)."""
+"""OpenTelemetry instrumentation for prompt caching spans."""
 
 from __future__ import annotations
 

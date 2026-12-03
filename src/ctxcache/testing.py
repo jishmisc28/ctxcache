@@ -1,4 +1,4 @@
-"""FakeProvider and test mock harness for CtxCache prompt caching (BUILD_HANDBOOK §5.9, §11)."""
+"""FakeProvider and test mock harness for CtxCache prompt caching."""
 
 from __future__ import annotations
 
@@ -219,7 +219,7 @@ class FakeModelsEndpoint:
 
 
 class FakeProvider:
-    """Mock provider executing calls through the cache simulator without network requests (BUILD_HANDBOOK §5.9).
+    """Mock provider executing calls through the cache simulator without network requests.
 
     Supports:
     - Anthropic: client.messages.create()
@@ -235,7 +235,7 @@ class FakeProvider:
             elif provider == "openai":
                 model = "gpt-4o"
             else:
-                model = "claude-3-5-sonnet"
+                model = "claude-sonnet-4-5"
         self.model = model
         self.simulator = CacheSimulator(provider=provider, model=model)
         self.call_count = 0

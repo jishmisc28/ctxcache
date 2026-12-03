@@ -1,4 +1,4 @@
-"""LangChain integration alias for CtxCache prompt caching (BUILD_HANDBOOK §4.2, §6.1)."""
+"""LangChain integration alias for CtxCache prompt caching."""
 
 from __future__ import annotations
 

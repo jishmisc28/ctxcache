@@ -1,4 +1,4 @@
-"""Convenience memory recall and pinning functions (BUILD_HANDBOOK §5.7)."""
+"""Convenience memory recall and pinning functions."""
 
 from __future__ import annotations
 

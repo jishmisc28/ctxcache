@@ -1,4 +1,4 @@
-"""Planned history compaction economics and scheduling (BUILD_HANDBOOK §5.6)."""
+"""Planned history compaction economics and scheduling."""
 
 from __future__ import annotations
 

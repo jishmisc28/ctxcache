@@ -1,4 +1,4 @@
-"""SQLite summary ledger for session and call metrics (BUILD_HANDBOOK §4.1, INV-09)."""
+"""SQLite summary ledger for session and call metrics."""
 
 from __future__ import annotations
 

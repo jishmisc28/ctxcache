@@ -1,4 +1,4 @@
-"""Switch-or-stay model router evaluating cost and context retention (BUILD_HANDBOOK §5.8).
+"""Switch-or-stay model router evaluating cost and context retention.
 
 Evaluates whether to stay on current model, switch models, or delegate sub-tasks
 using closed-form break-even economics and exact Decimal arithmetic (INV-13).
@@ -39,7 +39,7 @@ def calculate_break_even_n(
 ) -> Decimal | None:
     """Calculate the closed-form threshold calls n* where switching to B pays back.
 
-    Formula (BUILD_HANDBOOK §5.8):
+    Formula:
         q = p_B / p_A
         If q >= 1: switching never saves money (returns None).
         If q < 1: n* = (q * w) / (r * (1 - q))
@@ -73,7 +73,7 @@ def evaluate_route(
 ) -> RouteDecision:
     """Evaluate whether to stay, switch, or delegate using exact Decimal pricing (INV-13).
 
-    Rules (BUILD_HANDBOOK §5.8):
+    Rules:
     1. Switching to model B writes cold prefix at B's write price on call 1.
     2. Later calls on B read from cache at B's read price.
     3. If target is more expensive (q >= 1), switching never saves money -> verdict is 'stay'.

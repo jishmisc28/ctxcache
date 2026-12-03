@@ -1,4 +1,4 @@
-"""CtxCache command-line interface (BUILD_HANDBOOK §6.2)."""
+"""CtxCache command-line interface."""
 
 from __future__ import annotations
 
@@ -337,6 +337,43 @@ def cmd_scenarios(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """Static scan of a Python codebase for prompt-cache breaks (no API key)."""
+    from ctxcache.doctor import scan_path
+
+    target = Path(args.path)
+    if not target.exists():
+        print(f"Error: Path '{target}' does not exist.")
+        return 2
+
+    files_scanned, findings = scan_path(target)
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "path": str(target),
+                    "files_scanned": files_scanned,
+                    "findings": [f.to_dict() for f in findings],
+                },
+                indent=2,
+            )
+        )
+    else:
+        print(f"ctxcache doctor: scanned {files_scanned} Python file(s) in {target}")
+        if not findings:
+            print("  0 cache-break patterns found.")
+        else:
+            print(f"  {len(findings)} potential prompt-cache break(s) found:\n")
+            for f in findings:
+                print(f"  {f.file}:{f.line}  [{f.rule}]")
+                print(f"    {f.message}")
+                print(f"    fix: {f.fix}")
+
+    if findings and not args.no_fail:
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ctxcache", description="CtxCache context engine CLI")
     subparsers = parser.add_subparsers(dest="command")
@@ -415,6 +452,28 @@ def main(argv: list[str] | None = None) -> int:
         "--report", action="store_true", help="Generate/freeze Cache Efficiency Report"
     )
 
+    # doctor
+    p_doctor = subparsers.add_parser(
+        "doctor",
+        help="Scan Python files for prompt-cache breaks (clock in system prompt, unstable tool order, unsorted JSON)",
+    )
+    p_doctor.add_argument(
+        "path",
+        nargs="?",
+        default=".",
+        help="File or directory to scan (default: current directory)",
+    )
+    p_doctor.add_argument(
+        "--json",
+        action="store_true",
+        help="Output findings as JSON",
+    )
+    p_doctor.add_argument(
+        "--no-fail",
+        action="store_true",
+        help="Exit 0 even when findings are reported",
+    )
+
     args = parser.parse_args(argv)
 
     if args.command == "report":
@@ -433,6 +492,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_scenarios(args)
     elif args.command == "bench":
         return cmd_bench(args)
+    elif args.command == "doctor":
+        return cmd_doctor(args)
     else:
         parser.print_help()
         return 0

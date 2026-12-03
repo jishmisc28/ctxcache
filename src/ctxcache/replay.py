@@ -1,4 +1,4 @@
-"""Replay CLI and trace evaluation engine (BUILD_HANDBOOK §5.9, §6.2, M4)."""
+"""Replay CLI and trace evaluation engine."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""CtxCache built-in tools for context offloading (BUILD_HANDBOOK §5.5)."""
+"""CtxCache built-in tools for context offloading."""
 
 from __future__ import annotations
 

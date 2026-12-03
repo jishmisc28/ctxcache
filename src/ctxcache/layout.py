@@ -1,4 +1,4 @@
-"""Prompt layout optimization and volatile relocation (BUILD_HANDBOOK §5.1, INV-05)."""
+"""Prompt layout optimization and volatile relocation."""
 
 from __future__ import annotations
 

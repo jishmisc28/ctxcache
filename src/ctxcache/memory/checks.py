@@ -1,4 +1,4 @@
-"""Write checks and safety guards for CtxCache memory (BUILD_HANDBOOK §5.7, M5)."""
+"""Write checks and safety guards for CtxCache memory."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class MemoryWriteError(ValueError):
 
 
 def validate_fact_write(value: str) -> None:
-    """Validate fact value against size, secrets, and instruction-injection rules (BUILD_HANDBOOK §5.7)."""
+    """Validate fact value against size, secrets, and instruction-injection rules."""
     # 1. Size check
     if len(value) > MAX_FACT_VALUE_LENGTH:
         raise MemoryWriteError(

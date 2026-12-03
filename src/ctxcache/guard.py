@@ -1,4 +1,4 @@
-"""Prefix guard and break taxonomy (BUILD_HANDBOOK §5.2, INV-10)."""
+"""Prefix guard and break taxonomy."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 from ctxcache.exceptions import CtxCachePrefixBreak
 from ctxcache.fingerprint import fingerprint_message
 
-# Taxonomy of cause codes and user attribution (BUILD_HANDBOOK §5.2, INV-10)
+# Taxonomy of cause codes and user attribution
 # INV-10: below_minimum, short_session, ttl_expired, and provider_miss are NEVER user-caused.
 CAUSE_ATTRIBUTION: dict[str, bool] = {
     "below_minimum": False,
@@ -65,7 +65,7 @@ def classify_break_cause(
     ttl_seconds: float,
     provider_read_tokens: int | None = None,
 ) -> BreakEvent | None:
-    """Classifies divergence between calls strictly in precedence order (BUILD_HANDBOOK §5.2)."""
+    """Classifies divergence between calls strictly in precedence order."""
     # 1. below_minimum
     if total_tokens < min_prefix_tokens:
         return BreakEvent(
