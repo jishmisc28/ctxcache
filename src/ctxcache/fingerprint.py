@@ -1,4 +1,4 @@
-"""Deterministic per-message fingerprints and rolling segment hashes (BUILD_HANDBOOK §5.1, INV-03)."""
+"""Deterministic per-message fingerprints and rolling segment hashes."""
 
 from __future__ import annotations
 

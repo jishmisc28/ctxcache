@@ -1,4 +1,4 @@
-"""Five stability classes and request segmentation (BUILD_HANDBOOK §2.4)."""
+"""Five stability classes and request segmentation."""
 
 from __future__ import annotations
 

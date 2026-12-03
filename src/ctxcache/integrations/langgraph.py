@@ -1,4 +1,4 @@
-"""LangGraph and LangChain middleware for CtxCache prompt caching (BUILD_HANDBOOK §6.1, M3)."""
+"""LangGraph and LangChain middleware for CtxCache prompt caching."""
 
 from __future__ import annotations
 
@@ -11,12 +11,15 @@ from ctxcache.trace import TraceRecorder, get_trace_recorder
 
 
 class CtxCacheMiddleware:
-    """LangGraph middleware / callback interceptor for prompt caching.
+    """LangGraph state middleware for prompt-prefix stability.
 
     - Restores first-seen tool order across graph executions.
     - Relocates volatile timestamps and session markers in optimize mode.
-    - Enforces append-only message history and detects prefix breaks.
-    - Adds provider cache_control breakpoints where appropriate.
+    - Detects prefix breaks via PrefixGuard.
+
+    Note: This middleware operates on LangGraph state dicts and does not write
+    provider-specific cache_control markers. To attach provider cache markers on
+    the wire, wrap the underlying LLM SDK client with ``ctxcache.wrap(client)``.
     """
 
     def __init__(
@@ -110,6 +113,7 @@ class CtxCacheMiddleware:
             ts=time.time(),
         )
 
+        self._last_clean_tools = clean_tools
         return new_system, new_msgs, changes
 
     def __call__(self, state: dict[str, Any]) -> dict[str, Any]:
@@ -129,6 +133,8 @@ class CtxCacheMiddleware:
         new_state["messages"] = opt_msgs
         if opt_sys:
             new_state["system"] = opt_sys
+        if tools is not None:
+            new_state["tools"] = self._last_clean_tools
         if changes:
             new_state["_ctxcache_changes"] = changes
 

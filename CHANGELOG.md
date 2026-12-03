@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4
+
+- Added `ctxcache doctor [path]` static AST scanner for clocks in system prompts, unstable tool ordering, and `json.dumps` without `sort_keys=True` (no API key required).
+- Fixed `ctxcache.integrations.openai_agents.set_default_openai_client` to forward the wrapped client to `agents.set_default_openai_client`.
+- Fixed `CtxCacheMiddleware` (LangGraph) to persist restored first-seen tool order back into `state["tools"]` and removed the inaccurate `cache_control` docstring claim.
+- Replaced retired `claude-3-5-sonnet-20241022` model IDs with `claude-sonnet-4-5`, added current Anthropic model pricing entries, and locked README examples to CI tests.
+- Removed internal planning folders and root HTML exports from the public repository and tightened the README to lead with `ctxcache doctor .` and live clock-move results.
+
 ## 0.4.3
 
 - `__version__` matches the package version.

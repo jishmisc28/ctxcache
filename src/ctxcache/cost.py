@@ -133,7 +133,7 @@ def compute_call_cost(
 ) -> CallCost:
     """Compute exact cost in USD for a single call and its uncached baseline (INV-13).
 
-    Formula (BUILD_HANDBOOK §5.3):
+    Formula:
     call_cost = p_in * (r * read + w * write + uncached) + p_out * output
     uncached_baseline = p_in * (read + write + uncached) + p_out * output
     """

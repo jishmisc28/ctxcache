@@ -78,7 +78,7 @@ def create_app() -> Any:
         async def sse_event_stream() -> AsyncIterator[str]:
             with ctxcache.session(name=req.session_id, record=True):
                 stream = wrapped_client.create(
-                    model="claude-3-5-sonnet",
+                    model="claude-sonnet-4-5",
                     messages=messages,
                     stream=True,
                     session_id=req.session_id,

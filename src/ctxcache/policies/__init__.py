@@ -1,4 +1,4 @@
-"""Policy implementations for CtxCache context optimization (BUILD_HANDBOOK §5).
+"""Policy implementations for CtxCache context optimization.
 
 Re-exports relocation, offloading, compaction, and routing policies.
 """

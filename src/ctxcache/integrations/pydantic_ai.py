@@ -1,4 +1,4 @@
-"""Pydantic AI integration adapter for CtxCache prompt caching (BUILD_HANDBOOK §6.1, M3)."""
+"""Pydantic AI integration adapter for CtxCache prompt caching."""
 
 from __future__ import annotations
 

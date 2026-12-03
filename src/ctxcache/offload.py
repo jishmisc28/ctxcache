@@ -1,4 +1,4 @@
-"""Context offloading for large tool results in optimize mode (BUILD_HANDBOOK §5.5)."""
+"""Context offloading for large tool results in optimize mode."""
 
 from __future__ import annotations
 

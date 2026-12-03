@@ -141,3 +141,41 @@ def test_openai_agents_sdk_adapter_mini_suite(tmp_path: Path) -> None:
         assert resp is not None
 
     assert raw_client.call_count == 3
+
+
+def test_openai_agents_registers_wrapped_client_with_sdk(monkeypatch: Any) -> None:
+    """Verifies set_default_openai_client forwards the wrapped client to agents.set_default_openai_client."""
+    import sys
+    import types
+
+    from ctxcache.wrapper import WrappedClientProxy
+
+    captured: dict[str, Any] = {}
+    fake_agents = types.ModuleType("agents")
+
+    def fake_setter(client: Any, use_for_tracing: bool = False) -> None:
+        captured["client"] = client
+        captured["use_for_tracing"] = use_for_tracing
+
+    fake_agents.set_default_openai_client = fake_setter  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "agents", fake_agents)
+
+    raw_client = MockModelClient()
+    returned = set_default_openai_client(raw_client, mode="safe", use_for_tracing=True)
+
+    assert isinstance(returned, WrappedClientProxy)
+    assert captured["client"] is returned
+    assert captured["use_for_tracing"] is True
+
+
+def test_langgraph_middleware_restores_first_seen_tool_order_in_state() -> None:
+    """Verifies CtxCacheMiddleware writes the restored first-seen tool order back into state['tools']."""
+    middleware = CtxCacheMiddleware(mode="safe", session_id="tool-order-test")
+    tools_turn_1 = [{"name": "search"}, {"name": "calculator"}, {"name": "read_file"}]
+    tools_turn_2 = [{"name": "read_file"}, {"name": "search"}, {"name": "calculator"}]
+
+    out1 = middleware({"system": "Static system", "messages": [{"role": "user", "content": "hi"}], "tools": tools_turn_1})
+    out2 = middleware({"system": "Static system", "messages": [{"role": "user", "content": "next"}], "tools": tools_turn_2})
+
+    assert [t["name"] for t in out1["tools"]] == ["search", "calculator", "read_file"]
+    assert [t["name"] for t in out2["tools"]] == ["search", "calculator", "read_file"]
