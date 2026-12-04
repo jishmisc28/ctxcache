@@ -5,15 +5,19 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-**In-process prompt-cache stabilization for LLM agents.** CtxCache wraps the SDK client you already use—no proxy, no gateway—to catch silent prefix breaks, restore first-seen tool order, and relocate volatile timestamps out of your system prompt.
-
-## Try it on your own code (no API key)
+A changing timestamp in a system prompt breaks prefix caching; moving it to the user turn cut a Claude Haiku 5.5 run from $0.00124700 to $0.00035128 (with Claude Code cache_control already set, isolating the relocation; receipt: bench/live/2026-12-01-claude-models.json).
 
 ```bash
-pip install ctxcache
-ctxcache doctor .     # Scan your Python files for clocks in system prompts, unstable tool order, unsorted JSON
-ctxcache demo         # Offline demo of three cache breaks and fixes (simulated prices)
+pip install ctxcache && ctxcache doctor .
 ```
+
+```python
+client = ctxcache.wrap(client, mode="observe")
+```
+
+It leaves outbound bytes unchanged and records cache read, write, uncached token counts and break causes to `~/.ctxcache/ledger.sqlite`.
+
+CtxCache only wraps in-process Python SDK clients and does not proxy external HTTP traffic or cut cost on static prompts.
 
 ## Wrap your client
 
