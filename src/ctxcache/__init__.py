@@ -7,15 +7,16 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Literal, TypeVar
 
-from ctxcache import memory, policies, tools
+from ctxcache import examples, memory, policies, tools
 from ctxcache.exceptions import CtxCacheError, CtxCachePrefixBreak
 from ctxcache.trace import TraceRecorder, get_trace_recorder
 
-__version__ = "0.4.4"
+__version__ = "0.4.5"
 __all__ = [
     "wrap",
     "session",
     "volatile",
+    "examples",
     "tools",
     "memory",
     "policies",

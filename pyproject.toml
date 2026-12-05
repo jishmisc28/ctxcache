@@ -4,11 +4,21 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ctxcache"
-version = "0.4.4"
-description = "Embeddable context engine that keeps an AI agent's prompt cache warm and proves it with measurements."
+version = "0.4.5"
+description = "In-process prompt-cache stabilization for LLM agents (Anthropic, OpenAI, AWS Bedrock, Gemini) without a proxy or gateway."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
+keywords = [
+    "llm",
+    "prompt-caching",
+    "prefix-cache",
+    "ai-agents",
+    "anthropic",
+    "openai",
+    "bedrock",
+    "finops",
+]
 authors = [
     { name = "Abhranshu Bagchi", email = "abhranshu.bagchi@gmail.com" }
 ]
@@ -20,10 +30,19 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
     "tomli>=1.1.0;python_version<'3.11'",
 ]
+
+[project.urls]
+Homepage = "https://github.com/jishmisc28/ctxcache"
+Repository = "https://github.com/jishmisc28/ctxcache"
+Issues = "https://github.com/jishmisc28/ctxcache/issues"
+Paper = "https://doi.org/10.5281/zenodo.24462335"
 
 [project.optional-dependencies]
 gemini = [
