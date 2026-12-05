@@ -5,59 +5,215 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-**In-process prompt-cache stabilization for LLM agents.** CtxCache wraps the SDK client you already use—no proxy, no gateway—to catch silent prefix breaks, restore first-seen tool order, and relocate volatile timestamps out of your system prompt.
+One changing timestamp in your system prompt makes every call miss the provider's prompt cache. ctxcache fixes that inside your Python process with one line, no proxy. CtxCache is an in-process Python library for teams running LLM agents who want provider prompt caching to actually hit, without deploying a proxy or gateway.
 
-## Try it on your own code (no API key)
+## Measured savings (live receipts)
+
+Every number below is generated from tracked JSON receipts by `scripts/build_savings_table.py`:
+
+| Model | Turns | Setup | Cost before | Cost after | Cost / 1,000 calls | Saved % | Receipt |
+|---|---|---|---:|---:|---:|---:|---|
+| Claude Haiku 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.00124700 | $0.00035128 | $1.25 -> $0.35 | 71.8% | [2026-11-30-haiku-claude-code.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-11-30-haiku-claude-code.json) |
+| Claude Sonnet 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0152880 | $0.0062605 | $15.29 -> $6.26 | 59.0% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
+| Claude Opus 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0305200 | $0.0124810 | $30.52 -> $12.48 | 59.1% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
+| Claude Fable 5.2 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0609920 | $0.0244330 | $60.99 -> $24.43 | 59.9% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
+| Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.01044700 | $3.06 -> $1.04 | 65.8% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
+
+*Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
+
+![CtxCache 10-turn live Bedrock Nova Pro demo: cache misses turned into 3,738-token cache hits](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-demo.gif)
+
+## Quickstart (see a miss turn into a cache hit)
+
+Install CtxCache:
 
 ```bash
 pip install ctxcache
-ctxcache doctor .     # Scan your Python files for clocks in system prompts, unstable tool order, unsorted JSON
-ctxcache demo         # Offline demo of three cache breaks and fixes (simulated prices)
 ```
 
-## Wrap your client
+Each example uses `ctxcache.examples.LONG_SYSTEM` (~2,400 tokens, above provider cache minimums) with a changing timestamp in the system prompt across two calls. Run once without `ctxcache.wrap` to see `cache_read = 0`, then wrap your client to see call 2 hit the cache.
+
+### AWS Bedrock (Converse API)
+
+```bash
+export AWS_BEARER_TOKEN_BEDROCK="..."
+```
+
+```python
+import os
+import ctxcache
+from ctxcache.bedrock_converse import BedrockConverse
+from ctxcache.examples import LONG_SYSTEM
+
+raw = BedrockConverse(
+    endpoint="https://bedrock-runtime.us-east-1.amazonaws.com",
+    api_key=os.environ["AWS_BEARER_TOKEN_BEDROCK"],
+)
+
+# Before: without ctxcache.wrap (every call misses cache)
+for i in range(1, 3):
+    r = raw.create(
+        model="amazon.nova-pro-v1:0",
+        system=[
+            {"text": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
+            {"cachePoint": {"type": "default"}},
+        ],
+        messages=[{"role": "user", "content": [{"text": f"Reply OK {i}."}]}],
+        inferenceConfig={"maxTokens": 16},
+    )
+    print(f"no-wrap call {i} cache_read:", r.usage.get("cacheReadInputTokens", 0))
+
+# After: one line with ctxcache.wrap (call 2 hits cache)
+client = ctxcache.wrap(raw, mode="optimize")
+for i in range(1, 3):
+    r = client.create(
+        model="amazon.nova-pro-v1:0",
+        session_id="demo-session",
+        system=[
+            {"text": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
+            {"cachePoint": {"type": "default"}},
+        ],
+        messages=[{"role": "user", "content": [{"text": f"Reply OK {i}."}]}],
+        inferenceConfig={"maxTokens": 16},
+    )
+    print(f"wrapped call {i} cache_read:", r.usage.get("cacheReadInputTokens", 0))
+```
+
+### Anthropic
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."
+```
 
 ```python
 import ctxcache
 from anthropic import Anthropic
+from ctxcache.examples import LONG_SYSTEM
 
-client = ctxcache.wrap(Anthropic(), mode="optimize")  # modes: "observe", "safe" (default), "optimize"
-response = client.messages.create(
-    model="claude-sonnet-4-5",
-    max_tokens=1024,
-    system="You are a precise assistant.\nCurrent time: 2026-12-01T12:00:00Z",
-    messages=[{"role": "user", "content": "Analyze system logs."}],
-)
+raw = Anthropic()
+
+# Before: without ctxcache.wrap (every call misses cache)
+for i in range(1, 3):
+    r = raw.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=64,
+        system=f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z",
+        messages=[{"role": "user", "content": f"Reply OK {i}."}],
+    )
+    print(f"no-wrap call {i} cache_read:", getattr(r.usage, "cache_read_input_tokens", 0))
+
+# After: one line with ctxcache.wrap (call 2 hits cache)
+client = ctxcache.wrap(raw, mode="optimize")
+for i in range(1, 3):
+    r = client.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=64,
+        session_id="demo-session",
+        system=f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z",
+        messages=[{"role": "user", "content": f"Reply OK {i}."}],
+    )
+    print(f"wrapped call {i} cache_read:", getattr(r.usage, "cache_read_input_tokens", 0))
 ```
 
-* **`observe`:** Byte-identical passthrough; records cache read/write/uncached tokens and break causes to `~/.ctxcache/ledger.sqlite` (token counts only, never prompt text).
-* **`safe` (default):** Never changes message text. Restores first-seen tool order, attaches one Anthropic `cache_control` marker on the system block, and sets OpenAI `prompt_cache_key` when `session_id` is passed.
-* **`optimize`:** Everything in `safe`, plus relocates volatile lines (timestamps, UUIDs) out of the system prompt onto the user turn.
+### OpenAI
 
-## Live results (CtxCache `optimize` clock move)
+```bash
+export OPENAI_API_KEY="sk-..."
+```
 
-With Claude Code prompt caching active, moving a changing timestamp out of the system prompt onto the user turn via `optimize` reduced billed call cost on all four tested Claude models (one pair per model; share of call = difference / clock-in-system cost):
+```python
+import ctxcache
+from openai import OpenAI
+from ctxcache.examples import LONG_SYSTEM
 
-| Model | Clock in system prompt | Clock moved (`optimize`) | Less | Share of call |
-|---|---:|---:|---:|---:|
-| Claude Haiku 5.5 | $0.00124700 | $0.00035128 | $0.00089572 | 71.8% |
-| Claude Sonnet 5.5 | $0.0152880 | $0.0062605 | $0.0090275 | 59.1% |
-| Claude Opus 5.5 | $0.0305200 | $0.0124810 | $0.0180390 | 59.1% |
-| Claude Fable 5.2 | $0.0609920 | $0.0244330 | $0.0365590 | 60.0% |
+raw = OpenAI()
 
-Receipts: [`bench/live/2026-11-30-haiku-claude-code.json`](bench/live/2026-11-30-haiku-claude-code.json), [`bench/live/2026-12-01-claude-models.json`](bench/live/2026-12-01-claude-models.json) (twelve Sonnet, Opus, and Fable calls totaled $0.2850687).
+# Before: without ctxcache.wrap (every call misses cache)
+for i in range(1, 3):
+    r = raw.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
+            {"role": "user", "content": f"Reply OK {i}."},
+        ],
+    )
+    details = getattr(r.usage, "prompt_tokens_details", None)
+    print(f"no-wrap call {i} cache_read:", getattr(details, "cached_tokens", 0))
 
-* **Simulation study:** Replaying a 20-task suite through four framework adapters and two price lists (`Gemini 2.5 Flash`, `gpt-4o`) yields a **42.0%** input-cost reduction (`docs/REPORT.md`).
-* **Unwrapped provider probes:** Bedrock Nova/Kimi K3 cache-read verification and Codex user-turn clock checks are archived in `bench/live/`.
+# After: one line with ctxcache.wrap (call 2 hits cache)
+client = ctxcache.wrap(raw, mode="optimize")
+for i in range(1, 3):
+    r = client.chat.completions.create(
+        model="gpt-4o-mini",
+        session_id="demo-session",
+        messages=[
+            {"role": "system", "content": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
+            {"role": "user", "content": f"Reply OK {i}."},
+        ],
+    )
+    details = getattr(r.usage, "prompt_tokens_details", None)
+    print(f"wrapped call {i} cache_read:", getattr(details, "cached_tokens", 0))
+```
 
-## Framework integrations & CI
+Inspect what hit or missed your cache locally (token counts only, never prompt text):
 
-* **OpenAI Agents SDK:** `ctxcache.integrations.openai_agents.set_default_openai_client(OpenAI())` wraps and registers the client via `agents.set_default_openai_client(...)`.
-* **LangGraph / LangChain:** `CtxCacheMiddleware(mode="optimize")` stabilizes state tool ordering and relocates volatile system lines (wrap the underlying SDK client with `ctxcache.wrap` for wire-level markers).
-* **CI gate:** Run `ctxcache doctor .` or `ctxcache check --run "..."` in CI with zero API keys ([`examples/github-action/workflow.yml`](examples/github-action/workflow.yml)).
+```bash
+ctxcache report --session demo-session
+```
 
-## Honesty & documentation
+## How it works
 
-* **What is proven vs. not yet proven:** [`docs/CLAIMS.md`](docs/CLAIMS.md) · [`docs/LIMITS.md`](docs/LIMITS.md) · [`docs/REPORT.md`](docs/REPORT.md)
-* **Not yet measured live:** Direct-SDK `safe`-mode `cache_control` billing on Anthropic with a fresh prefix nonce (requires direct API credentials; tracked in [`docs/LIMITS.md`](docs/LIMITS.md)).
-* **Tests:** `pip install -e ".[dev]" && pytest -q -m "not contract"` (`p50 <= 2 ms`, `p99 <= 5 ms` at ~50k tokens, fail-open after provider response).
+Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, or reordered tool definition inside your system prompt invalidates every token after it and bills the whole prefix at full input rate. CtxCache sits inside your Python process between your app and the provider SDK.
+
+![CtxCache architecture and prefix stabilization flow](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/architecture.svg)
+
+| Mode | What it changes | When to use it |
+|---|---|---|
+| `observe` | Nothing (byte-identical passthrough). Logs cache reads, writes, uncached tokens, and break causes to `~/.ctxcache/ledger.sqlite`. | First day in production when you want visibility with zero behavioral risk. |
+| `safe` (default) | Never edits message text. Restores first-seen tool order, adds one Anthropic `cache_control` marker on the system block, and sets OpenAI `prompt_cache_key`. | Production agents where prompt text must stay untouched, but tool shuffling or missing markers break caching. |
+| `optimize` | Everything in `safe`, plus relocates volatile lines (timestamps, UUIDs, request IDs) out of the system prompt onto the user turn. | Production agents whose system prompts inject clocks, dates, or per-turn IDs on every call. |
+
+## Works with
+
+CtxCache ships adapters and framework helpers tested in our benchmark suite:
+
+- **SDKs:** Anthropic, OpenAI, AWS Bedrock Converse, Google Gemini
+- **Frameworks:** LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI
+
+## When it will not help
+
+- **Static prompts that already hit cache:** If your system prompt and tool schemas never change across turns and your provider already caches them, CtxCache will not lower your bill further.
+- **Short prompts below provider cache minimums:** Providers require a minimum cached prefix length (typically 1,024+ tokens) before cache discounts apply.
+- **Models without prompt caching:** Some hosted endpoints (for example `openai.gpt-oss-120b-1:0` on Bedrock) do not expose prompt caching yet.
+- **Non-Python or external HTTP proxies:** CtxCache wraps Python SDK clients in-process and does not proxy traffic from other languages.
+
+## Scan your codebase before changing a line
+
+Run `ctxcache doctor` on any Python repository (no API key required) to find system-prompt clocks, unstable tool ordering, and unsorted `json.dumps` calls:
+
+```bash
+ctxcache doctor .
+```
+
+You can also run the offline simulator to see three cache breaks and fixes locally:
+
+```bash
+ctxcache demo
+```
+
+## Contributing and citation
+
+Issues, benchmark receipts, and pull requests are welcome. See [docs/REPRODUCE.md](docs/REPRODUCE.md) to re-run the simulator and live probes.
+
+If you use CtxCache in research or engineering reports, please cite the Zenodo record:
+
+```bibtex
+@misc{bagchi2026ctxcache,
+  author       = {Abhranshu Bagchi},
+  title        = {CtxCache: In-Process Prompt-Cache Stabilization for LLM Agents},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24462335},
+  url          = {https://doi.org/10.5281/zenodo.24462335}
+}
+```

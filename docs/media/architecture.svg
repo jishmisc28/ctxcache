@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 880" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">CtxCache Architecture and Prefix Stabilization Flow</title>
+  <desc id="desc">Vertical mobile-readable diagram: Your App calls ctxcache.wrap (observe, safe, optimize), which passes stabilized requests to your Provider SDK and Provider Prompt Cache, turning cache misses into cache hits.</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 12; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 12; }
+      .wrap-box { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2.4; rx: 12; }
+      .mode-box { fill: #ffffff; stroke: #93c5fd; stroke-width: 1.5; rx: 8; }
+      .cache-box { fill: #ecfdf5; stroke: #059669; stroke-width: 2.2; rx: 12; }
+      .bad-box { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.8; rx: 10; }
+      .good-box { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.8; rx: 10; }
+      .h1 { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .h2 { font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .h2-blue { font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e40af; }
+      .h2-green { font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #065f46; }
+      .txt { font: 400 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; }
+      .mono { font: 600 14px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #0f172a; }
+      .bad-txt { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #991b1b; }
+      .good-txt { font: 700 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #166534; }
+      .arrow { stroke: #475569; stroke-width: 2.4; fill: none; marker-end: url(#ah); }
+    </style>
+    <marker id="ah" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#475569" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="480" height="880" />
+
+  <!-- Title -->
+  <text x="240" y="34" text-anchor="middle" class="h1">How CtxCache stabilizes prompt</text>
+  <text x="240" y="58" text-anchor="middle" class="h1">prefixes in-process (no proxy)</text>
+
+  <!-- Box 1: Your App -->
+  <rect x="24" y="76" width="432" height="82" class="box" />
+  <text x="240" y="106" text-anchor="middle" class="h2">1. Your Agent / App</text>
+  <text x="240" y="134" text-anchor="middle" class="txt">System prompt + tool schemas + turns</text>
+
+  <line x1="240" y1="158" x2="240" y2="188" class="arrow" />
+
+  <!-- Box 2: ctxcache.wrap -->
+  <rect x="24" y="190" width="432" height="224" class="wrap-box" />
+  <text x="240" y="220" text-anchor="middle" class="h2-blue">2. ctxcache.wrap(client, mode=...)</text>
+
+  <rect x="40" y="236" width="400" height="48" class="mode-box" />
+  <text x="54" y="265" class="mono">observe</text>
+  <text x="142" y="265" class="txt">Byte-identical; logs misses to SQLite</text>
+
+  <rect x="40" y="294" width="400" height="48" class="mode-box" />
+  <text x="54" y="323" class="mono">safe</text>
+  <text x="142" y="323" class="txt">Restores tool order + cache marker</text>
+
+  <rect x="40" y="352" width="400" height="48" class="mode-box" />
+  <text x="54" y="381" class="mono">optimize</text>
+  <text x="142" y="381" class="txt">Safe + moves clocks/UUIDs to user</text>
+
+  <line x1="240" y1="414" x2="240" y2="444" class="arrow" />
+
+  <!-- Box 3: Provider SDK -->
+  <rect x="24" y="446" width="432" height="82" class="box" />
+  <text x="240" y="476" text-anchor="middle" class="h2">3. Provider SDK</text>
+  <text x="240" y="504" text-anchor="middle" class="txt">Anthropic, OpenAI, AWS Bedrock, Gemini</text>
+
+  <line x1="240" y1="528" x2="240" y2="558" class="arrow" />
+
+  <!-- Box 4: Provider Prompt Cache -->
+  <rect x="24" y="560" width="432" height="82" class="cache-box" />
+  <text x="240" y="590" text-anchor="middle" class="h2-green">4. Provider Prompt Cache</text>
+  <text x="240" y="618" text-anchor="middle" class="txt">Exact-prefix match -&gt; discounted cache hits</text>
+
+  <!-- Before / After Stacked Strip -->
+  <rect x="24" y="662" width="432" height="196" class="panel" />
+  <text x="240" y="692" text-anchor="middle" class="h2">Before vs After (one changing clock)</text>
+
+  <!-- Before Row -->
+  <rect x="40" y="708" width="400" height="64" class="bad-box" />
+  <text x="54" y="733" class="bad-txt">BEFORE (MISS): Prefix changes every turn</text>
+  <text x="54" y="757" class="mono">[System + Now: 09:01:02Z] -&gt; Full price</text>
+
+  <!-- After Row -->
+  <rect x="40" y="782" width="400" height="64" class="good-box" />
+  <text x="54" y="807" class="good-txt">AFTER (HIT): Stable system, clock on user</text>
+  <text x="54" y="831" class="mono">[Stable System] + [User + Clock] -&gt; Hit</text>
+</svg>
