@@ -4,6 +4,7 @@ Verifies FIX 1: every Quickstart block (Bedrock, Anthropic, OpenAI) executes
 cleanly, shows cache_read=0 without wrap, and shows cache_read>0 on call 2
 with ctxcache.wrap(..., mode="optimize").
 """
+
 from __future__ import annotations
 
 import re
@@ -25,7 +26,9 @@ def _extract_section_code(heading: str) -> str:
 
 def _sys_key(system: object) -> str:
     if isinstance(system, list):
-        return "\n".join(str(b.get("text", "")) for b in system if isinstance(b, dict) and "text" in b)
+        return "\n".join(
+            str(b.get("text", "")) for b in system if isinstance(b, dict) and "text" in b
+        )
     return str(system)
 
 
@@ -72,7 +75,9 @@ def test_openai_readme_quickstart(monkeypatch, capsys):
             hit = sys_msg in seen
             seen.add(sys_msg)
             details = SimpleNamespace(cached_tokens=2400 if hit else 0)
-            usage = SimpleNamespace(prompt_tokens=2420, completion_tokens=4, prompt_tokens_details=details)
+            usage = SimpleNamespace(
+                prompt_tokens=2420, completion_tokens=4, prompt_tokens_details=details
+            )
             return SimpleNamespace(usage=usage)
 
     class _OpenAI:

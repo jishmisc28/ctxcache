@@ -4,6 +4,7 @@ Covers:
 1. Amazon Nova Pro on AWS Bedrock (cache writes billed at 1.00x input = $0.80/1M, reads at 0.25x = $0.20/1M).
 2. Anthropic Claude Sonnet 4.5 (cache writes billed at 1.25x input = $3.75/1M, reads at 0.10x = $0.30/1M).
 """
+
 from __future__ import annotations
 
 import json
@@ -12,7 +13,9 @@ from pathlib import Path
 
 from ctxcache.cost import compute_call_cost
 
-RECEIPT = Path(__file__).resolve().parent.parent / "bench" / "live" / "2026-12-05-nova-pro-10turn.json"
+RECEIPT = (
+    Path(__file__).resolve().parent.parent / "bench" / "live" / "2026-12-05-nova-pro-10turn.json"
+)
 
 
 def test_nova_pro_report_cost_matches_receipt():
