@@ -1,10 +1,16 @@
 name: check
 
-# Once per night (~00:00 IST). Manual re-run via Actions tab.
+# Runs only on PRs and pushes to main (no wasteful nightly cron on unchanged code).
 on:
-  schedule:
-    - cron: "30 18 * * *"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -20,5 +26,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install
         run: uv pip install -e ".[dev]"
-      - name: make check
+      - name: Lint, typecheck, and unit tests (make check)
         run: make check
+      - name: Package build and CLI smoke test
+        run: |
+          uv build
+          ctxcache demo
+          python scripts/build_savings_table.py > /dev/null

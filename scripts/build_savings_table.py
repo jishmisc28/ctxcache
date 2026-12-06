@@ -4,6 +4,7 @@
 No numbers are hand-typed: every cost, per-1,000-calls figure, and percentage
 is computed from the tracked JSON receipts under bench/live/.
 """
+
 from __future__ import annotations
 
 import json
@@ -35,16 +36,18 @@ def build_rows() -> list[tuple[str, str, str, str, str, str, str, str]]:
     hd = json.loads((LIVE / haiku_file).read_text())
     h_before = Decimal(hd["calls"][0]["usd"])
     h_after = Decimal(hd["calls"][1]["usd"])
-    rows.append((
-        "Claude Haiku 5.5",
-        "1 pair",
-        "Clock moved out of system prompt (`optimize`)",
-        f"${h_before}",
-        f"${h_after}",
-        f"{per_1k(h_before, 1)} -> {per_1k(h_after, 1)}",
-        pct_saved(h_before, h_after),
-        f"[{haiku_file}]({REPO_BLOB}/{haiku_file})",
-    ))
+    rows.append(
+        (
+            "Claude Haiku 5.5",
+            "1 pair",
+            "Clock moved out of system prompt (`optimize`)",
+            f"${h_before}",
+            f"${h_after}",
+            f"{per_1k(h_before, 1)} -> {per_1k(h_after, 1)}",
+            pct_saved(h_before, h_after),
+            f"[{haiku_file}]({REPO_BLOB}/{haiku_file})",
+        )
+    )
 
     # 2. Sonnet 5.5, Opus 5.5, Fable 5.2 (2026-12-01-claude-models.json)
     cm_file = "2026-12-01-claude-models.json"
@@ -61,16 +64,18 @@ def build_rows() -> list[tuple[str, str, str, str, str, str, str, str]]:
         m_calls = by_model[model_id]
         before = m_calls["safe-new-clock"]
         after = m_calls["optimize-same-clock"]
-        rows.append((
-            label,
-            "1 pair",
-            "Clock moved out of system prompt (`optimize`)",
-            f"${before}",
-            f"${after}",
-            f"{per_1k(before, 1)} -> {per_1k(after, 1)}",
-            pct_saved(before, after),
-            f"[{cm_file}]({REPO_BLOB}/{cm_file})",
-        ))
+        rows.append(
+            (
+                label,
+                "1 pair",
+                "Clock moved out of system prompt (`optimize`)",
+                f"${before}",
+                f"${after}",
+                f"{per_1k(before, 1)} -> {per_1k(after, 1)}",
+                pct_saved(before, after),
+                f"[{cm_file}]({REPO_BLOB}/{cm_file})",
+            )
+        )
 
     # 3. Bedrock Nova Pro 10-turn session (2026-12-05-nova-pro-10turn.json)
     np_file = "2026-12-05-nova-pro-10turn.json"
@@ -78,16 +83,18 @@ def build_rows() -> list[tuple[str, str, str, str, str, str, str, str]]:
     turns = int(np["turns"])
     n_before = Decimal(np["without_wrap"]["total_usd"])
     n_after = Decimal(np["with_wrap"]["total_usd"])
-    rows.append((
-        "Amazon Nova Pro (Bedrock)",
-        f"{turns} turns",
-        "Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode=\"optimize\")`",
-        f"${n_before}",
-        f"${n_after}",
-        f"{per_1k(n_before, turns)} -> {per_1k(n_after, turns)}",
-        pct_saved(n_before, n_after),
-        f"[{np_file}]({REPO_BLOB}/{np_file})",
-    ))
+    rows.append(
+        (
+            "Amazon Nova Pro (Bedrock)",
+            f"{turns} turns",
+            'Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")`',
+            f"${n_before}",
+            f"${n_after}",
+            f"{per_1k(n_before, turns)} -> {per_1k(n_after, turns)}",
+            pct_saved(n_before, n_after),
+            f"[{np_file}]({REPO_BLOB}/{np_file})",
+        )
+    )
 
     return rows
 
@@ -98,10 +105,12 @@ def render_markdown() -> str:
         "|---|---|---|---:|---:|---:|---:|---|",
     ]
     for model, turns, setup, before, after, p1k, saved, receipt in build_rows():
-        lines.append(f"| {model} | {turns} | {setup} | {before} | {after} | {p1k} | {saved} | {receipt} |")
+        lines.append(
+            f"| {model} | {turns} | {setup} | {before} | {after} | {p1k} | {saved} | {receipt} |"
+        )
     lines.append("")
     lines.append(
-        "*Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode=\"optimize\")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*"
+        '*Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*'
     )
     return "\n".join(lines)
 

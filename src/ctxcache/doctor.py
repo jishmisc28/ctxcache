@@ -77,10 +77,7 @@ def _contains_volatile_call(node: ast.AST) -> str | None:
             name = _call_name(child)
             full = _full_call_name(child)
             if name in VOLATILE_CALL_NAMES and (
-                any(
-                    prefix in full
-                    for prefix in ("datetime", "date", "time", "uuid")
-                )
+                any(prefix in full for prefix in ("datetime", "date", "time", "uuid"))
                 or name in ("utcnow", "uuid4", "uuid1")
             ):
                 return full
@@ -125,9 +122,7 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
         key = (line, rule)
         if key not in seen:
             seen.add(key)
-            findings.append(
-                Finding(file=filename, line=line, rule=rule, message=message, fix=fix)
-            )
+            findings.append(Finding(file=filename, line=line, rule=rule, message=message, fix=fix))
 
     for node in ast.walk(tree):
         # 1. Volatile clock / UUID in system prompt
@@ -186,7 +181,7 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
                 vol = _contains_volatile_call(content_node)
                 if vol:
                     record(
-                        content_node.lineno,
+                        getattr(content_node, "lineno", node.lineno),
                         "volatile_in_system_prompt",
                         f"Volatile call `{vol}()` inside system message content breaks prefix caching every turn.",
                         "Move the timestamp/UUID onto the user turn, or wrap the client with ctxcache.wrap(client, mode='optimize').",

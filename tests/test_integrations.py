@@ -174,8 +174,20 @@ def test_langgraph_middleware_restores_first_seen_tool_order_in_state() -> None:
     tools_turn_1 = [{"name": "search"}, {"name": "calculator"}, {"name": "read_file"}]
     tools_turn_2 = [{"name": "read_file"}, {"name": "search"}, {"name": "calculator"}]
 
-    out1 = middleware({"system": "Static system", "messages": [{"role": "user", "content": "hi"}], "tools": tools_turn_1})
-    out2 = middleware({"system": "Static system", "messages": [{"role": "user", "content": "next"}], "tools": tools_turn_2})
+    out1 = middleware(
+        {
+            "system": "Static system",
+            "messages": [{"role": "user", "content": "hi"}],
+            "tools": tools_turn_1,
+        }
+    )
+    out2 = middleware(
+        {
+            "system": "Static system",
+            "messages": [{"role": "user", "content": "next"}],
+            "tools": tools_turn_2,
+        }
+    )
 
     assert [t["name"] for t in out1["tools"]] == ["search", "calculator", "read_file"]
     assert [t["name"] for t in out2["tools"]] == ["search", "calculator", "read_file"]

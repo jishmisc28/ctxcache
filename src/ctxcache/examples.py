@@ -17,9 +17,8 @@ _SECTION = (
     "of filler. Escalate SLA breaches older than 60 minutes to the owning queue.\n"
 )
 
-LONG_SYSTEM: str = (
-    "You are a concise SQL and operations control assistant.\n\n"
-    + "".join(f"Rule {i:02d}: {_SECTION}" for i in range(1, 31))
+LONG_SYSTEM: str = "You are a concise SQL and operations control assistant.\n\n" + "".join(
+    f"Rule {i:02d}: {_SECTION}" for i in range(1, 31)
 )
 
 __all__ = ["LONG_SYSTEM"]
