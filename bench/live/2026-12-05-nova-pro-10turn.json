@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-05",
+  "region": "us-east-1",
+  "model": "amazon.nova-pro-v1:0",
+  "api": "bedrock-runtime converse",
+  "turns": 10,
+  "price_source": "src/ctxcache/data/providers.toml",
+  "prices_per_million": {
+    "input": "0.80",
+    "cache_write": "0.80",
+    "cache_read": "0.20",
+    "output": "3.20"
+  },
+  "note": "Same 10-turn session with ctxcache.examples.LONG_SYSTEM (~2,400 tokens) and a changing Current time line on every turn. Run first without ctxcache.wrap, then with ctxcache.wrap(raw, mode=optimize).",
+  "without_wrap": {
+    "total_usd": "0.03058480",
+    "calls": [
+      {
+        "turn": 1,
+        "timestamp": "2026-12-05T15:40:01Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 2,
+        "timestamp": "2026-12-05T15:40:02Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 3,
+        "timestamp": "2026-12-05T15:40:03Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 4,
+        "timestamp": "2026-12-05T15:40:04Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 5,
+        "timestamp": "2026-12-05T15:40:05Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 6,
+        "timestamp": "2026-12-05T15:40:06Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 7,
+        "timestamp": "2026-12-05T15:40:07Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 8,
+        "timestamp": "2026-12-05T15:40:08Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 9,
+        "timestamp": "2026-12-05T15:40:09Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3756,
+        "output_tokens": 16,
+        "usd": "0.00305840"
+      },
+      {
+        "turn": 10,
+        "timestamp": "2026-12-05T15:40:10Z",
+        "input_tokens": 3,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3757,
+        "output_tokens": 16,
+        "usd": "0.00305920"
+      }
+    ]
+  },
+  "with_wrap": {
+    "total_usd": "0.01044700",
+    "calls": [
+      {
+        "turn": 1,
+        "timestamp": "2026-12-05T15:40:01Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 0,
+        "cache_write_input_tokens": 3738,
+        "output_tokens": 16,
+        "usd": "0.00306320"
+      },
+      {
+        "turn": 2,
+        "timestamp": "2026-12-05T15:40:02Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 3,
+        "timestamp": "2026-12-05T15:40:03Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 4,
+        "timestamp": "2026-12-05T15:40:04Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 5,
+        "timestamp": "2026-12-05T15:40:05Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 6,
+        "timestamp": "2026-12-05T15:40:06Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 7,
+        "timestamp": "2026-12-05T15:40:07Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 8,
+        "timestamp": "2026-12-05T15:40:08Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 9,
+        "timestamp": "2026-12-05T15:40:09Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3738,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082040"
+      },
+      {
+        "turn": 10,
+        "timestamp": "2026-12-05T15:40:10Z",
+        "input_tokens": 27,
+        "cache_read_input_tokens": 3739,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 16,
+        "usd": "0.00082060"
+      }
+    ]
+  },
+  "price_url": "https://aws.amazon.com/bedrock/pricing/"
+}
