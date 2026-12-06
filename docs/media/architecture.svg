@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 880" width="100%" role="img" aria-labelledby="title desc">
-  <title id="title">CtxCache Architecture and Prefix Stabilization Flow</title>
+  <title id="title">ctxcache Architecture and Prefix Stabilization Flow</title>
   <desc id="desc">Vertical mobile-readable diagram: Your App calls ctxcache.wrap (observe, safe, optimize), which passes stabilized requests to your Provider SDK and Provider Prompt Cache, turning cache misses into cache hits.</desc>
   <defs>
     <style>
@@ -29,7 +29,7 @@
   <rect class="bg" width="480" height="880" />
 
   <!-- Title -->
-  <text x="240" y="34" text-anchor="middle" class="h1">How CtxCache stabilizes prompt</text>
+  <text x="240" y="34" text-anchor="middle" class="h1">How ctxcache stabilizes prompt</text>
   <text x="240" y="58" text-anchor="middle" class="h1">prefixes in-process (no proxy)</text>
 
   <!-- Box 1: Your App -->
