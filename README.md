@@ -1,11 +1,11 @@
-# CtxCache
+# ctxcache
 
 [![CI](https://github.com/jishmisc28/ctxcache/actions/workflows/ci.yml/badge.svg)](https://github.com/jishmisc28/ctxcache/actions)
 [![PyPI version](https://img.shields.io/pypi/v/ctxcache.svg)](https://pypi.org/project/ctxcache/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-One changing timestamp in your system prompt makes every call miss the provider's prompt cache. ctxcache fixes that inside your Python process with one line, no proxy. CtxCache is an in-process Python library for teams running LLM agents who want provider prompt caching to actually hit, without deploying a proxy or gateway.
+One changing timestamp in your system prompt makes every call miss the provider's prompt cache. ctxcache fixes that inside your Python process with one line, no proxy. ctxcache is an in-process Python library for teams running LLM agents who want provider prompt caching to actually hit, without deploying a proxy or gateway.
 
 ## Measured savings (live receipts)
 
@@ -21,11 +21,11 @@ Every number below is generated from tracked JSON receipts by `scripts/build_sav
 
 *Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
 
-![CtxCache 10-turn live Bedrock Nova Pro demo: cache misses turned into 3,738-token cache hits](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-demo.gif)
+![ctxcache 10-turn live Bedrock Nova Pro demo: cache misses turned into 3,738-token cache hits](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-demo.gif)
 
 ## Quickstart (see a miss turn into a cache hit)
 
-Install CtxCache:
+Install ctxcache:
 
 ```bash
 pip install ctxcache
@@ -77,6 +77,25 @@ for i in range(1, 3):
         inferenceConfig={"maxTokens": 16},
     )
     print(f"wrapped call {i} cache_read:", r.usage.get("cacheReadInputTokens", 0))
+```
+
+Expected output (cold cache: call 1 writes the 3,738-token prefix once at standard input rate, and call 2 reads it from cache at a discount):
+
+```text
+no-wrap call 1 cache_read: 0
+no-wrap call 2 cache_read: 0
+wrapped call 1 cache_read: 0
+wrapped call 2 cache_read: 3738
+```
+
+Running `ctxcache report --session demo-session` prints:
+
+```text
+Session Report: demo-session
+calls 2 · input 7,530 tok · read 3,738 (49.6%) · written 3,738 · uncached 54 · output 32
+total cost: $0.00388360 USD
+turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00306320
+turn 2: 3765 tok | cached 3738 (99.3%) | cost $0.00082040
 ```
 
 ### Anthropic
@@ -163,9 +182,9 @@ ctxcache report --session demo-session
 
 ## How it works
 
-Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, or reordered tool definition inside your system prompt invalidates every token after it and bills the whole prefix at full input rate. CtxCache sits inside your Python process between your app and the provider SDK.
+Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, or reordered tool definition inside your system prompt invalidates every token after it and bills the whole prefix at full input rate. ctxcache sits inside your Python process between your app and the provider SDK.
 
-![CtxCache architecture and prefix stabilization flow](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/architecture.svg)
+![ctxcache architecture and prefix stabilization flow](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/architecture.svg)
 
 | Mode | What it changes | When to use it |
 |---|---|---|
@@ -175,17 +194,17 @@ Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, 
 
 ## Works with
 
-CtxCache ships adapters and framework helpers tested in our benchmark suite:
+ctxcache ships adapters and framework helpers tested in our benchmark suite:
 
 - **SDKs:** Anthropic, OpenAI, AWS Bedrock Converse, Google Gemini
 - **Frameworks:** LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI
 
 ## When it will not help
 
-- **Static prompts that already hit cache:** If your system prompt and tool schemas never change across turns and your provider already caches them, CtxCache will not lower your bill further.
+- **Static prompts that already hit cache:** If your system prompt and tool schemas never change across turns and your provider already caches them, ctxcache will not lower your bill further.
 - **Short prompts below provider cache minimums:** Providers require a minimum cached prefix length (typically 1,024+ tokens) before cache discounts apply.
 - **Models without prompt caching:** Some hosted endpoints (for example `openai.gpt-oss-120b-1:0` on Bedrock) do not expose prompt caching yet.
-- **Non-Python or external HTTP proxies:** CtxCache wraps Python SDK clients in-process and does not proxy traffic from other languages.
+- **Non-Python or external HTTP proxies:** ctxcache wraps Python SDK clients in-process and does not proxy traffic from other languages.
 
 ## Scan your codebase before changing a line
 
@@ -205,12 +224,12 @@ ctxcache demo
 
 Issues, benchmark receipts, and pull requests are welcome. See [docs/REPRODUCE.md](docs/REPRODUCE.md) to re-run the simulator and live probes.
 
-If you use CtxCache in research or engineering reports, please cite the Zenodo record:
+If you use ctxcache in research or engineering reports, please cite the Zenodo record:
 
 ```bibtex
 @misc{bagchi2026ctxcache,
   author       = {Abhranshu Bagchi},
-  title        = {CtxCache: In-Process Prompt-Cache Stabilization for LLM Agents},
+  title        = {ctxcache: In-Process Prompt-Cache Stabilization for LLM Agents},
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.24462335},

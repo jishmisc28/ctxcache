@@ -132,21 +132,21 @@ caching_mode = "explicit_checkpoints"
 default_ttl_seconds = 300
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 0.00
+write_multiplier = 1.00
 
 [providers.bedrock.models."amazon.nova-micro-v1:0"]
 input_price_per_million = 0.035
 output_price_per_million = 0.140
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 0.00
+write_multiplier = 1.00
 
 [providers.bedrock.models."amazon.nova-lite-v1:0"]
 input_price_per_million = 0.060
 output_price_per_million = 0.240
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 0.00
+write_multiplier = 1.00
 
 [providers.bedrock.models."openai.gpt-oss-120b-1:0"]
 input_price_per_million = 0.15
@@ -211,10 +211,10 @@ min_prefix_tokens = 1024
 read_multiplier = 0.25
 write_multiplier = 1.00
 
-# Nova Pro: input 0.0008, output 0.0032, cache read 0.0002, cache write 0 per 1K.
+# Nova Pro: input $0.80/1M, output $3.20/1M, cache read $0.20/1M (0.25x), cache write $0.80/1M (1.00x, no surcharge).
 [providers.bedrock.models."amazon.nova-pro-v1:0"]
 input_price_per_million = 0.80
 output_price_per_million = 3.20
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 0.00
+write_multiplier = 1.00
