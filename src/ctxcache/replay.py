@@ -53,9 +53,15 @@ def replay_trace_events(
     layout_memory = LayoutMemory()
 
     for call_idx, call in enumerate(calls, start=1):
-        req = call.get("request", {})
+        req = call.get("request")
+        if not req and isinstance(call.get("body"), dict):
+            req = call["body"].get("request", {})
+        req = req or {}
         kwargs = req.get("kwargs", {}) if isinstance(req, dict) else {}
-        ts = float(call.get("ts", call_idx * 10.0))
+        ts_val = call.get("ts")
+        if ts_val is None:
+            ts_val = call.get("ts_start")
+        ts = float(ts_val if ts_val is not None else call_idx * 10.0)
 
         system = str(kwargs.get("system", ""))
         messages = list(kwargs.get("messages", []))

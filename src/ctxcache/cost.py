@@ -130,6 +130,8 @@ def compute_call_cost(
     write_tokens: int,
     uncached_tokens: int,
     output_tokens: int,
+    write_5m_tokens: int = 0,
+    write_1h_tokens: int = 0,
 ) -> CallCost:
     """Compute exact cost in USD for a single call and its uncached baseline (INV-13).
 
@@ -145,9 +147,16 @@ def compute_call_cost(
     output_dec = Decimal(output_tokens)
 
     # Actual cost with caching discounts and write premiums
-    effective_input_tokens = (
-        pricing.read_multiplier * read_dec + pricing.write_multiplier * write_dec + uncached_dec
-    )
+    if write_5m_tokens > 0 or write_1h_tokens > 0:
+        w5_dec = Decimal(write_5m_tokens)
+        w1h_dec = Decimal(write_1h_tokens)
+        rem_write = max(Decimal("0"), write_dec - w5_dec - w1h_dec)
+        write_1h_mult = Decimal("2.0") if provider == "anthropic" else pricing.write_multiplier
+        effective_write = pricing.write_multiplier * (w5_dec + rem_write) + write_1h_mult * w1h_dec
+    else:
+        effective_write = pricing.write_multiplier * write_dec
+
+    effective_input_tokens = pricing.read_multiplier * read_dec + effective_write + uncached_dec
     actual_cost = (pricing.input_price_per_token * effective_input_tokens) + (
         pricing.output_price_per_token * output_dec
     )

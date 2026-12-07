@@ -87,9 +87,36 @@ class WrappedMethod:
         self.recorder = recorder or get_trace_recorder()
         self.ledger = ledger or Ledger()
         self.guard = PrefixGuard(strict=strict)
+        self._guards: dict[str, PrefixGuard] = {}
         self._layout_memory: dict[str, LayoutMemory] = {}
         self._call_counter = 0
         self._first_seen_tools_order: dict[str, list[dict[str, Any]]] = {}
+
+    def _get_guard(self, session_id: str, ttl_seconds: float | None = None) -> PrefixGuard:
+        guard = self._guards.get(session_id)
+        if guard is None:
+            guard = PrefixGuard(
+                strict=self.strict if self.mode in ("safe", "optimize") else False,
+                ttl_seconds=ttl_seconds if ttl_seconds is not None else 3600.0,
+            )
+            self._guards[session_id] = guard
+        elif ttl_seconds is not None:
+            guard.ttl_seconds = ttl_seconds
+        return guard
+
+    def _extract_request_ttl(self, kwargs: dict[str, Any]) -> float | None:
+        if self.provider != "anthropic":
+            return None
+        ttls: list[float] = []
+        for container in (kwargs.get("system"), kwargs.get("messages"), kwargs.get("tools")):
+            if isinstance(container, list):
+                for item in container:
+                    if isinstance(item, dict):
+                        cc = item.get("cache_control")
+                        if isinstance(cc, dict) and cc.get("type") == "ephemeral":
+                            ttl_str = cc.get("ttl", "5m")
+                            ttls.append(3600.0 if ttl_str == "1h" else 300.0)
+        return min(ttls) if ttls else None
 
     def _process_safe_request(
         self,
@@ -207,7 +234,8 @@ class WrappedMethod:
 
         # 3. Guard divergence check (raises CtxCachePrefixBreak if strict=True)
         total_tokens = sum(count_text_tokens(str(s.data)) for s in segments)
-        event = self.guard.evaluate_call(
+        guard = self._get_guard(session_id, ttl_seconds=self._extract_request_ttl(mod_kwargs))
+        event = guard.evaluate_call(
             curr_params={k: v for k, v in kwargs.items() if k in ("model", "temperature")},
             curr_tools=mod_kwargs.get("tools", []),
             curr_system=str(system),
@@ -283,6 +311,37 @@ class WrappedMethod:
         if self.mode == "observe":
             # INV-01: observe sends byte-identical requests
             send_kwargs = kwargs
+            try:
+                obs_messages = kwargs.get("messages") or []
+                if not obs_messages and "contents" in kwargs:
+                    obs_messages = contents_as_messages(kwargs.get("contents"))
+                obs_system = kwargs.get("system", "")
+                obs_segments = segment_request(
+                    system=obs_system,
+                    tools=kwargs.get("tools"),
+                    messages=obs_messages,
+                )
+                obs_tokens = sum(count_text_tokens(str(s.data)) for s in obs_segments)
+                guard = self._get_guard(session_id, ttl_seconds=self._extract_request_ttl(kwargs))
+                obs_event = guard.evaluate_call(
+                    curr_params={k: v for k, v in kwargs.items() if k in ("model", "temperature")},
+                    curr_tools=kwargs.get("tools", []),
+                    curr_system=str(obs_system),
+                    curr_messages=obs_messages,
+                    total_tokens=obs_tokens,
+                    ts=time.time(),
+                )
+                if obs_event is not None:
+                    recorded_breaks.append(
+                        {
+                            "cause": obs_event.cause,
+                            "user_caused": obs_event.user_caused,
+                            "level": obs_event.level,
+                            "details": obs_event.details,
+                        }
+                    )
+            except Exception:
+                logger.debug("Observe guard evaluation failed", exc_info=True)
         elif self.mode in ("safe", "optimize"):
             try:
                 send_kwargs, recorded_breaks, recorded_changes = self._process_safe_request(
@@ -394,6 +453,8 @@ class WrappedMethod:
                 write_tokens=normalized_usage.write,
                 uncached_tokens=normalized_usage.uncached,
                 output_tokens=normalized_usage.output,
+                write_5m_tokens=normalized_usage.write_5m,
+                write_1h_tokens=normalized_usage.write_1h,
             )
         except KeyError as exc:
             logger.warning("No sourced price for %s/%s", self.provider, model_name)
@@ -498,6 +559,25 @@ class WrappedMethod:
             record_body=self.record,
         )
 
+    def _merge_stream_usage(self, acc: dict[str, Any], item: Any) -> None:
+        sources = []
+        if hasattr(item, "message") and item.message is not None:
+            msg_usage = getattr(item.message, "usage", None)
+            if msg_usage is not None:
+                sources.append(msg_usage)
+        if hasattr(item, "usage") and item.usage is not None:
+            sources.append(item.usage)
+        for src in sources:
+            if hasattr(src, "model_dump"):
+                d = src.model_dump()
+            elif isinstance(src, dict):
+                d = src
+            else:
+                d = {k: getattr(src, k) for k in dir(src) if not k.startswith("_")}
+            for k, v in d.items():
+                if v is not None:
+                    acc[k] = v
+
     def _wrap_sync_stream(
         self,
         response: Iterator[Any],
@@ -506,14 +586,19 @@ class WrappedMethod:
         def chunks() -> Iterator[Any]:
             first_at: float | None = None
             last: Any = None
+            stream_usage: dict[str, Any] = {}
             try:
                 for item in response:
                     if first_at is None:
                         first_at = time.time()
+                    self._merge_stream_usage(stream_usage, item)
                     last = item
                     yield item
             finally:
-                self._finalize_quietly(last, ts_first_token=first_at, **finish)
+                final_obj = (
+                    type("_StreamResult", (), {"usage": stream_usage})() if stream_usage else last
+                )
+                self._finalize_quietly(final_obj, ts_first_token=first_at, **finish)
 
         return chunks()
 
@@ -529,14 +614,19 @@ class WrappedMethod:
         async def chunks() -> AsyncIterator[Any]:
             first_at: float | None = None
             last: Any = None
+            stream_usage: dict[str, Any] = {}
             try:
                 async for item in response:
                     if first_at is None:
                         first_at = time.time()
+                    self._merge_stream_usage(stream_usage, item)
                     last = item
                     yield item
             finally:
-                self._finalize_quietly(last, ts_first_token=first_at, **finish)
+                final_obj = (
+                    type("_StreamResult", (), {"usage": stream_usage})() if stream_usage else last
+                )
+                self._finalize_quietly(final_obj, ts_first_token=first_at, **finish)
 
         return chunks()
 
@@ -625,9 +715,13 @@ class WrappedClientProxy:
                 elif "bedrock" in target_class_name:
                     provider = "bedrock"
                     api = "converse"
-                elif "openai" in target_class_name or "chat" in target_class_name:
+                elif (
+                    "openai" in target_class_name
+                    or "chat" in target_class_name
+                    or "responses" in target_class_name
+                ):
                     provider = "openai"
-                    api = "chat"
+                    api = "responses" if "responses" in target_class_name else "chat"
                 elif any(k in target_class_name for k in ("gemini", "models", "genai")):
                     provider = "gemini"
                     api = "generate_content"

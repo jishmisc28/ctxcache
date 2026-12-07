@@ -17,11 +17,11 @@ def parse_openai_usage(usage_obj: Any) -> NormalizedUsage:
     else:
         raw = {k: getattr(usage_obj, k) for k in dir(usage_obj) if not k.startswith("_")}
 
-    prompt_tokens = int(raw.get("prompt_tokens", 0) or 0)
-    output = int(raw.get("completion_tokens", 0) or 0)
+    prompt_tokens = int(raw.get("prompt_tokens", raw.get("input_tokens", 0)) or 0)
+    output = int(raw.get("completion_tokens", raw.get("output_tokens", 0)) or 0)
 
-    # Read tokens from prompt_tokens_details.cached_tokens
-    details = raw.get("prompt_tokens_details", {})
+    # Read tokens from prompt_tokens_details.cached_tokens or input_tokens_details.cached_tokens (Responses API)
+    details = raw.get("prompt_tokens_details") or raw.get("input_tokens_details") or {}
     if isinstance(details, dict):
         read = int(details.get("cached_tokens", 0) or 0)
     elif hasattr(details, "cached_tokens"):
