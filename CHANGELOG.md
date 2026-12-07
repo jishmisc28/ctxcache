@@ -4,7 +4,7 @@
 
 - Fixed 9 audit bugs reported by Artur Onysko (`@resonance-null`) in commit `d440399`: Anthropic 5m vs 1h cache-write pricing (`ephemeral_5m_input_tokens` / `ephemeral_1h_input_tokens`), OpenAI Responses API detection and usage parsing, sync/async Anthropic streaming usage accumulation across `message_start` and `message_delta`, per-`session_id` `PrefixGuard` isolation, `cache_control.ttl` expiry reporting (`ttl_expired`), non-mutating `observe` mode `system_changed` logging, compaction payback first-continuation write accounting, native `record=True` trace replay, and `CTXCACHE_TRACE_DIR` support in `ctxcache report --session`.
 - Fixed `ctxcache doctor` false positives: `unstable_tool_order` now fires only when a set is passed into `tools=` (not membership checks), and `volatile_in_system_prompt` distinguishes date-only `strftime`/`today` calls (`low`, at most one miss/day) from per-call timestamps (`high`).
-- Added live and official provider `docs-example` response fixtures under `tests/fixtures/real/` locked by `tests/test_real_provider_fixtures.py`.
+- Added live and official provider `docs-example` response fixtures under `tests/fixtures/real/` locked by `tests/test_real_provider_fixtures.py` and `scripts/live_capture_check.py`. Amazon Nova Pro on Bedrock Converse (non-streaming, sync streaming, and async streaming) is verified live. OpenAI Chat Completions and Responses are tested against documented response examples, not yet against live calls.
 
 ## 0.4.4
 
