@@ -138,6 +138,8 @@ for i in range(1, 3):
 
 ### OpenAI
 
+*Note: OpenAI Chat Completions and Responses are tested against documented response examples and a local stub server, not yet against live OpenAI API calls.*
+
 ```bash
 export OPENAI_API_KEY="sk-..."
 ```
