@@ -7,6 +7,8 @@
 
 One changing timestamp in your system prompt makes every call miss the provider's prompt cache. ctxcache fixes that inside your Python process with one line, no proxy. ctxcache is an in-process Python library for teams running LLM agents who want provider prompt caching to actually hit, without deploying a proxy or gateway.
 
+![ctxcache 10-turn live Bedrock Nova Pro demo: cache misses turned into 3,738-token cache hits](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-demo.gif)
+
 ## Measured savings (live receipts)
 
 Every number below is generated from tracked JSON receipts by `scripts/build_savings_table.py`:
@@ -21,7 +23,7 @@ Every number below is generated from tracked JSON receipts by `scripts/build_sav
 
 *Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
 
-![ctxcache 10-turn live Bedrock Nova Pro demo: cache misses turned into 3,738-token cache hits](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-demo.gif)
+
 
 ## Quickstart (see a miss turn into a cache hit)
 
