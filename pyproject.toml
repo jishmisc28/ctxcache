@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ctxcache"
-version = "0.4.5"
+version = "0.4.6rc1"
 description = "In-process prompt-cache stabilization for LLM agents (Anthropic, OpenAI, AWS Bedrock, Gemini) without a proxy or gateway."
 readme = "README.md"
 requires-python = ">=3.10"

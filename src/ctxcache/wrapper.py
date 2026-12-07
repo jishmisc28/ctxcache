@@ -560,13 +560,22 @@ class WrappedMethod:
         )
 
     def _merge_stream_usage(self, acc: dict[str, Any], item: Any) -> None:
-        sources = []
-        if hasattr(item, "message") and item.message is not None:
-            msg_usage = getattr(item.message, "usage", None)
-            if msg_usage is not None:
-                sources.append(msg_usage)
-        if hasattr(item, "usage") and item.usage is not None:
-            sources.append(item.usage)
+        sources: list[Any] = []
+        if isinstance(item, dict):
+            msg = item.get("message")
+            if isinstance(msg, dict) and msg.get("usage") is not None:
+                sources.append(msg["usage"])
+            elif msg is not None and getattr(msg, "usage", None) is not None:
+                sources.append(msg.usage)
+            if item.get("usage") is not None:
+                sources.append(item["usage"])
+        else:
+            if hasattr(item, "message") and item.message is not None:
+                msg_usage = getattr(item.message, "usage", None)
+                if msg_usage is not None:
+                    sources.append(msg_usage)
+            if hasattr(item, "usage") and item.usage is not None:
+                sources.append(item.usage)
         for src in sources:
             if hasattr(src, "model_dump"):
                 d = src.model_dump()
@@ -605,6 +614,8 @@ class WrappedMethod:
     def _wrap_coroutine(self, response: Any, **finish: Any) -> Any:
         async def awaited() -> Any:
             inner = await response
+            if hasattr(inner, "__aiter__") and not isinstance(inner, (str, bytes, dict, list)):
+                return self._wrap_async_stream(inner, **finish)
             self._finalize_quietly(inner, ts_first_token=None, ts_end=time.time(), **finish)
             return inner
 

@@ -1,0 +1,17 @@
+{
+  "source": "live",
+  "receipt": "bench/live/2026-12-05-nova-pro-10turn.json",
+  "model": "amazon.nova-pro-v1:0",
+  "turn_1_write": {
+    "inputTokens": 27,
+    "outputTokens": 16,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokens": 3738
+  },
+  "turn_2_read": {
+    "inputTokens": 27,
+    "outputTokens": 16,
+    "cacheReadInputTokens": 3738,
+    "cacheWriteInputTokens": 0
+  }
+}

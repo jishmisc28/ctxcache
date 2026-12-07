@@ -1,0 +1,15 @@
+{
+  "source": "live",
+  "receipt": "bench/live/2026-12-01-claude-models.json",
+  "model": "claude-sonnet-5-5",
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 4,
+    "cache_creation_input_tokens": 3784,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3784
+    }
+  }
+}

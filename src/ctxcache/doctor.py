@@ -39,6 +39,8 @@ VOLATILE_CALL_NAMES = frozenset(
     }
 )
 
+_TIME_DIRECTIVES = ("%H", "%I", "%M", "%S", "%f", "%X", "%c", "%s", "%T", "%r", "%p")
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -47,6 +49,7 @@ class Finding:
     rule: str
     message: str
     fix: str
+    severity: str = "high"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -71,7 +74,19 @@ def _full_call_name(node: ast.Call) -> str:
     return ".".join(reversed(parts))
 
 
-def _contains_volatile_call(node: ast.AST) -> str | None:
+def _is_date_only_call(node: ast.Call, name: str, full: str) -> bool:
+    """Return True when a volatile call changes at most once per day (date-only)."""
+    if name == "today":
+        return True
+    if name == "strftime" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+        fmt = node.args[0].value
+        return not any(tok in fmt for tok in _TIME_DIRECTIVES)
+    return False
+
+
+def _contains_volatile_call(node: ast.AST) -> tuple[str, str] | None:
+    """Return (call_name, severity) where severity is 'low' for date-only and 'high' for per-call."""
+    best: tuple[str, str] | None = None
     for child in ast.walk(node):
         if isinstance(child, ast.Call):
             name = _call_name(child)
@@ -80,8 +95,11 @@ def _contains_volatile_call(node: ast.AST) -> str | None:
                 any(prefix in full for prefix in ("datetime", "date", "time", "uuid"))
                 or name in ("utcnow", "uuid4", "uuid1")
             ):
-                return full
-    return None
+                sev = "low" if _is_date_only_call(child, name, full) else "high"
+                if sev == "high":
+                    return (full, "high")
+                best = (full, "low")
+    return best
 
 
 def _is_unstable_tool_expr(node: ast.AST) -> str | None:
@@ -108,8 +126,31 @@ def _is_system_role_dict(node: ast.Dict) -> ast.AST | None:
     return content_val if role_is_system else None
 
 
+def _references_name(node: ast.AST, var_name: str) -> bool:
+    return any(isinstance(n, ast.Name) and n.id == var_name for n in ast.walk(node))
+
+
+def _set_var_sent_as_tools(tree: ast.AST, var_name: str) -> bool:
+    """Return True only if var_name is passed as tools= or iterated into a list sent as tools."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            for kw in node.keywords:
+                if kw.arg == "tools" and _references_name(kw.value, var_name):
+                    # Exclude membership filter like tools=[t for t in all_tools if t.name in var_name]
+                    if isinstance(kw.value, ast.ListComp):
+                        iter_matches = any(
+                            isinstance(gen.iter, ast.Name) and gen.iter.id == var_name
+                            for gen in kw.value.generators
+                        )
+                        if iter_matches:
+                            return True
+                    else:
+                        return True
+    return False
+
+
 def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
-    """Scan Python source text for three prompt-cache break patterns."""
+    """Scan Python source text for prompt-cache break patterns."""
     try:
         tree = ast.parse(source, filename=filename)
     except SyntaxError:
@@ -118,25 +159,50 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
     findings: list[Finding] = []
     seen: set[tuple[int, str]] = set()
 
-    def record(line: int, rule: str, message: str, fix: str) -> None:
+    def record(line: int, rule: str, message: str, fix: str, severity: str = "high") -> None:
         key = (line, rule)
         if key not in seen:
             seen.add(key)
-            findings.append(Finding(file=filename, line=line, rule=rule, message=message, fix=fix))
+            findings.append(
+                Finding(file=filename, line=line, rule=rule, message=message, fix=fix, severity=severity)
+            )
+
+    def record_volatile(line: int, vol: str, sev: str, target_desc: str) -> None:
+        if sev == "low":
+            record(
+                line,
+                "volatile_in_system_prompt",
+                f"Date-only call `{vol}()` in {target_desc} causes at most one cache miss per day (low impact).",
+                "Acceptable if daily invalidation is intended; move to user turn if you need cross-midnight hits.",
+                severity="low",
+            )
+        else:
+            record(
+                line,
+                "volatile_in_system_prompt",
+                f"Volatile call `{vol}()` in {target_desc} breaks prefix caching every call.",
+                "Move the timestamp/UUID onto the user turn, or wrap the client with ctxcache.wrap(client, mode='optimize').",
+                severity="high",
+            )
+
+    # First pass: collect variables assigned from set literals / set()
+    set_tool_vars: dict[str, tuple[int, str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            unstable = _is_unstable_tool_expr(node.value)
+            if unstable:
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        set_tool_vars[target.id] = (node.lineno, unstable)
 
     for node in ast.walk(tree):
-        # 1. Volatile clock / UUID in system prompt
+        # 1. Volatile clock / UUID in system prompt & unstable tools= keyword
         if isinstance(node, ast.Call):
             for kw in node.keywords:
                 if kw.arg in ("system", "system_instruction"):
-                    vol = _contains_volatile_call(kw.value)
-                    if vol:
-                        record(
-                            kw.value.lineno,
-                            "volatile_in_system_prompt",
-                            f"Volatile call `{vol}()` inside `{kw.arg}=` breaks prefix caching every turn.",
-                            "Move the timestamp/UUID onto the user turn, or wrap the client with ctxcache.wrap(client, mode='optimize').",
-                        )
+                    vol_info = _contains_volatile_call(kw.value)
+                    if vol_info:
+                        record_volatile(kw.value.lineno, vol_info[0], vol_info[1], f"`{kw.arg}=`")
                 elif kw.arg == "tools":
                     unstable = _is_unstable_tool_expr(kw.value)
                     if unstable:
@@ -172,19 +238,20 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
                         "unsorted_json_dumps",
                         "`json.dumps(...)` called without `sort_keys=True`; dict key order drift can break prefix caches.",
                         "Pass `sort_keys=True` when serializing dicts into prompts or tool schemas.",
+                        severity="low",
                     )
 
         # Check {"role": "system", "content": ...} dicts
         elif isinstance(node, ast.Dict):
             content_node = _is_system_role_dict(node)
             if content_node is not None:
-                vol = _contains_volatile_call(content_node)
-                if vol:
-                    record(
+                vol_info = _contains_volatile_call(content_node)
+                if vol_info:
+                    record_volatile(
                         getattr(content_node, "lineno", node.lineno),
-                        "volatile_in_system_prompt",
-                        f"Volatile call `{vol}()` inside system message content breaks prefix caching every turn.",
-                        "Move the timestamp/UUID onto the user turn, or wrap the client with ctxcache.wrap(client, mode='optimize').",
+                        vol_info[0],
+                        vol_info[1],
+                        "system message content",
                     )
 
         # Check system_prompt = f"...{datetime.now()}..." assignments
@@ -193,23 +260,19 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
                 if isinstance(target, ast.Name):
                     lname = target.id.lower()
                     if "system_prompt" in lname or "sys_prompt" in lname:
-                        vol = _contains_volatile_call(node.value)
-                        if vol:
-                            record(
-                                node.lineno,
-                                "volatile_in_system_prompt",
-                                f"Volatile call `{vol}()` assigned to `{target.id}` breaks prefix caching every turn.",
-                                "Keep system prompts static and put per-turn timestamps on the user message.",
-                            )
-                    elif lname == "tools" or lname.endswith("_tools"):
-                        unstable = _is_unstable_tool_expr(node.value)
-                        if unstable:
-                            record(
-                                node.lineno,
-                                "unstable_tool_order",
-                                f"`{target.id}` built from {unstable} can reorder tools across runs.",
-                                "Store tools in a fixed list order or wrap the client with ctxcache.wrap(client, mode='safe').",
-                            )
+                        vol_info = _contains_volatile_call(node.value)
+                        if vol_info:
+                            record_volatile(node.lineno, vol_info[0], vol_info[1], f"`{target.id}`")
+
+    # Only flag set-backed tool variables if they are actually passed into tools=
+    for var_name, (lineno, unstable) in set_tool_vars.items():
+        if _set_var_sent_as_tools(tree, var_name):
+            record(
+                lineno,
+                "unstable_tool_order",
+                f"`{var_name}` built from {unstable} is passed into `tools=` and can reorder across runs.",
+                "Store tools in a fixed list order or wrap the client with ctxcache.wrap(client, mode='safe').",
+            )
 
     findings.sort(key=lambda f: (f.line, f.rule))
     return findings
