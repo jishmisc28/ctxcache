@@ -226,15 +226,3 @@ ctxcache demo
 
 Issues, benchmark receipts, and pull requests are welcome. See [docs/REPRODUCE.md](docs/REPRODUCE.md) to re-run the simulator and live probes.
 
-If you use ctxcache in research or engineering reports, please cite the Zenodo record:
-
-```bibtex
-@misc{bagchi2026ctxcache,
-  author       = {Abhranshu Bagchi},
-  title        = {ctxcache: In-Process Prompt-Cache Stabilization for LLM Agents},
-  year         = {2026},
-  publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24462335},
-  url          = {https://doi.org/10.5281/zenodo.24462335}
-}
-```
