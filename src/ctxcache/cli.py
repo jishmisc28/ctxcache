@@ -33,8 +33,12 @@ def cmd_report(args: argparse.Namespace) -> int:
     read_share_pct = summary["read_share"] * 100.0
 
     # Read trace to print breaks if trace exists
-    ctxcache_dir = os.environ.get("CTXCACHE_HOME", os.path.expanduser("~/.ctxcache"))
-    trace_path = Path(ctxcache_dir) / "traces" / f"{session_id}.jsonl"
+    trace_dir_env = os.environ.get("CTXCACHE_TRACE_DIR")
+    if trace_dir_env:
+        trace_path = Path(trace_dir_env) / f"{session_id}.jsonl"
+    else:
+        ctxcache_dir = os.environ.get("CTXCACHE_HOME", os.path.expanduser("~/.ctxcache"))
+        trace_path = Path(ctxcache_dir) / "traces" / f"{session_id}.jsonl"
 
     breaks_list: list[dict[str, Any]] = []
     changes_list: list[dict[str, Any]] = []

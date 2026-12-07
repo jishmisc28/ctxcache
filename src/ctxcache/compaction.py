@@ -66,8 +66,13 @@ def compute_compaction_payback(
     ).quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP)
 
     # 3. Payback calls k*
+    # Warm baseline for n calls: n * (p_in * r * H)
+    # Compacted for n calls: one_time_cost + (n - 1) * (p_in * r * S)
+    # Break-even: one_time_cost - (p_in * r * S) <= n * saving_per_call
+    first_call_read_s = pricing.input_price_per_token * pricing.read_multiplier * s_dec
     if saving_per_call > Decimal(0):
-        k_star = float(one_time_cost / saving_per_call)
+        net_one_time = max(Decimal(0), one_time_cost - first_call_read_s)
+        k_star = float(net_one_time / saving_per_call)
         payback_k = max(1, math.ceil(k_star))
     else:
         payback_k = 999_999

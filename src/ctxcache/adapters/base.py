@@ -16,6 +16,8 @@ class NormalizedUsage:
     output: int
     total_input: int
     raw: dict[str, Any]
+    write_5m: int = 0
+    write_1h: int = 0
 
     def __post_init__(self) -> None:
         if self.read + self.write + self.uncached != self.total_input:

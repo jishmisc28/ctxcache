@@ -27,6 +27,17 @@ def parse_anthropic_usage(usage_obj: Any) -> NormalizedUsage:
     write = int(raw.get("cache_creation_input_tokens", 0) or 0)
     output = int(raw.get("output_tokens", 0) or 0)
 
+    cache_creation = raw.get("cache_creation")
+    if isinstance(cache_creation, dict):
+        write_5m = int(cache_creation.get("ephemeral_5m_input_tokens", 0) or 0)
+        write_1h = int(cache_creation.get("ephemeral_1h_input_tokens", 0) or 0)
+    elif cache_creation is not None:
+        write_5m = int(getattr(cache_creation, "ephemeral_5m_input_tokens", 0) or 0)
+        write_1h = int(getattr(cache_creation, "ephemeral_1h_input_tokens", 0) or 0)
+    else:
+        write_5m = 0
+        write_1h = 0
+
     return NormalizedUsage(
         read=read,
         write=write,
@@ -34,4 +45,6 @@ def parse_anthropic_usage(usage_obj: Any) -> NormalizedUsage:
         output=output,
         total_input=uncached + read + write,
         raw=raw,
+        write_5m=write_5m,
+        write_1h=write_1h,
     )
