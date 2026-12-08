@@ -63,7 +63,9 @@ def test_claude_5m_nonstreaming_docs_example() -> None:
     assert u.write_1h == 0
 
 
-def test_claude_streaming_sync_and_async_docs_examples(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_claude_streaming_sync_and_async_docs_examples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
     monkeypatch.setenv("CTXCACHE_TRACE_DIR", str(tmp_path))
     for fname, exp_5m, exp_1h, exp_out in [
@@ -91,7 +93,11 @@ def test_claude_streaming_sync_and_async_docs_examples(tmp_path: Path, monkeypat
                 self.messages = _SyncMessages(evs)
 
         wrapped = ctxcache.wrap(_SyncClient(events), mode="observe")
-        list(wrapped.messages.create(model="claude-sonnet-4-5", messages=[], stream=True, session_id=fname))
+        list(
+            wrapped.messages.create(
+                model="claude-sonnet-4-5", messages=[], stream=True, session_id=fname
+            )
+        )
         row = Ledger().list_calls(fname)[-1]
         assert row["write_tokens"] == exp_5m + exp_1h
         assert row["output_tokens"] == exp_out
@@ -117,7 +123,9 @@ def test_claude_streaming_sync_and_async_docs_examples(tmp_path: Path, monkeypat
                 self.messages = _AsyncMessages()
 
         wrapped = ctxcache.wrap(_AsyncClient(), mode="observe")
-        stream = await wrapped.messages.create(model="claude-sonnet-4-5", messages=[], stream=True, session_id=fname)
+        stream = await wrapped.messages.create(
+            model="claude-sonnet-4-5", messages=[], stream=True, session_id=fname
+        )
         async for _ in stream:
             pass
         row = Ledger().list_calls(fname)[-1]

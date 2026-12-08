@@ -78,7 +78,12 @@ def _is_date_only_call(node: ast.Call, name: str, full: str) -> bool:
     """Return True when a volatile call changes at most once per day (date-only)."""
     if name == "today":
         return True
-    if name == "strftime" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+    if (
+        name == "strftime"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    ):
         fmt = node.args[0].value
         return not any(tok in fmt for tok in _TIME_DIRECTIVES)
     return False
@@ -164,7 +169,9 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
         if key not in seen:
             seen.add(key)
             findings.append(
-                Finding(file=filename, line=line, rule=rule, message=message, fix=fix, severity=severity)
+                Finding(
+                    file=filename, line=line, rule=rule, message=message, fix=fix, severity=severity
+                )
             )
 
     def record_volatile(line: int, vol: str, sev: str, target_desc: str) -> None:

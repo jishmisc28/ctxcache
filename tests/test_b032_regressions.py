@@ -14,7 +14,7 @@ from ctxcache.wrapper import _WARNED_UNWRAPPED_ATTRS
 
 
 def test_version_matches_rc() -> None:
-    assert ctxcache.__version__ == "0.4.6rc1"
+    assert ctxcache.__version__ == "0.4.6"
 
 
 def test_openai_module_detection_sets_provider_and_keeps_prompt_cache_key(
