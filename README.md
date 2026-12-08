@@ -138,7 +138,7 @@ for i in range(1, 3):
 
 ### OpenAI
 
-*Note: OpenAI Chat Completions and Responses are tested against documented response examples and a local stub server, not yet against live OpenAI API calls.*
+*Note: OpenAI Chat Completions and Responses are tested against documented response examples and a local stub server, not yet against live OpenAI API calls. Only `create()` and `generate_content()` (plus Bedrock `converse`/`converse_stream`) are wrapped; helper paths such as `messages.stream()`, `chat.completions.parse()`, and `client.beta.*` pass through unrecorded and emit a one-time warning. For streamed OpenAI calls, pass `stream_options={"include_usage": True}` or `ctxcache report` will mark the call as usage not reported.*
 
 ```bash
 export OPENAI_API_KEY="sk-..."
