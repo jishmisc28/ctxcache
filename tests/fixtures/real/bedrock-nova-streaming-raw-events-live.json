@@ -1,0 +1,377 @@
+{
+  "source": "live boto3 bedrock-runtime converse_stream captured 2026-12-08 via scripts/verify_stream_live.py through native ctxcache.wrap (zero shim)",
+  "model": "amazon.nova-pro-v1:0",
+  "region": "us-east-1",
+  "sync": {
+    "turn_1": {
+      "usage": {
+        "inputTokens": 27,
+        "outputTokens": 16,
+        "totalTokens": 3806,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 3763
+      },
+      "events": [
+        {
+          "messageStart": {
+            "role": "assistant"
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "OK"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "."
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " Current"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " time noted"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " as"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " 2026-"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "12-0"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockStop": {
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "messageStop": {
+            "stopReason": "max_tokens"
+          }
+        },
+        {
+          "metadata": {
+            "usage": {
+              "inputTokens": 27,
+              "outputTokens": 16,
+              "totalTokens": 3806,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 3763
+            },
+            "metrics": {
+              "latencyMs": 634
+            }
+          }
+        }
+      ]
+    },
+    "turn_2": {
+      "usage": {
+        "inputTokens": 27,
+        "outputTokens": 16,
+        "totalTokens": 3806,
+        "cacheReadInputTokens": 3763,
+        "cacheWriteInputTokens": 0
+      },
+      "events": [
+        {
+          "messageStart": {
+            "role": "assistant"
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "OK"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " 2.\n\n"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "[Current"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " time"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " noted"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": ": 2026"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "-1"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockStop": {
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "messageStop": {
+            "stopReason": "max_tokens"
+          }
+        },
+        {
+          "metadata": {
+            "usage": {
+              "inputTokens": 27,
+              "outputTokens": 16,
+              "totalTokens": 3806,
+              "cacheReadInputTokens": 3763,
+              "cacheWriteInputTokens": 0
+            },
+            "metrics": {
+              "latencyMs": 564
+            }
+          }
+        }
+      ]
+    }
+  },
+  "async": {
+    "turn_1": {
+      "usage": {
+        "inputTokens": 27,
+        "outputTokens": 16,
+        "totalTokens": 3807,
+        "cacheReadInputTokens": 0,
+        "cacheWriteInputTokens": 3764
+      },
+      "events": [
+        {
+          "messageStart": {
+            "role": "assistant"
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "OK"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " 1"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": ". [Runtime"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " Context: \n"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "Current time: 20"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockStop": {
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "messageStop": {
+            "stopReason": "max_tokens"
+          }
+        },
+        {
+          "metadata": {
+            "usage": {
+              "inputTokens": 27,
+              "outputTokens": 16,
+              "totalTokens": 3807,
+              "cacheReadInputTokens": 0,
+              "cacheWriteInputTokens": 3764
+            },
+            "metrics": {
+              "latencyMs": 456
+            }
+          }
+        }
+      ]
+    },
+    "turn_2": {
+      "usage": {
+        "inputTokens": 27,
+        "outputTokens": 16,
+        "totalTokens": 3807,
+        "cacheReadInputTokens": 3764,
+        "cacheWriteInputTokens": 0
+      },
+      "events": [
+        {
+          "messageStart": {
+            "role": "assistant"
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "OK"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " 2"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": ".\n\n"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "[Runtime Context:"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": ""
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": " \nCurrent time: 20"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockDelta": {
+            "delta": {
+              "text": "2"
+            },
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "contentBlockStop": {
+            "contentBlockIndex": 0
+          }
+        },
+        {
+          "messageStop": {
+            "stopReason": "max_tokens"
+          }
+        },
+        {
+          "metadata": {
+            "usage": {
+              "inputTokens": 27,
+              "outputTokens": 16,
+              "totalTokens": 3807,
+              "cacheReadInputTokens": 3764,
+              "cacheWriteInputTokens": 0
+            },
+            "metrics": {
+              "latencyMs": 530
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -18,7 +18,7 @@ Every number below is generated from tracked JSON receipts by `scripts/build_sav
 | Claude Sonnet 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0152880 | $0.0062605 | $15.29 -> $6.26 | 59.0% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Claude Opus 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0305200 | $0.0124810 | $30.52 -> $12.48 | 59.1% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Claude Fable 5.2 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0609920 | $0.0244330 | $60.99 -> $24.43 | 59.9% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
-| Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.01044700 | $3.06 -> $1.04 | 65.8% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
+| Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.00745640 | $3.06 -> $0.75 | 75.6% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
 
 
 *Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
@@ -95,8 +95,8 @@ Running `ctxcache report --session demo-session` prints:
 ```text
 Session Report: demo-session
 calls 2 · input 7,530 tok · read 3,738 (49.6%) · written 3,738 · uncached 54 · output 32
-total cost: $0.00388360 USD
-turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00306320
+total cost: $0.00089320 USD
+turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00007280
 turn 2: 3765 tok | cached 3738 (99.3%) | cost $0.00082040
 ```
 
@@ -108,14 +108,14 @@ To wrap `boto3` streaming calls directly (the exact path verified in `tests/fixt
 AWS_PROFILE=your-profile AWS_REGION=us-east-1 uv run --extra dev --with boto3 python scripts/verify_stream_live.py
 ```
 
-Recorded sync streaming output (`amazon.nova-pro-v1:0`, fresh prefix, `tests/fixtures/real/bedrock-nova-streaming-sync-live.json`):
+Recorded sync streaming output (`amazon.nova-pro-v1:0`, fresh prefix, native `ctxcache.wrap` parser, `tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json`):
 
 ```text
 Session Report: nova-cold-sync
-calls 2 · input 7,594 tok · read 3,770 (49.6%) · written 3,770 · uncached 54 · output 32
-total cost: $0.00391560 USD
-turn 1: 3,770 written, 0 read ($0.00308880)
-turn 2: 0 written, 3,770 read ($0.00082680)
+calls 2 · input 7,580 tok · read 3,763 (49.6%) · written 3,763 · uncached 54 · output 32
+total cost: $0.00089820 USD
+turn 1: 3,763 written, 0 read ($0.00007280)
+turn 2: 0 written, 3,763 read ($0.00082540)
 ```
 
 ### Anthropic

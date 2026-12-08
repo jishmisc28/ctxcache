@@ -128,7 +128,7 @@ write_multiplier = 1.00
 
 # Amazon Bedrock, US East (N. Virginia). Prices are the on-demand rows in the
 # AWS price list, converted from USD per 1K tokens to USD per 1M tokens.
-# Nova cache read is 0.25x input. Nova cache write has $0 surcharge (billed at 1.00x input; AWS SKU cache-write-input-token-count is $0.00 surcharge). gpt-oss has input
+# Nova cache read is 0.25x input. Nova cache write is $0.00 (0.00x; verified on AWS Cost Explorer 2026-12-06/07: USE1-NovaPro-cache-write-input-token-count = $0 and excluded from USE1-NovaPro-input-tokens). gpt-oss has input
 # and output prices and no cache-read row, so its multipliers stay at 1.
 # Cache minimums for Nova are from the Bedrock prompt-caching guide.
 [providers.bedrock]
@@ -139,21 +139,21 @@ caching_mode = "explicit_checkpoints"
 default_ttl_seconds = 300
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00
 
 [providers.bedrock.models."amazon.nova-micro-v1:0"]
 input_price_per_million = 0.035
 output_price_per_million = 0.140
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00
 
 [providers.bedrock.models."amazon.nova-lite-v1:0"]
 input_price_per_million = 0.060
 output_price_per_million = 0.240
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00
 
 [providers.bedrock.models."openai.gpt-oss-120b-1:0"]
 input_price_per_million = 0.15
@@ -218,10 +218,10 @@ min_prefix_tokens = 1024
 read_multiplier = 0.25
 write_multiplier = 1.00
 
-# Nova Pro: input $0.80/1M, output $3.20/1M, cache read $0.20/1M (0.25x), cache write $0.80/1M (1.00x, no surcharge).
+# Nova Pro: input $0.80/1M, output $3.20/1M, cache read $0.20/1M (0.25x), cache write $0.00/1M (0.00x, verified on AWS Cost Explorer).
 [providers.bedrock.models."amazon.nova-pro-v1:0"]
 input_price_per_million = 0.80
 output_price_per_million = 3.20
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00

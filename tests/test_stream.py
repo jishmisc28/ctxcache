@@ -78,36 +78,26 @@ def test_async_call_is_counted_after_await(tmp_path: Path, monkeypatch: pytest.M
 def test_bedrock_converse_stream_raw_events_sync_and_async(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Replay raw boto3 converse_stream events (including nested metadata.usage) through ctxcache.wrap."""
+    """Replay verbatim live-captured boto3 converse_stream events through ctxcache.wrap."""
     import json
 
     from ctxcache.ledger import Ledger
 
     fixture = json.loads(
-        Path("tests/fixtures/real/bedrock-nova-streaming-sync-live.json").read_text()
+        Path("tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json").read_text()
     )
-    t1_usage = fixture["turn_1_write"]
-    t2_usage = fixture["turn_2_read"]
 
-    def make_events(usage_dict: dict[str, Any], reply_text: str) -> list[dict[str, Any]]:
-        return [
-            {"messageStart": {"role": "assistant"}},
-            {"contentBlockDelta": {"delta": {"text": reply_text}, "contentBlockIndex": 0}},
-            {"contentBlockStop": {"contentBlockIndex": 0}},
-            {"messageStop": {"stopReason": "end_turn"}},
-            {"metadata": {"usage": usage_dict, "metrics": {"latencyMs": 312}}},
-        ]
-
-    class FakeBedrockStreamClient:
+    class ReplayBedrockStreamClient:
         __module__ = "botocore.client"
 
-        def __init__(self, async_mode: bool = False) -> None:
+        def __init__(self, turns: list[list[dict[str, Any]]], async_mode: bool = False) -> None:
+            self.turns = turns
             self.async_mode = async_mode
             self.calls = 0
 
         def create(self, **kwargs: Any) -> Any:
+            evs = self.turns[self.calls]
             self.calls += 1
-            evs = make_events(t1_usage if self.calls == 1 else t2_usage, f"OK {self.calls}")
             if self.async_mode:
 
                 async def _agen() -> Any:
@@ -119,8 +109,9 @@ def test_bedrock_converse_stream_raw_events_sync_and_async(
 
     monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
 
-    # Sync replay
-    sync_wrapped = ctxcache.wrap(FakeBedrockStreamClient(False), mode="optimize")
+    # Sync replay of verbatim live events
+    sync_turns = [fixture["sync"]["turn_1"]["events"], fixture["sync"]["turn_2"]["events"]]
+    sync_wrapped = ctxcache.wrap(ReplayBedrockStreamClient(sync_turns, False), mode="optimize")
     for turn in (1, 2):
         list(
             sync_wrapped.create(
@@ -133,12 +124,13 @@ def test_bedrock_converse_stream_raw_events_sync_and_async(
     ledger = Ledger()
     rows = ledger.list_calls(session_id="nova-raw-sync")
     assert len(rows) == 2
-    assert rows[0]["write_tokens"] == 3770
-    assert rows[1]["read_tokens"] == 3770
-    assert round(float(rows[0]["cost_usd"]) + float(rows[1]["cost_usd"]), 8) == 0.00391560
+    assert rows[0]["write_tokens"] == 3763
+    assert rows[1]["read_tokens"] == 3763
+    assert round(float(rows[0]["cost_usd"]) + float(rows[1]["cost_usd"]), 8) == 0.00089820
 
-    # Async replay
-    async_wrapped = ctxcache.wrap(FakeBedrockStreamClient(True), mode="optimize")
+    # Async replay of verbatim live events
+    async_turns = [fixture["async"]["turn_1"]["events"], fixture["async"]["turn_2"]["events"]]
+    async_wrapped = ctxcache.wrap(ReplayBedrockStreamClient(async_turns, True), mode="optimize")
 
     async def _run() -> None:
         for turn in (1, 2):
@@ -154,6 +146,6 @@ def test_bedrock_converse_stream_raw_events_sync_and_async(
     asyncio.run(_run())
     arows = ledger.list_calls(session_id="nova-raw-async")
     assert len(arows) == 2
-    assert arows[0]["write_tokens"] == 3770
-    assert arows[1]["read_tokens"] == 3770
-    assert round(float(arows[0]["cost_usd"]) + float(arows[1]["cost_usd"]), 8) == 0.00391560
+    assert arows[0]["write_tokens"] == 3764
+    assert arows[1]["read_tokens"] == 3764
+    assert round(float(arows[0]["cost_usd"]) + float(arows[1]["cost_usd"]), 8) == 0.00089840
