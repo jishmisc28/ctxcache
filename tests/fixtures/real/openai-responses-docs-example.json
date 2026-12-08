@@ -1,0 +1,12 @@
+{
+  "source": "docs-example",
+  "docs_url": "https://platform.openai.com/docs/api-reference/responses/object",
+  "usage": {
+    "input_tokens": 2048,
+    "output_tokens": 128,
+    "total_tokens": 2176,
+    "input_tokens_details": {
+      "cached_tokens": 1792
+    }
+  }
+}

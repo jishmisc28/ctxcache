@@ -39,9 +39,9 @@ def test_evaluate_route_stay_on_short_run() -> None:
     # With 50k prefix, Haiku cold write is $0.050, whereas 2 Sonnet warm reads are only $0.030
     decision = evaluate_route(
         current_provider="anthropic",
-        current_model="claude-3-5-sonnet-20241022",
+        current_model="claude-sonnet-4-5",
         target_provider="anthropic",
-        target_model="claude-3-5-haiku-20241022",
+        target_model="claude-haiku-4-5",
         prefix_tokens=50000,
         expected_calls=2,  # Short run: below break-even
         expected_output_tokens=50,
@@ -59,9 +59,9 @@ def test_evaluate_route_switch_on_long_run() -> None:
     # Current: Claude 3.5 Sonnet ($3.00/M), Target: Claude 3.5 Haiku ($0.80/M)
     decision = evaluate_route(
         current_provider="anthropic",
-        current_model="claude-3-5-sonnet-20241022",
+        current_model="claude-sonnet-4-5",
         target_provider="anthropic",
-        target_model="claude-3-5-haiku-20241022",
+        target_model="claude-haiku-4-5",
         prefix_tokens=10000,
         expected_calls=10,  # Long run: well above break-even
     )
@@ -77,9 +77,9 @@ def test_evaluate_route_delegate_subtask() -> None:
     # Subtask needs only 800 tokens on Haiku for 2 calls.
     decision = evaluate_route(
         current_provider="anthropic",
-        current_model="claude-3-5-sonnet-20241022",
+        current_model="claude-sonnet-4-5",
         target_provider="anthropic",
-        target_model="claude-3-5-haiku-20241022",
+        target_model="claude-haiku-4-5",
         prefix_tokens=20000,
         expected_calls=4,
         subtask_prefix_tokens=800,
@@ -97,9 +97,9 @@ def test_evaluate_route_more_expensive_target_stays() -> None:
     """If target is more expensive, router always stays."""
     decision = evaluate_route(
         current_provider="anthropic",
-        current_model="claude-3-5-haiku-20241022",
+        current_model="claude-haiku-4-5",
         target_provider="anthropic",
-        target_model="claude-3-5-sonnet-20241022",
+        target_model="claude-sonnet-4-5",
         prefix_tokens=5000,
         expected_calls=5,
     )
@@ -115,7 +115,7 @@ def test_evaluate_route_decimal_types_inv_13() -> None:
         current_provider="gemini",
         current_model="gemini-2.5-flash",
         target_provider="gemini",
-        target_model="gemini-1.5-flash",
+        target_model="gemini-2.5-flash-lite",
         prefix_tokens=8000,
         expected_calls=6,
     )

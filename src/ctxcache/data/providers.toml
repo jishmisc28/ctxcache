@@ -4,8 +4,8 @@
 
 [providers.gemini]
 name = "Google Gemini"
-source_url = "https://ai.google.dev/gemini-api/docs/caching"
-source_date = "2026-10-19"
+source_url = "https://ai.google.dev/gemini-api/docs/pricing"
+source_date = "2026-12-08"
 caching_mode = "implicit_and_explicit"
 default_ttl_seconds = 3600
 min_prefix_tokens = 2048
@@ -16,30 +16,30 @@ usage_total_input_field = "promptTokenCount"
 usage_output_field = "candidatesTokenCount"
 
 [providers.gemini.models."gemini-2.5-flash"]
-input_price_per_million = 0.15
-output_price_per_million = 0.60
+input_price_per_million = 0.30
+output_price_per_million = 2.50
 min_prefix_tokens = 2048
 read_multiplier = 0.10
 write_multiplier = 1.00
 
-[providers.gemini.models."gemini-2.0-flash"]
+[providers.gemini.models."gemini-2.5-flash-lite"]
 input_price_per_million = 0.10
 output_price_per_million = 0.40
-min_prefix_tokens = 2048
+min_prefix_tokens = 2048  # unverified: Google's caching page lists 2.5 Flash/Pro at 2048 and newer models at 4096
 read_multiplier = 0.10
 write_multiplier = 1.00
 
-[providers.gemini.models."gemini-1.5-flash"]
-input_price_per_million = 0.075
-output_price_per_million = 0.30
-min_prefix_tokens = 2048
+[providers.gemini.models."gemini-3.5-flash"]
+input_price_per_million = 1.50
+output_price_per_million = 9.00
+min_prefix_tokens = 4096  # unverified: Google's caching page lists newer models at 4096
 read_multiplier = 0.10
 write_multiplier = 1.00
 
 [providers.anthropic]
 name = "Anthropic"
 source_url = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
-source_date = "2026-10-19"
+source_date = "2026-12-08"
 caching_mode = "explicit_breakpoints"
 default_ttl_seconds = 300
 long_ttl_seconds = 3600
@@ -58,48 +58,55 @@ levels = ["tools", "system", "messages"]
 [providers.anthropic.models."claude-sonnet-4-5"]
 input_price_per_million = 3.00
 output_price_per_million = 15.00
-min_prefix_tokens = 1024
+min_prefix_tokens = 1024  # unverified: not listed in Anthropic's current minimums table
 read_multiplier = 0.10
 write_multiplier = 1.25
 
 [providers.anthropic.models."claude-haiku-4-5"]
 input_price_per_million = 1.00
 output_price_per_million = 5.00
-min_prefix_tokens = 2048
+min_prefix_tokens = 4096
 read_multiplier = 0.10
 write_multiplier = 1.25
 
 [providers.anthropic.models."claude-opus-4-5"]
 input_price_per_million = 5.00
 output_price_per_million = 25.00
-min_prefix_tokens = 1024
+min_prefix_tokens = 4096
 read_multiplier = 0.10
 write_multiplier = 1.25
 
-[providers.anthropic.models."claude-3-5-sonnet-20241022"]
-input_price_per_million = 3.00
-output_price_per_million = 15.00
-min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
-
-[providers.anthropic.models."claude-3-5-haiku-20241022"]
-input_price_per_million = 0.80
-output_price_per_million = 4.00
+[providers.anthropic.models."claude-sonnet-5-5"]
+input_price_per_million = 2.00
+output_price_per_million = 10.00
 min_prefix_tokens = 512
-read_multiplier = 0.10
+read_multiplier = 0.05
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-5-5"]
+input_price_per_million = 4.00
+output_price_per_million = 20.00
+min_prefix_tokens = 512
+read_multiplier = 0.05
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-fable-5-2"]
+input_price_per_million = 8.00
+output_price_per_million = 40.00
+min_prefix_tokens = 512
+read_multiplier = 0.025
 write_multiplier = 1.25
 
 [providers.openai]
 name = "OpenAI"
-source_url = "https://developers.openai.com/api/docs/guides/prompt-caching"
-source_date = "2026-10-19"
+source_url = "https://openai.com/api/pricing/"
+source_date = "2026-12-08"
 caching_mode = "automatic_prefix"
 default_ttl_seconds = 1800
 min_prefix_tokens = 1024
 max_breakpoints = 4
-read_multiplier = 0.10
-write_multiplier = 1.25
+read_multiplier = 0.50
+write_multiplier = 1.00
 usage_cache_read_field = "input_tokens_details.cached_tokens"
 usage_cache_write_field = "cache_write_tokens"
 usage_total_input_field = "prompt_tokens"
@@ -109,19 +116,19 @@ usage_output_field = "completion_tokens"
 input_price_per_million = 2.50
 output_price_per_million = 10.00
 min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
+read_multiplier = 0.50
+write_multiplier = 1.00
 
 [providers.openai.models."gpt-4o-mini"]
 input_price_per_million = 0.15
 output_price_per_million = 0.60
 min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
+read_multiplier = 0.50
+write_multiplier = 1.00
 
 # Amazon Bedrock, US East (N. Virginia). Prices are the on-demand rows in the
 # AWS price list, converted from USD per 1K tokens to USD per 1M tokens.
-# Nova cache read is 0.25x input. Nova cache write is $0. gpt-oss has input
+# Nova cache read is 0.25x input. Nova cache write is $0.00 (0.00x; verified on AWS Cost Explorer 2026-12-06/07: USE1-NovaPro-cache-write-input-token-count = $0 and excluded from USE1-NovaPro-input-tokens). gpt-oss has input
 # and output prices and no cache-read row, so its multipliers stay at 1.
 # Cache minimums for Nova are from the Bedrock prompt-caching guide.
 [providers.bedrock]
@@ -132,21 +139,21 @@ caching_mode = "explicit_checkpoints"
 default_ttl_seconds = 300
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00
 
 [providers.bedrock.models."amazon.nova-micro-v1:0"]
 input_price_per_million = 0.035
 output_price_per_million = 0.140
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00
 
 [providers.bedrock.models."amazon.nova-lite-v1:0"]
 input_price_per_million = 0.060
 output_price_per_million = 0.240
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00
 
 [providers.bedrock.models."openai.gpt-oss-120b-1:0"]
 input_price_per_million = 0.15
@@ -211,10 +218,10 @@ min_prefix_tokens = 1024
 read_multiplier = 0.25
 write_multiplier = 1.00
 
-# Nova Pro: input $0.80/1M, output $3.20/1M, cache read $0.20/1M (0.25x), cache write $0.80/1M (1.00x, no surcharge).
+# Nova Pro: input $0.80/1M, output $3.20/1M, cache read $0.20/1M (0.25x), cache write $0.00/1M (0.00x, verified on AWS Cost Explorer).
 [providers.bedrock.models."amazon.nova-pro-v1:0"]
 input_price_per_million = 0.80
 output_price_per_million = 3.20
 min_prefix_tokens = 1024
 read_multiplier = 0.25
-write_multiplier = 1.00
+write_multiplier = 0.00

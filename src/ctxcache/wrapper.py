@@ -6,6 +6,7 @@ import copy
 import inspect
 import logging
 import time
+import warnings
 from collections.abc import AsyncIterator, Callable, Iterator
 from decimal import Decimal
 from typing import Any
@@ -445,6 +446,8 @@ class WrappedMethod:
             if response is not None
             else NormalizedUsage(read=0, write=0, uncached=0, output=0, total_input=0, raw={})
         )
+        usage_reported = bool(normalized_usage.raw)
+        priced = True
         try:
             cost_info = compute_call_cost(
                 provider=self.provider,
@@ -457,6 +460,7 @@ class WrappedMethod:
                 write_1h_tokens=normalized_usage.write_1h,
             )
         except KeyError as exc:
+            priced = False
             logger.warning("No sourced price for %s/%s", self.provider, model_name)
             cost_info = CallCost(
                 actual_cost=Decimal("0"),
@@ -480,6 +484,7 @@ class WrappedMethod:
             self.mode in ("safe", "optimize")
             and call_idx > 1
             and prefix_was_stable
+            and usage_reported
             and normalized_usage.read == 0
             and normalized_usage.total_input >= self.guard.min_prefix_tokens
         ):
@@ -506,6 +511,8 @@ class WrappedMethod:
             output_tokens=normalized_usage.output,
             cost_usd=cost_info.actual_cost,
             breaks_count=len(recorded_breaks),
+            usage_reported=usage_reported,
+            priced=priced,
         )
         record_span(
             session_id=session_id,
@@ -552,6 +559,9 @@ class WrappedMethod:
                 "uncached": normalized_usage.uncached,
                 "output": normalized_usage.output,
                 "cost_usd": str(cost_info.actual_cost),
+                "usage_reported": usage_reported,
+                "priced": priced,
+                **({} if usage_reported else {"status": "usage not reported"}),
             },
             breaks=recorded_breaks,
             changes=recorded_changes,
@@ -560,13 +570,25 @@ class WrappedMethod:
         )
 
     def _merge_stream_usage(self, acc: dict[str, Any], item: Any) -> None:
-        sources = []
-        if hasattr(item, "message") and item.message is not None:
-            msg_usage = getattr(item.message, "usage", None)
-            if msg_usage is not None:
-                sources.append(msg_usage)
-        if hasattr(item, "usage") and item.usage is not None:
-            sources.append(item.usage)
+        sources: list[Any] = []
+        if isinstance(item, dict):
+            msg = item.get("message")
+            if isinstance(msg, dict) and msg.get("usage") is not None:
+                sources.append(msg["usage"])
+            elif msg is not None and getattr(msg, "usage", None) is not None:
+                sources.append(msg.usage)
+            meta = item.get("metadata")
+            if isinstance(meta, dict) and meta.get("usage") is not None:
+                sources.append(meta["usage"])
+            if item.get("usage") is not None:
+                sources.append(item["usage"])
+        else:
+            if hasattr(item, "message") and item.message is not None:
+                msg_usage = getattr(item.message, "usage", None)
+                if msg_usage is not None:
+                    sources.append(msg_usage)
+            if hasattr(item, "usage") and item.usage is not None:
+                sources.append(item.usage)
         for src in sources:
             if hasattr(src, "model_dump"):
                 d = src.model_dump()
@@ -605,6 +627,8 @@ class WrappedMethod:
     def _wrap_coroutine(self, response: Any, **finish: Any) -> Any:
         async def awaited() -> Any:
             inner = await response
+            if hasattr(inner, "__aiter__") and not isinstance(inner, (str, bytes, dict, list)):
+                return self._wrap_async_stream(inner, **finish)
             self._finalize_quietly(inner, ts_first_token=None, ts_end=time.time(), **finish)
             return inner
 
@@ -668,6 +692,34 @@ class WrappedMethod:
         return str(response)
 
 
+_UNWRAPPED_PASSTHROUGH_ATTRS = frozenset(
+    {
+        "stream",
+        "parse",
+        "beta",
+        "with_raw_response",
+        "with_streaming_response",
+        "converse",
+        "converse_stream",
+    }
+)
+_WARNED_UNWRAPPED_ATTRS: set[str] = set()
+
+
+def _detect_provider_from_client(target_client: Any) -> str | None:
+    """Detect provider from the client's module path (reliable across sub-resources)."""
+    mod = (getattr(type(target_client), "__module__", "") or "").lower()
+    if mod == "openai" or mod.startswith("openai."):
+        return "openai"
+    if mod == "anthropic" or mod.startswith("anthropic."):
+        return "anthropic"
+    if mod.startswith("google.genai") or mod.startswith("google.generativeai"):
+        return "gemini"
+    if mod.startswith("botocore") or mod.startswith("boto3"):
+        return "bedrock"
+    return None
+
+
 class WrappedClientProxy:
     """Proxy that wraps a provider client's create/generate methods."""
 
@@ -679,6 +731,7 @@ class WrappedClientProxy:
         strict: bool = False,
         recorder: TraceRecorder | None = None,
         ledger: Ledger | None = None,
+        provider: str | None = None,
     ):
         self._target_client = target_client
         self.mode = mode
@@ -686,11 +739,41 @@ class WrappedClientProxy:
         self.strict = strict
         self.recorder = recorder
         self.ledger = ledger
+        self._provider = provider or _detect_provider_from_client(target_client)
         self._sub_proxies: dict[str, Any] = {}
         self._wrapped_methods: dict[str, WrappedMethod] = {}
 
     def __getattr__(self, name: str) -> Any:
         attr = getattr(self._target_client, name)
+
+        if name in _UNWRAPPED_PASSTHROUGH_ATTRS:
+            warn_key = f"{type(self._target_client).__name__}.{name}"
+            if warn_key not in _WARNED_UNWRAPPED_ATTRS:
+                _WARNED_UNWRAPPED_ATTRS.add(warn_key)
+                warnings.warn(
+                    f"ctxcache does not wrap '{name}' on {type(self._target_client).__name__}; "
+                    "calls through this path pass through unrecorded. "
+                    "Use create()/generate_content() for caching and ledger tracking.",
+                    UserWarning,
+                    stacklevel=2,
+                )
+            return attr
+
+        if name == "with_options" and callable(attr):
+
+            def _wrapped_with_options(*args: Any, **kwargs: Any) -> Any:
+                new_target = attr(*args, **kwargs)
+                return WrappedClientProxy(
+                    new_target,
+                    mode=self.mode,
+                    record=self.record,
+                    strict=self.strict,
+                    recorder=self.recorder,
+                    ledger=self.ledger,
+                    provider=self._provider,
+                )
+
+            return _wrapped_with_options
 
         if name in ("messages", "chat", "models", "responses", "completions"):
             if name not in self._sub_proxies:
@@ -701,29 +784,38 @@ class WrappedClientProxy:
                     strict=self.strict,
                     recorder=self.recorder,
                     ledger=self.ledger,
+                    provider=self._provider,
                 )
             return self._sub_proxies[name]
 
         if name in ("create", "generate_content") and callable(attr):
             if name not in self._wrapped_methods:
-                provider = "gemini"
-                api = name
                 target_class_name = self._target_client.__class__.__name__.lower()
-                if "anthropic" in target_class_name or "messages" in target_class_name:
-                    provider = "anthropic"
-                    api = "messages"
-                elif "bedrock" in target_class_name:
-                    provider = "bedrock"
-                    api = "converse"
-                elif (
-                    "openai" in target_class_name
-                    or "chat" in target_class_name
-                    or "responses" in target_class_name
-                ):
-                    provider = "openai"
-                    api = "responses" if "responses" in target_class_name else "chat"
-                elif any(k in target_class_name for k in ("gemini", "models", "genai")):
+                provider = self._provider or _detect_provider_from_client(self._target_client)
+                api = name
+                if provider is None:
                     provider = "gemini"
+                    if "anthropic" in target_class_name or "messages" in target_class_name:
+                        provider = "anthropic"
+                    elif "bedrock" in target_class_name:
+                        provider = "bedrock"
+                    elif (
+                        "openai" in target_class_name
+                        or "chat" in target_class_name
+                        or "completions" in target_class_name
+                        or "responses" in target_class_name
+                    ):
+                        provider = "openai"
+                    elif any(k in target_class_name for k in ("gemini", "models", "genai")):
+                        provider = "gemini"
+
+                if provider == "anthropic":
+                    api = "messages"
+                elif provider == "bedrock":
+                    api = "converse"
+                elif provider == "openai":
+                    api = "responses" if "responses" in target_class_name else "chat"
+                elif provider == "gemini":
                     api = "generate_content"
 
                 self._wrapped_methods[name] = WrappedMethod(
