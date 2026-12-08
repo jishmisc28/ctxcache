@@ -92,14 +92,14 @@ write_multiplier = 1.25
 
 [providers.openai]
 name = "OpenAI"
-source_url = "https://developers.openai.com/api/docs/guides/prompt-caching"
-source_date = "2026-10-19"
+source_url = "https://openai.com/api/pricing/"
+source_date = "2026-12-08"
 caching_mode = "automatic_prefix"
 default_ttl_seconds = 1800
 min_prefix_tokens = 1024
 max_breakpoints = 4
-read_multiplier = 0.10
-write_multiplier = 1.25
+read_multiplier = 0.50
+write_multiplier = 1.00
 usage_cache_read_field = "input_tokens_details.cached_tokens"
 usage_cache_write_field = "cache_write_tokens"
 usage_total_input_field = "prompt_tokens"
@@ -109,15 +109,15 @@ usage_output_field = "completion_tokens"
 input_price_per_million = 2.50
 output_price_per_million = 10.00
 min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
+read_multiplier = 0.50
+write_multiplier = 1.00
 
 [providers.openai.models."gpt-4o-mini"]
 input_price_per_million = 0.15
 output_price_per_million = 0.60
 min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
+read_multiplier = 0.50
+write_multiplier = 1.00
 
 # Amazon Bedrock, US East (N. Virginia). Prices are the on-demand rows in the
 # AWS price list, converted from USD per 1K tokens to USD per 1M tokens.

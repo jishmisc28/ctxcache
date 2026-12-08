@@ -447,6 +447,7 @@ class WrappedMethod:
             else NormalizedUsage(read=0, write=0, uncached=0, output=0, total_input=0, raw={})
         )
         usage_reported = bool(normalized_usage.raw)
+        priced = True
         try:
             cost_info = compute_call_cost(
                 provider=self.provider,
@@ -459,6 +460,7 @@ class WrappedMethod:
                 write_1h_tokens=normalized_usage.write_1h,
             )
         except KeyError as exc:
+            priced = False
             logger.warning("No sourced price for %s/%s", self.provider, model_name)
             cost_info = CallCost(
                 actual_cost=Decimal("0"),
@@ -510,6 +512,7 @@ class WrappedMethod:
             cost_usd=cost_info.actual_cost,
             breaks_count=len(recorded_breaks),
             usage_reported=usage_reported,
+            priced=priced,
         )
         record_span(
             session_id=session_id,
@@ -557,6 +560,7 @@ class WrappedMethod:
                 "output": normalized_usage.output,
                 "cost_usd": str(cost_info.actual_cost),
                 "usage_reported": usage_reported,
+                "priced": priced,
                 **({} if usage_reported else {"status": "usage not reported"}),
             },
             breaks=recorded_breaks,
@@ -685,7 +689,9 @@ class WrappedMethod:
         return str(response)
 
 
-_UNWRAPPED_PASSTHROUGH_ATTRS = frozenset({"stream", "parse", "beta"})
+_UNWRAPPED_PASSTHROUGH_ATTRS = frozenset(
+    {"stream", "parse", "beta", "with_raw_response", "with_streaming_response"}
+)
 _WARNED_UNWRAPPED_ATTRS: set[str] = set()
 
 
@@ -741,6 +747,22 @@ class WrappedClientProxy:
                     stacklevel=2,
                 )
             return attr
+
+        if name == "with_options" and callable(attr):
+
+            def _wrapped_with_options(*args: Any, **kwargs: Any) -> Any:
+                new_target = attr(*args, **kwargs)
+                return WrappedClientProxy(
+                    new_target,
+                    mode=self.mode,
+                    record=self.record,
+                    strict=self.strict,
+                    recorder=self.recorder,
+                    ledger=self.ledger,
+                    provider=self._provider,
+                )
+
+            return _wrapped_with_options
 
         if name in ("messages", "chat", "models", "responses", "completions"):
             if name not in self._sub_proxies:

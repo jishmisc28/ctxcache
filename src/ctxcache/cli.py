@@ -57,6 +57,7 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     calls = ledger.list_calls(session_id)
     unreported_calls = sum(1 for c in calls if not c.get("usage_reported", 1))
+    unpriced_calls = sum(1 for c in calls if not c.get("priced", 1))
     print(f"\nSession Report: {session_id}")
     print(
         f"calls {tot_calls} · input {tot_in:,} tok · read {tot_read:,} ({read_share_pct:.1f}%) · written {tot_write:,} · uncached {tot_uncached:,} · output {tot_out:,}"
@@ -67,6 +68,8 @@ def cmd_report(args: argparse.Namespace) -> int:
             f"usage not reported: {unreported_calls} call(s) "
             "(for streamed OpenAI calls, pass stream_options={'include_usage': True})"
         )
+    if unpriced_calls:
+        print(f"not priced: {unpriced_calls} call(s)")
 
     if changes_list:
         print(f"\ntransformations ({len(changes_list)}):")
@@ -107,9 +110,12 @@ def cmd_report(args: argparse.Namespace) -> int:
             cause = "usage_not_reported" if not cause else f"{cause},usage_not_reported"
         segment = str(br.get("level")) if br else ""
         # The ledger has no avoidable-token column. Leave the cell blank.
-        cost_display = (
-            "usage not reported" if not call.get("usage_reported", 1) else call["cost_usd"]
-        )
+        if not call.get("usage_reported", 1):
+            cost_display = "usage not reported"
+        elif not call.get("priced", 1):
+            cost_display = "not priced"
+        else:
+            cost_display = call["cost_usd"]
         print(
             f"{call['call_index']}  {prompt}  {cached}  {share}  {cause}  "
             f"{segment}  {cost_display}  "

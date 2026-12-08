@@ -63,6 +63,7 @@ class Ledger:
                     cost_usd TEXT NOT NULL,
                     breaks_count INTEGER NOT NULL DEFAULT 0,
                     usage_reported INTEGER NOT NULL DEFAULT 1,
+                    priced INTEGER NOT NULL DEFAULT 1,
                     FOREIGN KEY(session_id) REFERENCES sessions(session_id)
                 )
                 """
@@ -72,6 +73,8 @@ class Ledger:
                 conn.execute(
                     "ALTER TABLE calls ADD COLUMN usage_reported INTEGER NOT NULL DEFAULT 1"
                 )
+            if "priced" not in cols:
+                conn.execute("ALTER TABLE calls ADD COLUMN priced INTEGER NOT NULL DEFAULT 1")
             conn.commit()
 
     def record_call(
@@ -91,6 +94,7 @@ class Ledger:
         cost_usd: Decimal,
         breaks_count: int = 0,
         usage_reported: bool = True,
+        priced: bool = True,
     ) -> None:
         """Record call summary into SQLite ledger without prompt content (INV-09)."""
         tot_in = read_tokens + write_tokens + uncached_tokens
@@ -101,8 +105,8 @@ class Ledger:
                 INSERT INTO calls (
                     session_id, call_index, ts_start, ts_end, provider, model, mode,
                     read_tokens, write_tokens, uncached_tokens, output_tokens, cost_usd,
-                    breaks_count, usage_reported
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    breaks_count, usage_reported, priced
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     session_id,
@@ -119,6 +123,7 @@ class Ledger:
                     str(cost_usd),
                     breaks_count,
                     1 if usage_reported else 0,
+                    1 if priced else 0,
                 ),
             )
 
