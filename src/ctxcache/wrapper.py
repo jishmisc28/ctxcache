@@ -693,7 +693,15 @@ class WrappedMethod:
 
 
 _UNWRAPPED_PASSTHROUGH_ATTRS = frozenset(
-    {"stream", "parse", "beta", "with_raw_response", "with_streaming_response"}
+    {
+        "stream",
+        "parse",
+        "beta",
+        "with_raw_response",
+        "with_streaming_response",
+        "converse",
+        "converse_stream",
+    }
 )
 _WARNED_UNWRAPPED_ATTRS: set[str] = set()
 

@@ -216,14 +216,12 @@ Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, 
 
 ## Works with
 
-ctxcache ships adapters and framework helpers tested in our benchmark suite:
+ctxcache ships adapters and framework helpers with the following verification coverage:
 
-- **SDKs:** Anthropic, OpenAI, AWS Bedrock Converse, Google Gemini
-- **Frameworks:** LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI
-
-**Verification scope (`INV-06`):**
-- **Verified live against real provider responses:** Amazon Nova Pro on AWS Bedrock Converse (non-streaming via `BedrockConverse`, plus sync and async streaming cold cache writes and reads via `boto3.client("bedrock-runtime").converse_stream` wrapped with `ctxcache.wrap` in `tests/fixtures/real/bedrock-nova-*-live.json`) and Claude non-streaming 1-hour cache writes (`bench/live/2026-12-01-claude-models.json`).
-- **Not yet verified live:** OpenAI Chat Completions and Responses, Google Gemini, Claude 5-minute and streaming shapes, and framework helpers (LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI) are tested against documented response examples, local stub servers, or unit mocks, not yet against live provider calls (`tests/fixtures/real/*-docs-example.json`).
+- **Live provider runs:** Amazon Nova Pro on AWS Bedrock (`BedrockConverse` non-streaming, plus sync and async `converse_stream` via a `.create()` adapter in `scripts/verify_stream_live.py` and `tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json`) and Anthropic Claude 1-hour non-streaming (`bench/live/2026-12-01-claude-models.json`).
+- **Replayed from documented response examples (`*-docs-example.json`):** Anthropic Claude 5-minute and streaming shapes, OpenAI Chat Completions and Responses.
+- **Unit/mock tests only (no live or docs-example fixture yet):** Google Gemini and framework helpers (LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI).
+- **Direct `boto3` note:** `ctxcache.wrap()` intercepts `.create()` and `.generate_content()` only. Calling `.converse()` or `.converse_stream()` directly on a wrapped `boto3.client("bedrock-runtime")` emits a one-time `UserWarning` and passes through unrecorded; use `BedrockConverse` (non-streaming) or wrap a thin `.create()` adapter as shown in `scripts/verify_stream_live.py`.
 - **Simulation:** In simulation across 20 fixed tasks, input cost fell 23.5 percent with OpenAI's real 0.50x cached-input rate (`docs/REPORT.md`). Live receipts are in `bench/live/`.
 
 ## Models priced in 0.4.6
