@@ -577,6 +577,9 @@ class WrappedMethod:
                 sources.append(msg["usage"])
             elif msg is not None and getattr(msg, "usage", None) is not None:
                 sources.append(msg.usage)
+            meta = item.get("metadata")
+            if isinstance(meta, dict) and meta.get("usage") is not None:
+                sources.append(meta["usage"])
             if item.get("usage") is not None:
                 sources.append(item["usage"])
         else:

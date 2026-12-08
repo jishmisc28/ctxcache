@@ -128,7 +128,7 @@ write_multiplier = 1.00
 
 # Amazon Bedrock, US East (N. Virginia). Prices are the on-demand rows in the
 # AWS price list, converted from USD per 1K tokens to USD per 1M tokens.
-# Nova cache read is 0.25x input. Nova cache write is $0. gpt-oss has input
+# Nova cache read is 0.25x input. Nova cache write has $0 surcharge (billed at 1.00x input; AWS SKU cache-write-input-token-count is $0.00 surcharge). gpt-oss has input
 # and output prices and no cache-read row, so its multipliers stay at 1.
 # Cache minimums for Nova are from the Bedrock prompt-caching guide.
 [providers.bedrock]

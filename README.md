@@ -15,13 +15,11 @@ Every number below is generated from tracked JSON receipts by `scripts/build_sav
 
 | Model | Turns | Setup | Cost before | Cost after | Cost / 1,000 calls | Saved % | Receipt |
 |---|---|---|---:|---:|---:|---:|---|
-| Claude Haiku 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.00124700 | $0.00035128 | $1.25 -> $0.35 | 71.8% | [2026-11-30-haiku-claude-code.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-11-30-haiku-claude-code.json) |
 | Claude Sonnet 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0152880 | $0.0062605 | $15.29 -> $6.26 | 59.0% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Claude Opus 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0305200 | $0.0124810 | $30.52 -> $12.48 | 59.1% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Claude Fable 5.2 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0609920 | $0.0244330 | $60.99 -> $24.43 | 59.9% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.01044700 | $3.06 -> $1.04 | 65.8% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
 
-*Haiku 5.5 dollars were computed by hand from Anthropic's price page. ctxcache 0.4.6 does not price this model yet.*
 
 *Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
 

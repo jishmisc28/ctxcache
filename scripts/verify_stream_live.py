@@ -53,19 +53,13 @@ class BedrockStreamClient:
 
             async def _agen() -> Any:
                 for ev in stream:
-                    if "metadata" in ev and "usage" in ev["metadata"]:
-                        yield {"usage": dict(ev["metadata"]["usage"]), "_request_id": req_id}
-                    else:
-                        yield ev
+                    yield ev
 
             return _agen()
 
         def _gen() -> Any:
             for ev in stream:
-                if "metadata" in ev and "usage" in ev["metadata"]:
-                    yield {"usage": dict(ev["metadata"]["usage"]), "_request_id": req_id}
-                else:
-                    yield ev
+                yield ev
 
         return _gen()
 
@@ -97,11 +91,16 @@ def main() -> None:
             messages=[{"role": "user", "content": [{"text": f"Reply OK {turn}."}]}],
             inferenceConfig={"maxTokens": 16},
         )
-        u_cap, rid = {}, ""
+        u_cap, events = {}, []
         for ev in it:
-            if isinstance(ev, dict) and "usage" in ev:
-                u_cap, rid = ev["usage"], ev.get("_request_id", "")
-        sync_out[f"turn_{turn}"] = {"request_id": rid, "usage": u_cap}
+            events.append(ev)
+            if (
+                isinstance(ev, dict)
+                and isinstance(ev.get("metadata"), dict)
+                and "usage" in ev["metadata"]
+            ):
+                u_cap = ev["metadata"]["usage"]
+        sync_out[f"turn_{turn}"] = {"usage": u_cap, "events": events}
 
     async def _run_async() -> dict[str, Any]:
         ac = ctxcache.wrap(BedrockStreamClient(brt, async_mode=True), mode="optimize")
@@ -115,11 +114,16 @@ def main() -> None:
                 messages=[{"role": "user", "content": [{"text": f"Reply OK {turn}."}]}],
                 inferenceConfig={"maxTokens": 16},
             )
-            u_cap, rid = {}, ""
+            u_cap, events = {}, []
             async for ev in ait:
-                if isinstance(ev, dict) and "usage" in ev:
-                    u_cap, rid = ev["usage"], ev.get("_request_id", "")
-            out[f"turn_{turn}"] = {"request_id": rid, "usage": u_cap}
+                events.append(ev)
+                if (
+                    isinstance(ev, dict)
+                    and isinstance(ev.get("metadata"), dict)
+                    and "usage" in ev["metadata"]
+                ):
+                    u_cap = ev["metadata"]["usage"]
+            out[f"turn_{turn}"] = {"usage": u_cap, "events": events}
         return out
 
     async_out = asyncio.run(_run_async())
