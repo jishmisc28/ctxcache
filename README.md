@@ -102,6 +102,24 @@ turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00306320
 turn 2: 3765 tok | cached 3738 (99.3%) | cost $0.00082040
 ```
 
+### AWS Bedrock (`boto3` streaming — `converse_stream`)
+
+To wrap `boto3` streaming calls directly (the exact path verified in `tests/fixtures/real/bedrock-nova-streaming-sync-live.json` and `bedrock-nova-streaming-async-live.json`), run `scripts/verify_stream_live.py`:
+
+```bash
+AWS_PROFILE=your-profile AWS_REGION=us-east-1 uv run --extra dev --with boto3 python scripts/verify_stream_live.py
+```
+
+Recorded sync streaming output (`amazon.nova-pro-v1:0`, fresh prefix, `tests/fixtures/real/bedrock-nova-streaming-sync-live.json`):
+
+```text
+Session Report: nova-cold-sync
+calls 2 · input 7,594 tok · read 3,770 (49.6%) · written 3,770 · uncached 54 · output 32
+total cost: $0.00391560 USD
+turn 1: 3,770 written, 0 read ($0.00308880)
+turn 2: 0 written, 3,770 read ($0.00082680)
+```
+
 ### Anthropic
 
 ```bash
