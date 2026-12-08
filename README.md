@@ -206,7 +206,16 @@ ctxcache ships adapters and framework helpers tested in our benchmark suite:
 **Verification scope (`INV-06`):**
 - **Verified live against real provider responses:** Amazon Nova Pro on AWS Bedrock Converse (non-streaming, sync streaming, and async streaming in `tests/fixtures/real/bedrock-nova-*-live.json`) and Claude non-streaming 1-hour cache writes (`bench/live/2026-12-01-claude-models.json`).
 - **Not yet verified live:** OpenAI Chat Completions and Responses are tested against documented response examples, not yet against live calls. Claude 5-minute and streaming shapes are also tested against official Anthropic documentation examples (`tests/fixtures/real/*-docs-example.json`).
-- **Simulation:** In simulation across 20 fixed tasks, input cost fell 42.0 percent (`docs/REPORT.md`). Live receipts are in `bench/live/`.
+- **Simulation:** In simulation across 20 fixed tasks, input cost fell 23.5 percent with OpenAI's real 0.50x cached-input rate (`docs/REPORT.md`). Live receipts are in `bench/live/`.
+
+## Models priced in 0.4.6
+
+Calls to models outside this list still track token counts and cache hit share, and appear as `not priced: N call(s)` in `ctxcache report`. Fast, flex, and batch tiers are billed at the standard rate.
+
+- **OpenAI (2):** `gpt-4o`, `gpt-4o-mini`
+- **Anthropic (3):** `claude-sonnet-4-5`, `claude-haiku-4-5`, `claude-opus-4-5`
+- **Google Gemini (3):** `gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-1.5-flash`
+- **AWS Bedrock (11):** `amazon.nova-micro-v1:0`, `amazon.nova-lite-v1:0`, `amazon.nova-pro-v1:0`, `openai.gpt-oss-120b-1:0`, `us.moonshotai.kimi-k3`, `moonshotai.kimi-k3`, `global.moonshotai.kimi-k3`, `us.xai.grok-4.7`, `xai.grok-4.7`, `us.xai.grok-4.6`, `xai.grok-4.6`
 
 ## When it will not help
 

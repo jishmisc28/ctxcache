@@ -31,39 +31,233 @@ def test_gpt4o_exact_published_price() -> None:
     assert cost.actual_cost == Decimal("0.00574000")
 
 
-def test_hand_recompute_every_priced_model() -> None:
-    """Recompute one call by hand for every priced model in providers.toml."""
-    providers = load_providers_toml()["providers"]
-    checked = 0
-    for prov_name, prov_data in providers.items():
-        models = prov_data.get("models", {})
-        for model_name, cfg in models.items():
-            inp = Decimal(str(cfg["input_price_per_million"]))
-            out = Decimal(str(cfg["output_price_per_million"]))
-            rm = Decimal(str(cfg.get("read_multiplier", prov_data.get("read_multiplier", 1.0))))
-            wm = Decimal(str(cfg.get("write_multiplier", prov_data.get("write_multiplier", 1.0))))
+# Hardcoded published price table (input, cached_input, cache_write, output USD per 1M tokens,
+# source URL, date read). Independent of providers.toml so a bad TOML edit always fails this test.
+PUBLISHED_PRICES: list[tuple[str, str, str, str, str, str, str, str]] = [
+    (
+        "gemini",
+        "gemini-2.5-flash",
+        "0.30",
+        "0.03",
+        "0.30",
+        "2.50",
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "2026-12-08",
+    ),
+    (
+        "gemini",
+        "gemini-2.0-flash",
+        "0.10",
+        "0.025",
+        "0.10",
+        "0.40",
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "2026-12-08",
+    ),
+    (
+        "gemini",
+        "gemini-1.5-flash",
+        "0.075",
+        "0.01875",
+        "0.075",
+        "0.30",
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "2026-12-08",
+    ),
+    (
+        "anthropic",
+        "claude-sonnet-4-5",
+        "3.00",
+        "0.30",
+        "3.75",
+        "15.00",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "2026-12-08",
+    ),
+    (
+        "anthropic",
+        "claude-haiku-4-5",
+        "1.00",
+        "0.10",
+        "1.25",
+        "5.00",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "2026-12-08",
+    ),
+    (
+        "anthropic",
+        "claude-opus-4-5",
+        "5.00",
+        "0.50",
+        "6.25",
+        "25.00",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "2026-12-08",
+    ),
+    (
+        "openai",
+        "gpt-4o",
+        "2.50",
+        "1.25",
+        "2.50",
+        "10.00",
+        "https://openai.com/api/pricing/",
+        "2026-12-08",
+    ),
+    (
+        "openai",
+        "gpt-4o-mini",
+        "0.15",
+        "0.075",
+        "0.15",
+        "0.60",
+        "https://openai.com/api/pricing/",
+        "2026-12-08",
+    ),
+    (
+        "bedrock",
+        "amazon.nova-micro-v1:0",
+        "0.035",
+        "0.00875",
+        "0.035",
+        "0.140",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "amazon.nova-lite-v1:0",
+        "0.060",
+        "0.015",
+        "0.060",
+        "0.240",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "amazon.nova-pro-v1:0",
+        "0.80",
+        "0.20",
+        "0.80",
+        "3.20",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "openai.gpt-oss-120b-1:0",
+        "0.15",
+        "0.15",
+        "0.15",
+        "0.60",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "us.moonshotai.kimi-k3",
+        "3.30",
+        "0.33",
+        "4.125",
+        "16.50",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "moonshotai.kimi-k3",
+        "3.30",
+        "0.33",
+        "4.125",
+        "16.50",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "global.moonshotai.kimi-k3",
+        "3.00",
+        "0.30",
+        "3.75",
+        "15.00",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "us.xai.grok-4.7",
+        "2.20",
+        "0.55",
+        "2.20",
+        "6.60",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "xai.grok-4.7",
+        "2.20",
+        "0.55",
+        "2.20",
+        "6.60",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "us.xai.grok-4.6",
+        "2.20",
+        "0.55",
+        "2.20",
+        "6.60",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+    (
+        "bedrock",
+        "xai.grok-4.6",
+        "2.20",
+        "0.55",
+        "2.20",
+        "6.60",
+        "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json",
+        "2026-11-11",
+    ),
+]
 
-            read_tok, write_tok, uncached_tok, out_tok = 2000, 1000, 500, 100
-            million = Decimal("1000000")
-            expected = (
-                Decimal(uncached_tok) * inp / million
-                + Decimal(read_tok) * inp * rm / million
-                + Decimal(write_tok) * inp * wm / million
-                + Decimal(out_tok) * out / million
-            )
-            got = compute_call_cost(
-                provider=prov_name,
-                model=model_name,
-                read_tokens=read_tok,
-                write_tokens=write_tok,
-                uncached_tokens=uncached_tok,
-                output_tokens=out_tok,
-            )
-            assert got.actual_cost == expected, (
-                f"{prov_name}/{model_name}: expected {expected}, got {got.actual_cost}"
-            )
-            checked += 1
-    assert checked >= 15
+
+def test_hand_recompute_every_priced_model() -> None:
+    """Verify every priced model in providers.toml against an independent hardcoded price table."""
+    providers = load_providers_toml()["providers"]
+    toml_pairs = {
+        (prov_name, model_name)
+        for prov_name, prov_data in providers.items()
+        for model_name in prov_data.get("models", {})
+    }
+    table_pairs = {(row[0], row[1]) for row in PUBLISHED_PRICES}
+    assert toml_pairs == table_pairs, f"TOML/table mismatch: {toml_pairs ^ table_pairs}"
+
+    million = Decimal("1000000")
+    read_tok, write_tok, uncached_tok, out_tok = 2000, 1000, 500, 100
+    for prov_name, model_name, inp_s, cached_s, write_s, out_s, _url, _date in PUBLISHED_PRICES:
+        expected = (
+            Decimal(uncached_tok) * Decimal(inp_s) / million
+            + Decimal(read_tok) * Decimal(cached_s) / million
+            + Decimal(write_tok) * Decimal(write_s) / million
+            + Decimal(out_tok) * Decimal(out_s) / million
+        )
+        got = compute_call_cost(
+            provider=prov_name,
+            model=model_name,
+            read_tokens=read_tok,
+            write_tokens=write_tok,
+            uncached_tokens=uncached_tok,
+            output_tokens=out_tok,
+        )
+        assert got.actual_cost == expected, (
+            f"{prov_name}/{model_name}: expected {expected}, got {got.actual_cost}"
+        )
 
 
 def test_with_options_rewraps_and_raw_streaming_warn_once(tmp_path, monkeypatch) -> None:

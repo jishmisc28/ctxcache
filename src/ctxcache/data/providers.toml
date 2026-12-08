@@ -4,8 +4,8 @@
 
 [providers.gemini]
 name = "Google Gemini"
-source_url = "https://ai.google.dev/gemini-api/docs/caching"
-source_date = "2026-10-19"
+source_url = "https://ai.google.dev/gemini-api/docs/pricing"
+source_date = "2026-12-08"
 caching_mode = "implicit_and_explicit"
 default_ttl_seconds = 3600
 min_prefix_tokens = 2048
@@ -16,8 +16,8 @@ usage_total_input_field = "promptTokenCount"
 usage_output_field = "candidatesTokenCount"
 
 [providers.gemini.models."gemini-2.5-flash"]
-input_price_per_million = 0.15
-output_price_per_million = 0.60
+input_price_per_million = 0.30
+output_price_per_million = 2.50
 min_prefix_tokens = 2048
 read_multiplier = 0.10
 write_multiplier = 1.00
@@ -26,14 +26,14 @@ write_multiplier = 1.00
 input_price_per_million = 0.10
 output_price_per_million = 0.40
 min_prefix_tokens = 2048
-read_multiplier = 0.10
+read_multiplier = 0.25
 write_multiplier = 1.00
 
 [providers.gemini.models."gemini-1.5-flash"]
 input_price_per_million = 0.075
 output_price_per_million = 0.30
 min_prefix_tokens = 2048
-read_multiplier = 0.10
+read_multiplier = 0.25
 write_multiplier = 1.00
 
 [providers.anthropic]
@@ -65,28 +65,14 @@ write_multiplier = 1.25
 [providers.anthropic.models."claude-haiku-4-5"]
 input_price_per_million = 1.00
 output_price_per_million = 5.00
-min_prefix_tokens = 2048
+min_prefix_tokens = 4096
 read_multiplier = 0.10
 write_multiplier = 1.25
 
 [providers.anthropic.models."claude-opus-4-5"]
 input_price_per_million = 5.00
 output_price_per_million = 25.00
-min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
-
-[providers.anthropic.models."claude-3-5-sonnet-20241022"]
-input_price_per_million = 3.00
-output_price_per_million = 15.00
-min_prefix_tokens = 1024
-read_multiplier = 0.10
-write_multiplier = 1.25
-
-[providers.anthropic.models."claude-3-5-haiku-20241022"]
-input_price_per_million = 0.80
-output_price_per_million = 4.00
-min_prefix_tokens = 512
+min_prefix_tokens = 4096
 read_multiplier = 0.10
 write_multiplier = 1.25
 
