@@ -388,7 +388,10 @@ def test_unpriced_model_reported_as_not_priced(tmp_path, monkeypatch, capsys) ->
 def test_readme_sonnet55_quickstart_produces_dollar_total_in_report(
     tmp_path, monkeypatch, capsys
 ) -> None:
-    """B-035 item 3: README Anthropic quickstart (claude-sonnet-5-5) reports a real dollar total."""
+    """B-035 item 3: README Anthropic quickstart (claude-sonnet-5-5) reports a real dollar total.
+
+    Uses inline typed usage dicts with a fake client (not a recorded live usage block).
+    """
     monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
     monkeypatch.setenv("CTXCACHE_TRACE_DIR", str(tmp_path))
 
@@ -434,3 +437,59 @@ def test_readme_sonnet55_quickstart_produces_dollar_total_in_report(
     out = capsys.readouterr().out
     assert "not priced" not in out
     assert "total cost: $0.00999660 USD" in out
+
+
+def test_replay_claude_1h_live_receipts_exact_match(tmp_path, monkeypatch) -> None:
+    """B-036 item 1: Replay all 12 calls in bench/live/2026-12-01-claude-models.json through
+    ctxcache.wrap using write_multiplier_1h from providers.toml; every call must match the
+    receipt's usd to the last digit."""
+    import json
+    from pathlib import Path
+
+    monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
+    monkeypatch.setenv("CTXCACHE_TRACE_DIR", str(tmp_path))
+
+    receipt_path = (
+        Path(__file__).resolve().parent.parent / "bench" / "live" / "2026-12-01-claude-models.json"
+    )
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    for idx, entry in enumerate(receipt["calls"], start=1):
+        usage_payload = {
+            "input_tokens": entry["input_tokens"],
+            "cache_creation_input_tokens": entry["cache_write_input_tokens"],
+            "cache_read_input_tokens": entry["cache_read_input_tokens"],
+            "output_tokens": entry["output_tokens"],
+            "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": entry["cache_write_input_tokens"],
+            },
+        }
+
+        class _FakeMessages:
+            __module__ = "anthropic.resources.messages"
+
+            def __init__(self, payload: dict[str, object]) -> None:
+                self._payload = payload
+
+            def create(self, **kwargs):
+                return SimpleNamespace(usage=self._payload)
+
+        class _FakeAnthropic:
+            __module__ = "anthropic._client"
+
+            def __init__(self, payload: dict[str, object]) -> None:
+                self.messages = _FakeMessages(payload)
+
+        sid = f"receipt-1h-{idx}"
+        wrapped = ctxcache.wrap(_FakeAnthropic(usage_payload), mode="observe")
+        wrapped.messages.create(
+            model=entry["model"],
+            max_tokens=16,
+            session_id=sid,
+            messages=[{"role": "user", "content": "ok"}],
+        )
+        row = Ledger().list_calls(sid)[-1]
+        assert Decimal(row["cost_usd"]) == Decimal(entry["usd"]), (
+            f"{entry['model']} {entry['call']}: got {row['cost_usd']}, expected {entry['usd']}"
+        )
