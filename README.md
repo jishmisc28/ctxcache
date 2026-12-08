@@ -206,7 +206,7 @@ ctxcache ships adapters and framework helpers tested in our benchmark suite:
 - **Frameworks:** LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI
 
 **Verification scope (`INV-06`):**
-- **Verified live against real provider responses:** Amazon Nova Pro on AWS Bedrock Converse (non-streaming cache writes and reads, plus sync and async streamed cache reads in `tests/fixtures/real/bedrock-nova-*-live.json`; streamed cold cache writes are pending a fresh-prefix live run) and Claude non-streaming 1-hour cache writes (`bench/live/2026-12-01-claude-models.json`).
+- **Verified live against real provider responses:** Amazon Nova Pro on AWS Bedrock Converse (non-streaming, sync streaming, and async streaming cold cache writes and cache reads in `tests/fixtures/real/bedrock-nova-*-live.json`) and Claude non-streaming 1-hour cache writes (`bench/live/2026-12-01-claude-models.json`).
 - **Not yet verified live:** OpenAI Chat Completions and Responses are tested against documented response examples, not yet against live calls. Claude 5-minute and streaming shapes are also tested against official Anthropic documentation examples (`tests/fixtures/real/*-docs-example.json`).
 - **Simulation:** In simulation across 20 fixed tasks, input cost fell 23.5 percent with OpenAI's real 0.50x cached-input rate (`docs/REPORT.md`). Live receipts are in `bench/live/`.
 
