@@ -46,9 +46,9 @@ PUBLISHED_PRICES: list[tuple[str, str, str, str, str, str, str, str]] = [
     ),
     (
         "gemini",
-        "gemini-2.0-flash",
+        "gemini-2.5-flash-lite",
         "0.10",
-        "0.025",
+        "0.01",
         "0.10",
         "0.40",
         "https://ai.google.dev/gemini-api/docs/pricing",
@@ -56,11 +56,11 @@ PUBLISHED_PRICES: list[tuple[str, str, str, str, str, str, str, str]] = [
     ),
     (
         "gemini",
-        "gemini-1.5-flash",
-        "0.075",
-        "0.01875",
-        "0.075",
-        "0.30",
+        "gemini-3.5-flash",
+        "1.50",
+        "0.15",
+        "1.50",
+        "9.00",
         "https://ai.google.dev/gemini-api/docs/pricing",
         "2026-12-08",
     ),
@@ -91,6 +91,36 @@ PUBLISHED_PRICES: list[tuple[str, str, str, str, str, str, str, str]] = [
         "0.50",
         "6.25",
         "25.00",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "2026-12-08",
+    ),
+    (
+        "anthropic",
+        "claude-sonnet-5-5",
+        "2.00",
+        "0.10",
+        "2.50",
+        "10.00",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "2026-12-08",
+    ),
+    (
+        "anthropic",
+        "claude-opus-5-5",
+        "4.00",
+        "0.20",
+        "5.00",
+        "20.00",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "2026-12-08",
+    ),
+    (
+        "anthropic",
+        "claude-fable-5-2",
+        "8.00",
+        "0.20",
+        "10.00",
+        "40.00",
         "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
         "2026-12-08",
     ),
@@ -353,3 +383,54 @@ def test_unpriced_model_reported_as_not_priced(tmp_path, monkeypatch, capsys) ->
     out = capsys.readouterr().out
     assert "not priced: 1 call(s)" in out
     assert "not priced" in out
+
+
+def test_readme_sonnet55_quickstart_produces_dollar_total_in_report(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    """B-035 item 3: README Anthropic quickstart (claude-sonnet-5-5) reports a real dollar total."""
+    monkeypatch.setenv("CTXCACHE_HOME", str(tmp_path))
+    monkeypatch.setenv("CTXCACHE_TRACE_DIR", str(tmp_path))
+
+    usages = [
+        {
+            "input_tokens": 12,
+            "cache_creation_input_tokens": 3811,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 2,
+        },
+        {
+            "input_tokens": 12,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 3811,
+            "output_tokens": 2,
+        },
+    ]
+
+    class FakeMessages:
+        __module__ = "anthropic.resources.messages"
+
+        def create(self, **kwargs):
+            return SimpleNamespace(usage=usages.pop(0))
+
+    class FakeAnthropic:
+        __module__ = "anthropic._client"
+
+        def __init__(self) -> None:
+            self.messages = FakeMessages()
+
+    client = ctxcache.wrap(FakeAnthropic(), mode="optimize")
+    for i in (1, 2):
+        client.messages.create(
+            model="claude-sonnet-5-5",
+            max_tokens=64,
+            session_id="b035-sonnet55",
+            system=f"{ctxcache.examples.LONG_SYSTEM}\nCurrent time: 2026-12-08T11:00:0{i}Z",
+            messages=[{"role": "user", "content": f"Reply OK {i}."}],
+        )
+
+    rc = cmd_report(argparse.Namespace(session="b035-sonnet55", ledger=None))
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "not priced" not in out
+    assert "total cost: $0.00999660 USD" in out

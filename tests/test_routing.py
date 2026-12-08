@@ -115,7 +115,7 @@ def test_evaluate_route_decimal_types_inv_13() -> None:
         current_provider="gemini",
         current_model="gemini-2.5-flash",
         target_provider="gemini",
-        target_model="gemini-1.5-flash",
+        target_model="gemini-2.5-flash-lite",
         prefix_tokens=8000,
         expected_calls=6,
     )

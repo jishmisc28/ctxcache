@@ -22,18 +22,18 @@ min_prefix_tokens = 2048
 read_multiplier = 0.10
 write_multiplier = 1.00
 
-[providers.gemini.models."gemini-2.0-flash"]
+[providers.gemini.models."gemini-2.5-flash-lite"]
 input_price_per_million = 0.10
 output_price_per_million = 0.40
 min_prefix_tokens = 2048
-read_multiplier = 0.25
+read_multiplier = 0.10
 write_multiplier = 1.00
 
-[providers.gemini.models."gemini-1.5-flash"]
-input_price_per_million = 0.075
-output_price_per_million = 0.30
+[providers.gemini.models."gemini-3.5-flash"]
+input_price_per_million = 1.50
+output_price_per_million = 9.00
 min_prefix_tokens = 2048
-read_multiplier = 0.25
+read_multiplier = 0.10
 write_multiplier = 1.00
 
 [providers.anthropic]
@@ -58,7 +58,7 @@ levels = ["tools", "system", "messages"]
 [providers.anthropic.models."claude-sonnet-4-5"]
 input_price_per_million = 3.00
 output_price_per_million = 15.00
-min_prefix_tokens = 1024
+min_prefix_tokens = 1024  # unverified: not listed in Anthropic's current minimums table
 read_multiplier = 0.10
 write_multiplier = 1.25
 
@@ -74,6 +74,27 @@ input_price_per_million = 5.00
 output_price_per_million = 25.00
 min_prefix_tokens = 4096
 read_multiplier = 0.10
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-sonnet-5-5"]
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 512
+read_multiplier = 0.05
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-5-5"]
+input_price_per_million = 4.00
+output_price_per_million = 20.00
+min_prefix_tokens = 512
+read_multiplier = 0.05
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-fable-5-2"]
+input_price_per_million = 8.00
+output_price_per_million = 40.00
+min_prefix_tokens = 512
+read_multiplier = 0.025
 write_multiplier = 1.25
 
 [providers.openai]
