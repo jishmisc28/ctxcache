@@ -1,0 +1,22 @@
+{
+  "source": "live",
+  "model": "amazon.nova-pro-v1:0",
+  "region": "us-east-1",
+  "mode": "sync_stream",
+  "turn_1_request_id": "6f4b615e-abd1-49d8-8ec6-b762539302d8",
+  "turn_1_write": {
+    "inputTokens": 27,
+    "outputTokens": 16,
+    "totalTokens": 3813,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokens": 3770
+  },
+  "turn_2_request_id": "30880546-6067-4c24-816a-6378462271cc",
+  "turn_2_read": {
+    "inputTokens": 27,
+    "outputTokens": 16,
+    "totalTokens": 3813,
+    "cacheReadInputTokens": 3770,
+    "cacheWriteInputTokens": 0
+  }
+}

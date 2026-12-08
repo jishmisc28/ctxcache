@@ -1,0 +1,30 @@
+{
+  "source": "docs-example",
+  "docs_url": "https://docs.anthropic.com/en/api/messages-streaming",
+  "events": [
+    {
+      "type": "message_start",
+      "message": {
+        "usage": {
+          "input_tokens": 18,
+          "cache_creation_input_tokens": 4096,
+          "cache_read_input_tokens": 0,
+          "output_tokens": 1,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 4096
+          }
+        }
+      }
+    },
+    {
+      "type": "message_delta",
+      "usage": {
+        "output_tokens": 72
+      }
+    },
+    {
+      "type": "message_stop"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "source": "live",
+  "model": "amazon.nova-pro-v1:0",
+  "region": "us-east-1",
+  "turn_1_write": {
+    "inputTokens": 27,
+    "outputTokens": 8,
+    "totalTokens": 3773,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokens": 3738
+  },
+  "turn_2_read": {
+    "inputTokens": 27,
+    "outputTokens": 8,
+    "totalTokens": 3773,
+    "cacheReadInputTokens": 3738,
+    "cacheWriteInputTokens": 0
+  }
+}

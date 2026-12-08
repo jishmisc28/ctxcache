@@ -21,6 +21,7 @@ class ModelPricing:
     read_multiplier: Decimal
     write_multiplier: Decimal
     min_prefix_tokens: int
+    write_multiplier_1h: Decimal = Decimal("1.0")
 
 
 @dataclass(frozen=True)
@@ -94,6 +95,13 @@ def get_model_pricing(provider: str, model: str) -> ModelPricing:
     else:
         raise KeyError(f"write_multiplier missing for {provider}/{model} in providers.toml")
 
+    if "write_multiplier_1h" in model_info:
+        write_mult_1h = Decimal(str(model_info["write_multiplier_1h"]))
+    elif "write_multiplier_1h" in provider_info:
+        write_mult_1h = Decimal(str(provider_info["write_multiplier_1h"]))
+    else:
+        write_mult_1h = write_mult
+
     if "min_prefix_tokens" in model_info:
         min_prefix = int(model_info["min_prefix_tokens"])
     elif "min_prefix_tokens" in provider_info:
@@ -120,6 +128,7 @@ def get_model_pricing(provider: str, model: str) -> ModelPricing:
         read_multiplier=read_mult,
         write_multiplier=write_mult,
         min_prefix_tokens=min_prefix,
+        write_multiplier_1h=write_mult_1h,
     )
 
 
@@ -151,7 +160,7 @@ def compute_call_cost(
         w5_dec = Decimal(write_5m_tokens)
         w1h_dec = Decimal(write_1h_tokens)
         rem_write = max(Decimal("0"), write_dec - w5_dec - w1h_dec)
-        write_1h_mult = Decimal("2.0") if provider == "anthropic" else pricing.write_multiplier
+        write_1h_mult = pricing.write_multiplier_1h
         effective_write = pricing.write_multiplier * (w5_dec + rem_write) + write_1h_mult * w1h_dec
     else:
         effective_write = pricing.write_multiplier * write_dec

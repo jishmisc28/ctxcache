@@ -55,11 +55,21 @@ def cmd_report(args: argparse.Namespace) -> int:
                         ch["call"] = c_num
                         changes_list.append(ch)
 
+    calls = ledger.list_calls(session_id)
+    unreported_calls = sum(1 for c in calls if not c.get("usage_reported", 1))
+    unpriced_calls = sum(1 for c in calls if not c.get("priced", 1))
     print(f"\nSession Report: {session_id}")
     print(
         f"calls {tot_calls} · input {tot_in:,} tok · read {tot_read:,} ({read_share_pct:.1f}%) · written {tot_write:,} · uncached {tot_uncached:,} · output {tot_out:,}"
     )
     print(f"total cost: ${cost_usd} USD")
+    if unreported_calls:
+        print(
+            f"usage not reported: {unreported_calls} call(s) "
+            "(for streamed OpenAI calls, pass stream_options={'include_usage': True})"
+        )
+    if unpriced_calls:
+        print(f"not priced: {unpriced_calls} call(s)")
 
     if changes_list:
         print(f"\ntransformations ({len(changes_list)}):")
@@ -90,17 +100,25 @@ def cmd_report(args: argparse.Namespace) -> int:
         "first changed segment  cost  avoidable tokens"
     )
     print(f"\n{header}")
-    for call in ledger.list_calls(session_id):
+    for call in calls:
         prompt = int(call["read_tokens"]) + int(call["write_tokens"]) + int(call["uncached_tokens"])
         cached = int(call["read_tokens"])
         share = f"{(cached / prompt):.3f}" if prompt else "0.000"
         br = by_call.get(int(call["call_index"]))
         cause = str(br.get("cause")) if br else ""
+        if not call.get("usage_reported", 1):
+            cause = "usage_not_reported" if not cause else f"{cause},usage_not_reported"
         segment = str(br.get("level")) if br else ""
         # The ledger has no avoidable-token column. Leave the cell blank.
+        if not call.get("usage_reported", 1):
+            cost_display = "usage not reported"
+        elif not call.get("priced", 1):
+            cost_display = "not priced"
+        else:
+            cost_display = call["cost_usd"]
         print(
             f"{call['call_index']}  {prompt}  {cached}  {share}  {cause}  "
-            f"{segment}  {call['cost_usd']}  "
+            f"{segment}  {cost_display}  "
         )
 
     return 0

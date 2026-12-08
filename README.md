@@ -15,11 +15,11 @@ Every number below is generated from tracked JSON receipts by `scripts/build_sav
 
 | Model | Turns | Setup | Cost before | Cost after | Cost / 1,000 calls | Saved % | Receipt |
 |---|---|---|---:|---:|---:|---:|---|
-| Claude Haiku 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.00124700 | $0.00035128 | $1.25 -> $0.35 | 71.8% | [2026-11-30-haiku-claude-code.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-11-30-haiku-claude-code.json) |
 | Claude Sonnet 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0152880 | $0.0062605 | $15.29 -> $6.26 | 59.0% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Claude Opus 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0305200 | $0.0124810 | $30.52 -> $12.48 | 59.1% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
 | Claude Fable 5.2 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0609920 | $0.0244330 | $60.99 -> $24.43 | 59.9% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
-| Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.01044700 | $3.06 -> $1.04 | 65.8% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
+| Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.00745640 | $3.06 -> $0.75 | 75.6% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
+
 
 *Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
 
@@ -95,9 +95,27 @@ Running `ctxcache report --session demo-session` prints:
 ```text
 Session Report: demo-session
 calls 2 · input 7,530 tok · read 3,738 (49.6%) · written 3,738 · uncached 54 · output 32
-total cost: $0.00388360 USD
-turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00306320
+total cost: $0.00089320 USD
+turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00007280
 turn 2: 3765 tok | cached 3738 (99.3%) | cost $0.00082040
+```
+
+### AWS Bedrock (`boto3` streaming — `converse_stream`)
+
+To wrap `boto3` streaming calls directly (the exact path verified in `tests/fixtures/real/bedrock-nova-streaming-sync-live.json` and `bedrock-nova-streaming-async-live.json`), run `scripts/verify_stream_live.py`:
+
+```bash
+AWS_PROFILE=your-profile AWS_REGION=us-east-1 uv run --extra dev --with boto3 python scripts/verify_stream_live.py
+```
+
+Recorded sync streaming output (`amazon.nova-pro-v1:0`, fresh prefix, native `ctxcache.wrap` parser, `tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json`):
+
+```text
+Session Report: nova-cold-sync
+calls 2 · input 7,580 tok · read 3,763 (49.6%) · written 3,763 · uncached 54 · output 32
+total cost: $0.00089820 USD
+turn 1: 3,763 written, 0 read ($0.00007280)
+turn 2: 0 written, 3,763 read ($0.00082540)
 ```
 
 ### Anthropic
@@ -137,6 +155,8 @@ for i in range(1, 3):
 ```
 
 ### OpenAI
+
+*Note: OpenAI Chat Completions and Responses are tested against documented response examples and a local stub server, not yet against live OpenAI API calls. Only `create()` and `generate_content()` (plus Bedrock `converse`/`converse_stream`) are wrapped; helper paths such as `messages.stream()`, `chat.completions.parse()`, and `client.beta.*` pass through unrecorded and emit a one-time warning. For streamed OpenAI calls, pass `stream_options={"include_usage": True}` or `ctxcache report` will mark the call as usage not reported.*
 
 ```bash
 export OPENAI_API_KEY="sk-..."
@@ -196,10 +216,22 @@ Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, 
 
 ## Works with
 
-ctxcache ships adapters and framework helpers tested in our benchmark suite:
+ctxcache ships adapters and framework helpers with the following verification coverage:
 
-- **SDKs:** Anthropic, OpenAI, AWS Bedrock Converse, Google Gemini
-- **Frameworks:** LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI
+- **Live provider runs:** Amazon Nova Pro on AWS Bedrock (`BedrockConverse` non-streaming, plus sync and async `converse_stream` via a `.create()` adapter in `scripts/verify_stream_live.py` and `tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json`) and Anthropic Claude 1-hour non-streaming (`bench/live/2026-12-01-claude-models.json`).
+- **Replayed from documented response examples (`*-docs-example.json`):** Anthropic Claude 5-minute and streaming shapes, OpenAI Chat Completions and Responses.
+- **Unit/mock tests only (no live or docs-example fixture yet):** Google Gemini and framework helpers (LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI).
+- **Direct `boto3` note:** `ctxcache.wrap()` intercepts `.create()` and `.generate_content()` only. Calling `.converse()` or `.converse_stream()` directly on a wrapped `boto3.client("bedrock-runtime")` emits a one-time `UserWarning` and passes through unrecorded; use `BedrockConverse` (non-streaming) or wrap a thin `.create()` adapter as shown in `scripts/verify_stream_live.py`.
+- **Simulation:** In simulation across 20 fixed tasks, input cost fell 23.5 percent with OpenAI's real 0.50x cached-input rate (`docs/REPORT.md`). Live receipts are in `bench/live/`.
+
+## Models priced in 0.4.6
+
+Calls to models outside this list still track token counts and cache hit share, and appear as `not priced: N call(s)` in `ctxcache report`. Fast, flex, and batch tiers are billed at the standard rate. (`claude-haiku-5-5` changes price above 100,000 prompt tokens and is currently reported as `not priced`; `claude-sonnet-4-5` minimum 1,024 tokens is marked unverified.)
+
+- **OpenAI (2):** `gpt-4o`, `gpt-4o-mini`
+- **Anthropic (6):** `claude-sonnet-4-5`, `claude-haiku-4-5`, `claude-opus-4-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`
+- **Google Gemini (3):** `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3.5-flash`
+- **AWS Bedrock (11):** `amazon.nova-micro-v1:0`, `amazon.nova-lite-v1:0`, `amazon.nova-pro-v1:0`, `openai.gpt-oss-120b-1:0`, `us.moonshotai.kimi-k3`, `moonshotai.kimi-k3`, `global.moonshotai.kimi-k3`, `us.xai.grok-4.7`, `xai.grok-4.7`, `us.xai.grok-4.6`, `xai.grok-4.6`
 
 ## When it will not help
 
