@@ -1,0 +1,168 @@
+{
+ "id": "PCC-032",
+ "version": 1,
+ "title": "A reminder is added to the newest message and later removed",
+ "category": "history edit",
+ "health": "defective",
+ "expected_causes": [
+  "history_edit"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "cross-turn mutation",
+ "rationale": "The message the cache holds ends with the reminder. The next call sends it without.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41? {{policy:5000:m0}}\n<reminder>Two tasks are open.</reminder>"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41? {{policy:5000:m0}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 0."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes? {{policy:5000:m1}}\n<reminder>Two tasks are open.</reminder>"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41? {{policy:5000:m0}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 0."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes? {{policy:5000:m1}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo? {{policy:5000:m2}}\n<reminder>Two tasks are open.</reminder>"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41? {{policy:5000:m0}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 0."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes? {{policy:5000:m1}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo? {{policy:5000:m2}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid? {{policy:5000:m3}}\n<reminder>Two tasks are open.</reminder>"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

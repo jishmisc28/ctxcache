@@ -23,7 +23,7 @@ class Ledger:
         self._init_db()
 
     def _get_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=10)
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -73,6 +73,11 @@ class Ledger:
                 conn.execute(
                     "ALTER TABLE calls ADD COLUMN usage_reported INTEGER NOT NULL DEFAULT 1"
                 )
+            if "uncached_cost_usd" not in cols:
+                # NULL on rows written before 0.5.0. Reports leave those rows out.
+                conn.execute("ALTER TABLE calls ADD COLUMN uncached_cost_usd TEXT")
+            if "ts_first_token" not in cols:
+                conn.execute("ALTER TABLE calls ADD COLUMN ts_first_token REAL")
             if "priced" not in cols:
                 conn.execute("ALTER TABLE calls ADD COLUMN priced INTEGER NOT NULL DEFAULT 1")
             conn.commit()
@@ -95,18 +100,23 @@ class Ledger:
         breaks_count: int = 0,
         usage_reported: bool = True,
         priced: bool = True,
+        uncached_cost_usd: Decimal | None = None,
+        ts_first_token: float | None = None,
     ) -> None:
         """Record call summary into SQLite ledger without prompt content (INV-09)."""
         tot_in = read_tokens + write_tokens + uncached_tokens
         with self._get_connection() as conn:
+            # Take the write lock before reading the session row. Without it two
+            # processes can read the same total and one call goes missing.
+            conn.execute("BEGIN IMMEDIATE")
             # 1. Insert call record
             conn.execute(
                 """
                 INSERT INTO calls (
                     session_id, call_index, ts_start, ts_end, provider, model, mode,
                     read_tokens, write_tokens, uncached_tokens, output_tokens, cost_usd,
-                    breaks_count, usage_reported, priced
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    breaks_count, usage_reported, priced, uncached_cost_usd, ts_first_token
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     session_id,
@@ -124,6 +134,8 @@ class Ledger:
                     breaks_count,
                     1 if usage_reported else 0,
                     1 if priced else 0,
+                    str(uncached_cost_usd) if uncached_cost_usd is not None and priced else None,
+                    ts_first_token,
                 ),
             )
 
@@ -183,6 +195,12 @@ class Ledger:
                     ),
                 )
             conn.commit()
+
+    def list_sessions(self, limit: int = 50) -> list[dict[str, Any]]:
+        """Most recent sessions first."""
+        with self._get_connection() as conn:
+            cur = conn.execute("SELECT * FROM sessions ORDER BY created_at DESC LIMIT ?", (limit,))
+            return [dict(row) for row in cur.fetchall()]
 
     def list_calls(self, session_id: str) -> list[dict[str, Any]]:
         """Return stored call rows for a session. No prompt text is in this table."""

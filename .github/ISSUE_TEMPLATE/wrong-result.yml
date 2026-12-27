@@ -1,0 +1,36 @@
+name: Wrong result
+description: ctxcache said broken when it works, working when it is broken, or named the wrong cause
+labels: [wrong-result]
+body:
+  - type: markdown
+    attributes:
+      value: "**Please do not paste real prompts, keys, or customer data.** Replace the text with filler of about the same length."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What was wrong?
+      options: ["False alarm: the cache works", "Missed: the cache is broken", "Wrong cause", "The suggested fix did not help", "verify was wrong", "Something else"]
+    validations: {required: true}
+  - type: textarea
+    id: requests
+    attributes:
+      label: Two to four requests that show it
+      description: One JSON body per line, the format that `ctxcache test FILE` reads
+      render: json
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `ctxcache test --json requests.jsonl`
+      render: json
+    validations: {required: true}
+  - type: textarea
+    id: real
+    attributes:
+      label: What did the provider report?
+      description: The usage fields of the real replies, if you have them
+  - type: input
+    id: version
+    attributes:
+      label: ctxcache version, provider, and model
+    validations: {required: true}

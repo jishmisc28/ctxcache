@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the corpus version and commit you used."
+title: "prompt-cache-conformance: a conformance suite for prompt-caching tools"
+type: software
+authors:
+  - given-names: Abhranshu
+    family-names: Bagchi
+repository-code: "https://github.com/jishmisc28/ctxcache"
+license: Apache-2.0
+version: 0.1.0

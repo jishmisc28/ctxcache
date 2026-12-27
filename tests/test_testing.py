@@ -72,15 +72,19 @@ def test_fake_provider_anthropic_caching() -> None:
     fake = FakeProvider(provider="anthropic", model="claude-3-5-sonnet")
 
     long_sys = "Instructions: " + ("You are an AI assistant. " * 200)
+    # Anthropic caches nothing without a marker. The fake used to report a hit anyway.
+    marked = [{"type": "text", "text": long_sys, "cache_control": {"type": "ephemeral"}}]
     msgs1 = [{"role": "user", "content": "Question 1"}]
 
     resp1 = fake.messages.create(
         model="claude-3-5-sonnet",
-        system=long_sys,
+        system=marked,
         messages=msgs1,
         ts=100.0,
     )
-    assert resp1.usage.input_tokens > 1024
+    # Anthropic's input_tokens is only the part after the last breakpoint. The fake
+    # used to repeat the whole prompt there, which doubled every reported total.
+    assert 0 < resp1.usage.input_tokens < 20
     assert resp1.usage.cache_read_input_tokens == 0
     assert resp1.usage.cache_creation_input_tokens > 1024
 
@@ -91,7 +95,7 @@ def test_fake_provider_anthropic_caching() -> None:
     ]
     resp2 = fake.messages.create(
         model="claude-3-5-sonnet",
-        system=long_sys,
+        system=marked,
         messages=msgs2,
         ts=110.0,
     )

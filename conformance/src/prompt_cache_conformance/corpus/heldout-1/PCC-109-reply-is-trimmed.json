@@ -1,0 +1,119 @@
+{
+ "id": "PCC-109",
+ "version": 1,
+ "title": "A saved reply loses its trailing newline",
+ "category": "history edit",
+ "health": "defective",
+ "expected_causes": [
+  "history_edit"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "cross-turn mutation",
+ "rationale": "One character is enough.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "judgement"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:6000:y}}"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:6000:y}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Done.\n{{policy:6000:v}}\n"
+     },
+     {
+      "role": "user",
+      "content": "More?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:6000:y}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Done.\n{{policy:6000:v}}"
+     },
+     {
+      "role": "user",
+      "content": "More?"
+     },
+     {
+      "role": "assistant",
+      "content": "Yes."
+     },
+     {
+      "role": "user",
+      "content": "Go on."
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

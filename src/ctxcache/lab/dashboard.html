@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CtxCache benchmark</title>
+<meta name="claude:search" content="Prompt caching benchmark dashboard. Pick a model to compare the cost of each workload with provider caching, CtxCache safe, and CtxCache optimize, read live and local measurements, and calculate what a broken cache costs. Bars, a matrix, tables, and a cost calculator on a white page.">
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#595959,#a6a6a6);--line:light-dark(#e2e2e2,#3a3a3a);--fill:light-dark(#f5f5f5,#242424);--mark:light-dark(#ffd84a,#5c4a00);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+section,header{max-width:1160px;margin:auto;padding:28px max(4vw,16px)}
+section{border-top:1px solid var(--line)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 14px}.soft{color:var(--soft)}
+.tag{display:inline-block;border:1px solid var(--ink);border-radius:4px;padding:0 7px;font-size:13px;font-weight:600}
+.key b{background:var(--mark);padding:0 5px}
+.bar-row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:14px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center;font-size:15px}
+.plot{position:relative;padding-right:46px}
+.plot i{display:flex;align-items:center;height:11px;margin:2px 0;font:13px/11px system-ui,sans-serif;white-space:nowrap}
+.plot i::before{content:"";width:var(--w);height:9px;background:var(--c);border-radius:0 4px 4px 0;margin-right:6px;flex:none}
+.plot::after{content:"";position:absolute;left:calc((100% - 46px)*var(--ref));top:-7px;bottom:-7px;border-left:1px dashed var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:0 0 10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+label{font-size:14px;display:grid;gap:3px}
+select,input,button{font:16px system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:6px 10px;max-width:100%}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--s1);outline-offset:1px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}th{vertical-align:bottom;font-weight:600}
+th:first-child,td:first-child{text-align:left;min-width:150px}
+.heat td:not(:first-child){color:#191919;text-align:center;border:2px solid var(--bg)}
+#answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:16px 0}
+#answer div{border-top:3px solid var(--ink);padding-top:8px}#answer strong{display:block;font-size:28px;line-height:1.2}
+#tip{position:fixed;z-index:2;max-width:min(420px,calc(100vw - 16px));white-space:pre-line;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:14px;pointer-events:none}#tip[hidden]{display:none}
+@media(max-width:600px){.bar-row{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<header>
+<h1>What prompt caching costs, workload by workload</h1>
+<p>Providers discount text they have seen before, but only while the start of the request stays the same. A clock or a reordered tool list breaks that, and on some models you then pay extra for cache entries nobody reads.</p>
+<p class="key" id="lead"></p>
+<p class="soft" id="stamp"></p>
+</header>
+
+<section>
+<span class="tag">Simulated</span>
+<h2>Cost of each workload</h2>
+<p>100 is the price with no caching at all, shown by the dashed line. Shorter is cheaper. Past the line, caching costs more than it saves.</p>
+<div class="controls"><label>Model <select id="model"></select></label></div>
+<div class="legend"><span style="--c:var(--s1)">Provider caching, set up by hand</span><span style="--c:var(--s2)">CtxCache safe</span><span style="--c:var(--s3)">CtxCache optimize</span></div>
+<div id="bars"></div>
+<p class="soft">Where all three bars match, CtxCache adds nothing: the provider's own caching already works. Hover or focus a row for the detail.</p>
+</section>
+
+<section>
+<span class="tag">Simulated</span>
+<h2>Every model and workload</h2>
+<p>Blue is cheaper than no caching, red is more expensive, gray is no change.</p>
+<div class="controls"><label>Setup <select id="arm"></select></label></div>
+<div class="scroll"><table class="heat" id="matrix"></table></div>
+</section>
+
+<section id="live-section">
+<span class="tag">Live</span>
+<h2>Real provider calls</h2>
+<p id="live-note"></p>
+<div class="scroll"><table id="live"></table></div>
+<h3>Input cost saved compared with provider caching alone</h3>
+<div class="scroll"><table id="compare"></table></div>
+</section>
+
+<section id="engine-section">
+<span class="tag">Local engine</span>
+<h2>Waiting time on a real model with a real prefix cache</h2>
+<p id="engine-note"></p>
+<div class="scroll"><table id="engine"></table></div>
+</section>
+
+<section>
+<span class="tag">List-price arithmetic</span>
+<h2>What would it cost you?</h2>
+<div class="controls">
+<label>Model <select id="calc-model"></select></label>
+<label>Repeated instruction tokens <input id="calc-prefix" type="number" min="0" value="5000"></label>
+<label>New tokens per call <input id="calc-new" type="number" min="0" value="200"></label>
+<label>Output tokens per call <input id="calc-out" type="number" min="0" value="200"></label>
+<label>Calls <input id="calc-calls" type="number" min="1" value="100000"></label>
+</div>
+<div id="answer" aria-live="polite"></div>
+<p class="soft" id="calc-note"></p>
+</section>
+
+<section>
+<span class="tag">Local timing</span>
+<h2>Time CtxCache adds to a call</h2>
+<p>Milliseconds per call, including the ledger and trace writes, with no network.</p>
+<div class="scroll"><table id="overhead"></table></div>
+</section>
+
+<section>
+<h2>Prices and cache rules used</h2>
+<details><summary>Show every priced model</summary><div class="scroll"><table id="models"></table></div></details>
+</section>
+
+<section>
+<h2>How to read this</h2>
+<p><b>Simulated</b> numbers come from the real CtxCache code talking to a model of each provider's published cache rules. Tokens are estimated and prices are list prices. <b>Live</b> numbers are usage reported by a provider for real calls. <b>Local engine</b> numbers are real timings from a small open model on one machine. They are never mixed.</p>
+<div id="workloads"></div>
+<h3>Take the data</h3>
+<div class="controls" id="exports"></div>
+<p class="soft" id="export-note" role="status"></p>
+</section>
+
+<div id="tip" role="status" hidden></div>
+<script id="data" type="application/json">__RESULTS__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const el=(t,text,attrs={})=>{const e=document.createElement(t);if(text!=null)e.textContent=text;for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+const pct=x=>x==null?'n/a':(Math.round(100*x)||0)+'%',ms=x=>x==null?'n/a':Math.round(x).toLocaleString();
+const money=x=>(x<0?'-$':'$')+Math.abs(x).toLocaleString(undefined,{maximumFractionDigits:Math.abs(x)<100?2:0});
+const rel=r=>100*r.cost_usd/r.no_cache_cost_usd,title=w=>D.workloads[w]?.title||w;
+const armName={native:'Provider caching',safe:'CtxCache safe',optimize:'CtxCache optimize',hand_fixed:'Fixed by hand',plain:'No cache settings'};
+const table=(id,head,rows)=>{const t=$(id);t.replaceChildren();const h=t.createTHead().insertRow();head.forEach(x=>h.append(el('th',x,{scope:'col'})));const b=t.createTBody();rows.forEach(r=>{const tr=b.insertRow();r.forEach(c=>tr.append(c instanceof Node?c:el('td',c)))})};
+const models=[...new Set(D.simulated.map(r=>r.model))],works=Object.keys(D.workloads);
+const find=(m,w,a)=>D.simulated.find(r=>r.model===m&&r.workload===w&&r.arm===a);
+
+models.forEach(m=>$('model').append(el('option',m)));
+if(models.includes('claude-sonnet-5-6'))$('model').value='claude-sonnet-5-6';
+const shown=[['native','--s1'],['safe','--s2'],['optimize','--s3']];
+function bars(){
+  const m=$('model').value,top=Math.max(130,...works.flatMap(w=>shown.map(([a])=>rel(find(m,w,a)))));
+  $('bars').replaceChildren(...works.map(w=>{
+    const row=el('div',null,{class:'bar-row',tabindex:0}),plot=el('div',null,{class:'plot'});
+    plot.style.setProperty('--ref',100/top);
+    shown.forEach(([a,c])=>{const v=rel(find(m,w,a)),i=el('i',v.toFixed(0));i.style.setProperty('--w',`calc((100% - 0px)*${v/top})`);i.style.setProperty('--c',`var(${c})`);plot.append(i)});
+    const o=find(m,w,'optimize');
+    row.dataset.tip=`${title(w)}\n`+shown.map(([a])=>`${armName[a]}: ${rel(find(m,w,a)).toFixed(1)}, ${pct(find(m,w,a).read_share)} of input read from cache`).join('\n')+`\nOptimize against provider caching: ${pct(o.saving_vs_native)} (95% interval ${pct(o.saving_vs_native_low)} to ${pct(o.saving_vs_native_high)})`;
+    row.append(el('div',title(w)),plot);return row}));
+}
+$('model').onchange=bars;bars();
+for(const type of['pointermove','focusin','pointerleave','focusout'])$('bars').addEventListener(type,e=>{
+  const row=e.target.closest?.('.bar-row'),t=$('tip'),on=row&&(type==='pointermove'||type==='focusin');t.hidden=!on;if(!on)return;
+  t.textContent=row.dataset.tip;const r=row.getBoundingClientRect(),x=type==='pointermove'?e.clientX:r.left;
+  t.style.left=Math.max(8,Math.min(x+14,innerWidth-t.offsetWidth-8))+'px';t.style.top=(r.bottom+t.offsetHeight+8>innerHeight?r.top-t.offsetHeight-4:r.bottom+4)+'px'});
+
+Object.entries(D.arms).forEach(([k,v])=>$('arm').append(el('option',v,{value:k})));$('arm').value='native';
+const mix=(a,b,t)=>'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join()+')';
+const shade=v=>v<=100?mix([239,239,239],[106,171,241],Math.min(1,(100-v)/80)):mix([239,239,239],[240,120,120],Math.min(1,(v-100)/25));
+function matrix(){
+  const a=$('arm').value;
+  table('matrix',['Workload',...models],works.map(w=>[title(w),...models.map(m=>{const v=rel(find(m,w,a)),c=el('td',v.toFixed(0));c.style.background=shade(v);return c})]));
+}
+$('arm').onchange=matrix;matrix();
+
+if(D.live.length){
+  const n=D.live.reduce((s,r)=>s+r.calls,0),bad=D.live.reduce((s,r)=>s+r.failed_calls,0);
+  $('live-note').textContent=`${n} successful calls, ${bad} failed or not sent. The first call of each session is always a cache miss. Transport: ${[...new Set(D.live.map(r=>r.transport))].join(', ')}. With claude-cli the command places its own cache markers, so these rows measure what moving a clock does, not CtxCache's markers. Receipts: ${D.live_receipts.join(', ')}.`;
+  table('live',['Model and workload','Setup','Calls','Later calls with a cache read','Input read from cache','First token p50 ms','p95 ms','Clock answers right','Rule answers right'],D.live.filter(r=>r.calls).map(r=>[`${r.model}: ${title(r.workload)}`,armName[r.arm]||r.arm,r.calls,`${r.later_calls_with_a_read} of ${r.later_calls}`,pct(r.read_share),ms(r.ttft_p50_ms),ms(r.ttft_p95_ms),r.clock_asked?`${r.clock_ok} of ${r.clock_asked}`:'not asked',r.rule_asked?`${r.rule_ok} of ${r.rule_asked}`:'not asked']));
+  table('compare',['Model and workload','Compared setup','Sessions paired','Input cost saved','95% interval'],D.live_comparison.map(r=>[`${r.model}: ${title(r.workload)}`,armName[r.after]||r.after,r.pairs,pct(r.saving),`${pct(r.low)} to ${pct(r.high)}`]));
+}else $('live-section').remove();
+
+if(D.engine.length){
+  $('engine-note').textContent=`${D.engine_host.model_file} on ${D.engine_host.threads} CPU threads. Calls after the first in each session. It shows the direction and rough size of the effect, not any provider's speed.`;
+  table('engine',['Workload','Setup','Prompt reused','First token mean ms','95% interval','p50','p95','p99','Calls'],D.engine.map(r=>[title(r.workload),r.arm==='plain'?'As written':armName[r.arm],pct(r.read_share),ms(r.ttft_mean_ms),`${ms(r.ttft_low_ms)} to ${ms(r.ttft_high_ms)}`,ms(r.ttft_p50_ms),ms(r.ttft_p95_ms),ms(r.ttft_p99_ms),r.later_calls]));
+}else $('engine-section').remove();
+
+D.models.forEach((m,i)=>$('calc-model').append(el('option',`${m.provider}: ${m.model}`,{value:i})));
+$('calc-model').value=Math.max(0,D.models.findIndex(m=>m.model==='claude-sonnet-5-6'));
+function calc(){
+  const m=D.models[$('calc-model').value],num=i=>Math.max(0,+$(i).value||0);
+  const p=num('calc-prefix'),n=num('calc-new'),o=num('calc-out'),k=Math.max(1,Math.round(num('calc-calls'))),per=1e6;
+  const long=m.long_prompt_threshold&&p+n>m.long_prompt_threshold,c=p>=m.min_prefix_tokens?p:0,rest=p+n-c;
+  const one=x=>(c*x+rest)*m.input_per_million/per+o*m.output_per_million/per,w=Math.ceil(k/50);
+  const plain=one(1)*k,broken=one(m.write_multiplier)*k,good=one(m.write_multiplier)*w+one(m.read_multiplier)*(k-w);
+  $('answer').replaceChildren(...[['No caching',plain],['Cache broken on every call',broken],['Cache working',good]].map(([t,v])=>{const d=el('div',t);d.append(el('strong',money(v)));return d}));
+  $('calc-note').textContent=long?'This prompt is past the model\'s long-prompt threshold, where every token costs more. Use ctxcache lab cost for the exact figure.':!c?`Below this model's ${m.min_prefix_tokens.toLocaleString()}-token minimum, nothing is cached.`:broken<good?'This model prices cache writes below cache reads, so a changing prompt costs less than a stable one.':'Assumes one cache write for every 50 calls and list prices.';
+}
+for(const i of['calc-model','calc-prefix','calc-new','calc-out','calc-calls'])$(i).oninput=calc;calc();
+
+table('overhead',['Prompt tokens','Mode','p50','p95','p99','Calls per second'],D.overhead.map(r=>[r.prompt_tokens.toLocaleString(),r.mode,r.p50_ms.toFixed(2),r.p95_ms.toFixed(2),r.p99_ms.toFixed(2),Math.round(r.calls_per_second).toLocaleString()]));
+table('models',['Model','Input $ per million','Output $ per million','Cache read','Cache write','Minimum tokens','Reads to pay back a write'],D.models.map(m=>[`${m.provider}: ${m.model}`,m.input_per_million,m.output_per_million,m.read_multiplier+'x',m.write_multiplier+'x',m.min_prefix_tokens.toLocaleString(),m.break_even_reads??'no discount']));
+
+const pick=(m,w,a)=>{const r=find(m,w,a);return r&&rel(r).toFixed(0)},lm=$('model').value;
+{const L=$('lead');L.append(`Simulated on ${lm}: a clock on the first line makes provider caching cost `,el('b',pick(lm,'clock_first_line','native')),` against 100 with no caching. Moving the clock brings it to `,el('b',pick(lm,'clock_first_line','optimize')),`. With a prompt that never changes, CtxCache and provider caching both cost ${pick(lm,'static_prefix','optimize')}.`)}
+$('stamp').textContent=`CtxCache ${D.ctxcache_version}, generated ${D.generated_at}`;
+{const d=el('details');d.append(el('summary','What each workload does and what we expected before running it'));const u=el('ul');works.forEach(w=>{const x=D.workloads[w];u.append(el('li',`${x.title}. ${x.why} Expected: ${x.expected}`))});d.append(u);$('workloads').append(d)}
+
+const csv=rows=>{const f=[...new Set(rows.flatMap(Object.keys))],q=v=>v==null?'':/[",\n]/.test(v)?`"${String(v).replaceAll('"','""')}"`:v;return[f.join(),...rows.map(r=>f.map(k=>q(r[k])).join())].join('\n')};
+const framed=self!==top; // A hosted page may not start downloads, so it copies.
+for(const [name,text] of[['results.json',()=>JSON.stringify(D,null,1)],...['simulated','live','engine','overhead','models'].filter(k=>D[k].length).map(k=>[k+'.csv',()=>csv(D[k])])]){
+  const b=el('button',`${framed?'Copy':'Download'} ${name}`);
+  b.onclick=async()=>{try{if(framed)await navigator.clipboard.writeText(text());else{const a=el('a',null,{href:URL.createObjectURL(new Blob([text()])),download:name});a.click();URL.revokeObjectURL(a.href)}$('export-note').textContent=`${name} ${framed?'copied':'saved'}.`}catch{$('export-note').textContent=`Your browser blocked it. ${name} is also written next to this page by ctxcache lab run.`}};
+  $('exports').append(b);
+}
+}
+</script>
+</body>
+</html>

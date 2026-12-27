@@ -1,260 +1,137 @@
-# ctxcache
+# ctxcache: find out why your prompt cache is not working
 
 [![CI](https://github.com/jishmisc28/ctxcache/actions/workflows/ci.yml/badge.svg)](https://github.com/jishmisc28/ctxcache/actions)
 [![PyPI version](https://img.shields.io/pypi/v/ctxcache.svg)](https://pypi.org/project/ctxcache/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/jishmisc28/ctxcache/blob/main/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-One changing timestamp in your system prompt makes every call miss the provider's prompt cache. ctxcache fixes that inside your Python process with one line, no proxy. ctxcache is an in-process Python library for teams running LLM agents who want provider prompt caching to actually hit, without deploying a proxy or gateway.
-
-![ctxcache 10-turn live Bedrock Nova Pro demo: cache misses turned into 3,738-token cache hits](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-demo.gif)
-
-## Measured savings (live receipts)
-
-Every number below is generated from tracked JSON receipts by `scripts/build_savings_table.py`:
-
-| Model | Turns | Setup | Cost before | Cost after | Cost / 1,000 calls | Saved % | Receipt |
-|---|---|---|---:|---:|---:|---:|---|
-| Claude Sonnet 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0152880 | $0.0062605 | $15.29 -> $6.26 | 59.0% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
-| Claude Opus 5.5 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0305200 | $0.0124810 | $30.52 -> $12.48 | 59.1% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
-| Claude Fable 5.2 | 1 pair | Clock moved out of system prompt (`optimize`) | $0.0609920 | $0.0244330 | $60.99 -> $24.43 | 59.9% | [2026-12-01-claude-models.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-01-claude-models.json) |
-| Amazon Nova Pro (Bedrock) | 10 turns | Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")` | $0.03058480 | $0.00745640 | $3.06 -> $0.75 | 75.6% | [2026-12-05-nova-pro-10turn.json](https://github.com/jishmisc28/ctxcache/blob/main/bench/live/2026-12-05-nova-pro-10turn.json) |
-
-
-*Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*
-
-
-
-## Quickstart (see a miss turn into a cache hit)
-
-Install ctxcache:
+ctxcache runs your AI agent against a local stand-in for Claude, OpenAI, Gemini, or Bedrock. It shows what your prompt cache wastes, the line that causes it, and whether a fix helps. **No API key, no code change, no proxy.**
 
 ```bash
 pip install ctxcache
+ctxcache test -- python my_agent.py
 ```
 
-Each example uses `ctxcache.examples.LONG_SYSTEM` (~2,400 tokens, above provider cache minimums) with a changing timestamp in the system prompt across two calls. Run once without `ctxcache.wrap` to see `cache_read = 0`, then wrap your client to see call 2 hit the cache.
+![Terminal session: ctxcache test finds the current time on line 1 of an agent's system prompt, and passes after the time is moved to the user message](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-test.gif)
 
-### AWS Bedrock (Converse API)
+## Why it matters
 
-```bash
-export AWS_BEARER_TOKEN_BEDROCK="..."
-```
+Providers often charge a tenth of the price, or less, for the part of a prompt they have just seen, but only if it starts exactly the same. A clock, a shuffled tool list, or an edited old message silently turns that off. There is no error. On Claude, and on GPT-5.6 and later, you can then pay about 25% more than with no caching at all.
 
-```python
-import os
-import ctxcache
-from ctxcache.bedrock_converse import BedrockConverse
-from ctxcache.examples import LONG_SYSTEM
+## What it prints
 
-raw = BedrockConverse(
-    endpoint="https://bedrock-runtime.us-east-1.amazonaws.com",
-    api_key=os.environ["AWS_BEARER_TOKEN_BEDROCK"],
-)
-
-# Before: without ctxcache.wrap (every call misses cache)
-for i in range(1, 3):
-    r = raw.create(
-        model="amazon.nova-pro-v1:0",
-        system=[
-            {"text": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
-            {"cachePoint": {"type": "default"}},
-        ],
-        messages=[{"role": "user", "content": [{"text": f"Reply OK {i}."}]}],
-        inferenceConfig={"maxTokens": 16},
-    )
-    print(f"no-wrap call {i} cache_read:", r.usage.get("cacheReadInputTokens", 0))
-
-# After: one line with ctxcache.wrap (call 2 hits cache)
-client = ctxcache.wrap(raw, mode="optimize")
-for i in range(1, 3):
-    r = client.create(
-        model="amazon.nova-pro-v1:0",
-        session_id="demo-session",
-        system=[
-            {"text": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
-            {"cachePoint": {"type": "default"}},
-        ],
-        messages=[{"role": "user", "content": [{"text": f"Reply OK {i}."}]}],
-        inferenceConfig={"maxTokens": 16},
-    )
-    print(f"wrapped call {i} cache_read:", r.usage.get("cacheReadInputTokens", 0))
-```
-
-Expected output (cold cache: call 1 writes the 3,738-token prefix once at standard input rate, and call 2 reads it from cache at a discount):
+[This small app](https://github.com/jishmisc28/ctxcache/blob/main/examples/first-test/broken.py) has a clock on line 1 of its system prompt:
 
 ```text
-no-wrap call 1 cache_read: 0
-no-wrap call 2 cache_read: 0
-wrapped call 1 cache_read: 0
-wrapped call 2 cache_read: 3738
+CACHE BROKEN   anthropic claude-sonnet-5-6
+  3 call(s), the longest about 2,397 tokens
+  0 of 2 repeat call(s) read from the cache
+
+  1. A value that changes on every call sits inside the system prompt.
+     Where  system prompt, line 1, character 33 (calls 2, 3)
+     Cost   about 2,379 tokens paid for again on each of them
+     Fix    Put that line at the end of each new user message or tool result, and keep it in the history.
+
+  Input cost 125, where no caching is 100. It went to:
+     80  waste  A value that changes on every call sits inside the system prompt  (calls 2, 3)
+      8  waste  Surcharge for writing cache entries that nobody read  (calls 1, 2, 3)
+     34         Text the model had not seen before
+      3         Text sent again, at the cache price
+  Waste: 88 of 125
+
+  Fix that was tested: Take the lines that change out of the system prompt. Add them after the newest message
+    Input cost 125 -> 46. Content check: the same words reach the model, but some move out of the system prompt
+  SIMULATED from https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08). Not a bill.
 ```
 
-Running `ctxcache report --session demo-session` prints:
+Every token has one price and one reason, so the parts add up. A fix is shown only after it was replayed on your own requests.
 
-```text
-Session Report: demo-session
-calls 2 · input 7,530 tok · read 3,738 (49.6%) · written 3,738 · uncached 54 · output 32
-total cost: $0.00089320 USD
-turn 1: 3765 tok | cached 0    (0.0%)  | cost $0.00007280
-turn 2: 3765 tok | cached 3738 (99.3%) | cost $0.00082040
-```
+## What we found in 20 real agents
 
-### AWS Bedrock (`boto3` streaming — `converse_stream`)
+We ran 20 open-source agents and frameworks, unmodified and pinned. **None had a changing clock in its system prompt, the bug most guides warn about.** We found these instead:
 
-To wrap `boto3` streaming calls directly (the exact path verified in `tests/fixtures/real/bedrock-nova-streaming-sync-live.json` and `bedrock-nova-streaming-async-live.json`), run `scripts/verify_stream_live.py`:
+- **Eight send no cache marker to Claude unless you ask:** LangChain, LlamaIndex, Pydantic AI, Strands, Agno, CAMEL, Aider, and Open Interpreter. In five of them, the documented option cut the simulated input cost by 72% to 77%.
+- **A caching option that does nothing** on newer models, and says nothing.
+- **History sent in the wrong order,** which also changes what the model reads.
+- **Skills listed in disk order,** so resuming a session can lose the cache.
+- Codex, OpenCode, CrewAI, deepagents, smolagents, and others were fine.
+
+Real agents, simulated provider. [Every result, the source line behind it, and how to repeat it](https://github.com/jishmisc28/ctxcache/blob/main/docs/REAL_AGENTS.md)
+
+## Test a whole agent session
+
+Give the stand-in a list of replies, and your agent runs its real tools through a long session, sub-agents and pauses included:
 
 ```bash
-AWS_PROFILE=your-profile AWS_REGION=us-east-1 uv run --extra dev --with boto3 python scripts/verify_stream_live.py
+ctxcache test --script session.json -- python my_agent.py
 ```
 
-Recorded sync streaming output (`amazon.nova-pro-v1:0`, fresh prefix, native `ctxcache.wrap` parser, `tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json`):
+It also finds entries that expired in a pause, and sub-agents that started before the first one filled the cache. Try it on a [text-to-SQL agent](https://github.com/jishmisc28/ctxcache/blob/main/examples/text-to-sql) whose cache stays broken after the clock is fixed. [Write a script](https://github.com/jishmisc28/ctxcache/blob/main/docs/QUICKSTART.md#run-a-whole-agent-session)
 
-```text
-Session Report: nova-cold-sync
-calls 2 · input 7,580 tok · read 3,763 (49.6%) · written 3,763 · uncached 54 · output 32
-total cost: $0.00089820 USD
-turn 1: 3,763 written, 0 read ($0.00007280)
-turn 2: 0 written, 3,763 read ($0.00082540)
+## Keep it fixed in CI
+
+```yaml
+- run: pip install ctxcache -r requirements.txt
+- run: ctxcache test --max-waste 10 -- python my_agent.py
 ```
 
-### Anthropic
+The step fails when something breaks the cache, or when more than 10% of the input cost could have been avoided.
+
+## Check that a fix did not change your prompt
+
+This works for any caching tool, not only ctxcache:
 
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
+ctxcache test --save before.jsonl -- python app.py
+ctxcache test --save after.jsonl  -- python app_fixed.py
+ctxcache verify before.jsonl after.jsonl
 ```
+
+## Fix it in your app
+
+Change the line yourself, or wrap the client:
 
 ```python
 import ctxcache
 from anthropic import Anthropic
-from ctxcache.examples import LONG_SYSTEM
 
-raw = Anthropic()
-
-# Before: without ctxcache.wrap (every call misses cache)
-for i in range(1, 3):
-    r = raw.messages.create(
-        model="claude-sonnet-5-5",
-        max_tokens=64,
-        system=f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z",
-        messages=[{"role": "user", "content": f"Reply OK {i}."}],
-    )
-    print(f"no-wrap call {i} cache_read:", getattr(r.usage, "cache_read_input_tokens", 0))
-
-# After: one line with ctxcache.wrap (call 2 hits cache)
-client = ctxcache.wrap(raw, mode="optimize")
-for i in range(1, 3):
-    r = client.messages.create(
-        model="claude-sonnet-5-5",
-        max_tokens=64,
-        session_id="demo-session",
-        system=f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z",
-        messages=[{"role": "user", "content": f"Reply OK {i}."}],
-    )
-    print(f"wrapped call {i} cache_read:", getattr(r.usage, "cache_read_input_tokens", 0))
+client = ctxcache.wrap(Anthropic())  # adds markers, keeps tool order stable
+client.messages.create(
+    model="claude-sonnet-5-6",
+    max_tokens=200,
+    system="Your long, stable instructions",
+    messages=[{"role": "user", "content": "Hello"}],
+)
 ```
 
-### OpenAI
+`mode="optimize"` also moves clocks and IDs out of the system prompt. [Modes, OpenAI, Gemini, Bedrock, and when it does not help](https://github.com/jishmisc28/ctxcache/blob/main/docs/WRAP.md)
 
-*Note: OpenAI Chat Completions and Responses are tested against documented response examples and a local stub server, not yet against live OpenAI API calls. Only `create()` and `generate_content()` (plus Bedrock `converse`/`converse_stream`) are wrapped; helper paths such as `messages.stream()`, `chat.completions.parse()`, and `client.beta.*` pass through unrecorded and emit a one-time warning. For streamed OpenAI calls, pass `stream_options={"include_usage": True}` or `ctxcache report` will mark the call as usage not reported.*
+## Common questions
 
-```bash
-export OPENAI_API_KEY="sk-..."
-```
+**Why is `cache_read_input_tokens` always 0?** Usually the start of the prompt changes, the prompt is too short, or no marker was sent. `ctxcache test` tells you which. [All causes and fixes](https://github.com/jishmisc28/ctxcache/blob/main/docs/PROMPT_CACHE_NOT_WORKING.md)
 
-```python
-import ctxcache
-from openai import OpenAI
-from ctxcache.examples import LONG_SYSTEM
+**I moved the timestamp to the end. Is that enough?** Not always. On Claude, if the marker sits on the timestamp, a 40-call session costs nearly as much as no caching (96 of 100, simulated). Marking the block before it brings that to 10. [The experiment](https://github.com/jishmisc28/ctxcache/blob/main/docs/TIMESTAMP_AT_THE_END.md)
 
-raw = OpenAI()
+**Does it send my prompts anywhere?** No. `ctxcache test` answers every model call on your machine. Your agent's own tools do run, and may use the network.
 
-# Before: without ctxcache.wrap (every call misses cache)
-for i in range(1, 3):
-    r = raw.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
-            {"role": "user", "content": f"Reply OK {i}."},
-        ],
-    )
-    details = getattr(r.usage, "prompt_tokens_details", None)
-    print(f"no-wrap call {i} cache_read:", getattr(details, "cached_tokens", 0))
+**Are the numbers real?** `ctxcache test` simulates each provider's published rules, so treat its costs as an estimate. On 235 real Claude calls it predicted hit or miss correctly every time. In those calls, moving a clock cut input cost by 58% on Haiku 5.5 and 49% on Sonnet 5.6. They ran through Claude Code, which sets its own markers. We have not yet checked OpenAI, Gemini, or ctxcache's own markers on Claude with live calls. [Method and receipts](https://github.com/jishmisc28/ctxcache/blob/main/docs/LAB_FINDINGS.md)
 
-# After: one line with ctxcache.wrap (call 2 hits cache)
-client = ctxcache.wrap(raw, mode="optimize")
-for i in range(1, 3):
-    r = client.chat.completions.create(
-        model="gpt-4o-mini",
-        session_id="demo-session",
-        messages=[
-            {"role": "system", "content": f"{LONG_SYSTEM}\nCurrent time: 2026-12-05T09:00:0{i}Z"},
-            {"role": "user", "content": f"Reply OK {i}."},
-        ],
-    )
-    details = getattr(r.usage, "prompt_tokens_details", None)
-    print(f"wrapped call {i} cache_read:", getattr(details, "cached_tokens", 0))
-```
+**Is it a response cache like GPTCache, or a KV cache like LMCache?** No. It is about the prompt cache your model provider runs. [The difference](https://github.com/jishmisc28/ctxcache/blob/main/docs/CONCEPTS.md)
 
-Inspect what hit or missed your cache locally (token counts only, never prompt text):
+## How it compares
 
-```bash
-ctxcache report --session demo-session
-```
+| You want | Use |
+|---|---|
+| To test an agent before release, with no key and no traffic | ctxcache |
+| To know that a caching tool did not change your prompt | ctxcache |
+| To watch live traffic through a proxy, or self-hosted models | [prefixwise](https://github.com/tejachavali/prefixwise) |
+| The cost of cache misses in Claude Code or Codex logs you already have | prefixwise or cachonomics |
+| Caching for a stable prompt in LangChain or LiteLLM | Their own option |
 
-## How it works
+In a blind test of 30 broken and 30 healthy sessions, written by an AI agent without access to our code, ctxcache found 25 and raised 1 false alarm, with `--max-waste 10`. [All results, and where others do better](https://github.com/jishmisc28/ctxcache/blob/main/docs/BENCHMARK.md)
 
-Provider prompt caches match exact byte prefixes. One changing timestamp, UUID, or reordered tool definition inside your system prompt invalidates every token after it and bills the whole prefix at full input rate. ctxcache sits inside your Python process between your app and the provider SDK.
+## More
 
-![ctxcache architecture and prefix stabilization flow](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/architecture.svg)
+[Quickstart](https://github.com/jishmisc28/ctxcache/blob/main/docs/QUICKSTART.md) · [What the results mean](https://github.com/jishmisc28/ctxcache/blob/main/docs/DIAGNOSTICS.md) · [Provider rules](https://github.com/jishmisc28/ctxcache/blob/main/docs/PROVIDERS.md) · [Limits](https://github.com/jishmisc28/ctxcache/blob/main/docs/LIMITS.md) · [Source of every number here](https://github.com/jishmisc28/ctxcache/blob/main/docs/CLAIMS.md) · [Contributing](https://github.com/jishmisc28/ctxcache/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/jishmisc28/ctxcache/blob/main/CHANGELOG.md)
 
-| Mode | What it changes | When to use it |
-|---|---|---|
-| `observe` | Nothing (byte-identical passthrough). Logs cache reads, writes, uncached tokens, and break causes to `~/.ctxcache/ledger.sqlite`. | First day in production when you want visibility with zero behavioral risk. |
-| `safe` (default) | Never edits message text. Restores first-seen tool order, adds one Anthropic `cache_control` marker on the system block, and sets OpenAI `prompt_cache_key`. | Production agents where prompt text must stay untouched, but tool shuffling or missing markers break caching. |
-| `optimize` | Everything in `safe`, plus relocates volatile lines (timestamps, UUIDs, request IDs) out of the system prompt onto the user turn. | Production agents whose system prompts inject clocks, dates, or per-turn IDs on every call. |
-
-## Works with
-
-ctxcache ships adapters and framework helpers with the following verification coverage:
-
-- **Live provider runs:** Amazon Nova Pro on AWS Bedrock (`BedrockConverse` non-streaming, plus sync and async `converse_stream` via a `.create()` adapter in `scripts/verify_stream_live.py` and `tests/fixtures/real/bedrock-nova-streaming-raw-events-live.json`) and Anthropic Claude 1-hour non-streaming (`bench/live/2026-12-01-claude-models.json`).
-- **Replayed from documented response examples (`*-docs-example.json`):** Anthropic Claude 5-minute and streaming shapes, OpenAI Chat Completions and Responses.
-- **Unit/mock tests only (no live or docs-example fixture yet):** Google Gemini and framework helpers (LangChain, LangGraph, OpenAI Agents SDK, Pydantic AI).
-- **Direct `boto3` note:** `ctxcache.wrap()` intercepts `.create()` and `.generate_content()` only. Calling `.converse()` or `.converse_stream()` directly on a wrapped `boto3.client("bedrock-runtime")` emits a one-time `UserWarning` and passes through unrecorded; use `BedrockConverse` (non-streaming) or wrap a thin `.create()` adapter as shown in `scripts/verify_stream_live.py`.
-- **Simulation:** In simulation across 20 fixed tasks, input cost fell 23.5 percent with OpenAI's real 0.50x cached-input rate (`docs/REPORT.md`). Live receipts are in `bench/live/`.
-
-## Models priced in 0.4.6
-
-Calls to models outside this list still track token counts and cache hit share, and appear as `not priced: N call(s)` in `ctxcache report`. Fast, flex, and batch tiers are billed at the standard rate. (`claude-haiku-5-5` changes price above 100,000 prompt tokens and is currently reported as `not priced`; `claude-sonnet-4-5` minimum 1,024 tokens is marked unverified.)
-
-- **OpenAI (2):** `gpt-4o`, `gpt-4o-mini`
-- **Anthropic (6):** `claude-sonnet-4-5`, `claude-haiku-4-5`, `claude-opus-4-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`
-- **Google Gemini (3):** `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3.5-flash`
-- **AWS Bedrock (11):** `amazon.nova-micro-v1:0`, `amazon.nova-lite-v1:0`, `amazon.nova-pro-v1:0`, `openai.gpt-oss-120b-1:0`, `us.moonshotai.kimi-k3`, `moonshotai.kimi-k3`, `global.moonshotai.kimi-k3`, `us.xai.grok-4.7`, `xai.grok-4.7`, `us.xai.grok-4.6`, `xai.grok-4.6`
-
-## When it will not help
-
-- **Static prompts that already hit cache:** If your system prompt and tool schemas never change across turns and your provider already caches them, ctxcache will not lower your bill further.
-- **Short prompts below provider cache minimums:** Providers require a minimum cached prefix length (typically 1,024+ tokens) before cache discounts apply.
-- **Models without prompt caching:** Some hosted endpoints (for example `openai.gpt-oss-120b-1:0` on Bedrock) do not expose prompt caching yet.
-- **Non-Python or external HTTP proxies:** ctxcache wraps Python SDK clients in-process and does not proxy traffic from other languages.
-
-## Scan your codebase before changing a line
-
-Run `ctxcache doctor` on any Python repository (no API key required) to find system-prompt clocks, unstable tool ordering, and unsorted `json.dumps` calls:
-
-```bash
-ctxcache doctor .
-```
-
-You can also run the offline simulator to see three cache breaks and fixes locally:
-
-```bash
-ctxcache demo
-```
-
-## Contributing and citation
-
-Issues, benchmark receipts, and pull requests are welcome. See [docs/REPRODUCE.md](docs/REPRODUCE.md) to re-run the simulator and live probes.
-
+If ctxcache got your agent wrong, [tell us](https://github.com/jishmisc28/ctxcache/issues). A wrong result is the most useful report we can get.

@@ -1,0 +1,368 @@
+[
+ {
+  "session": "adk",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (7 calls, 2,929 to 3,401 tokens). Implicit caching needs no marker.",
+  "source": null,
+  "deliberate": null,
+  "confidence": "medium",
+  "notes": "The Gemini minimum size was not in the docs I was given; if it is above about 2,900 tokens for this model, this would be too_short."
+ },
+ {
+  "session": "agno",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [],
+  "first_bad_call": 1,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages, but no cache_control anywhere, so Anthropic writes nothing and no call can read (2,898 to 3,318 tokens).",
+  "source": "agno/models/anthropic/claude.py:143",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "cache_system_prompt and cache_tools default to False. Documented opt-in."
+ },
+ {
+  "session": "agno-cache",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [
+   "caching_not_requested"
+  ],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages. Markers only on the last tool and on the system block, so 2,898-token prefix is read by calls 2-7, but the messages (up to about 420 tokens by call 7) are never cached.",
+  "source": "agno/models/anthropic/claude.py:616 (tools), :706; agno/utils/models/claude.py:557 (system)",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "The secondary label covers the conversation part only: these two flags have no counterpart for messages. On a long chat this would become the main cost."
+ },
+ {
+  "session": "aider",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [
+   "history_rewritten"
+  ],
+  "first_bad_call": 1,
+  "evidence": "No cache_control anywhere. Also, in the main conversation (calls 1,4,5,6): call 4 differs from call 1 at messages[6] (the 9,318-char files block moved after the new history); call 5 differs from call 4 at messages[12] and call 6 from call 5 at messages[14], where the old last user message loses its appended 'To suggest changes to a file you MUST return the entire content...'",
+  "source": "aider/coders/base_coder.py:426; aider/coders/base_coder.py:1322-1330 (reminder); aider/coders/chat_chunks.py:21-28 (files placed after history)",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "Calls 2 and 3 are commit-message side calls with their own prompt (336 and 287 tokens, under the 512 minimum). First history break is call 4."
+ },
+ {
+  "session": "aider-cache",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [
+   "history_rewritten"
+  ],
+  "first_bad_call": 1,
+  "evidence": "cache_prompts=True was passed, yet the bodies still carry no cache_control at any call; otherwise identical to the 'aider' session, same breaks at calls 4, 5, 6.",
+  "source": "aider/coders/base_coder.py:426 ('if cache_prompts and self.main_model.cache_control'); per-model flag in aider/resources/model-settings.yml, fallback aider/models.py:421",
+  "deliberate": false,
+  "confidence": "high",
+  "notes": "claude-sonnet-5-6 has no model-settings entry (newest Sonnet there is 4-5) and matches no generic rule, so cache_control stays False. No warning found on this path. If markers were sent, the one on chat_files would survive the reminder change, and only the files move at call 4 would miss."
+ },
+ {
+  "session": "autogen",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (2,985 to 3,511 tokens, OpenAI implicit caching).",
+  "source": null,
+  "deliberate": null,
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "session": "browser_use",
+  "can_reuse": "partly",
+  "label": "system_prompt_changes",
+  "more_labels": [
+   "same_conversation_other_prompt"
+  ],
+  "first_bad_call": 6,
+  "evidence": "Calls 1-5 append only and are marked. Call 6 (cached judge, 'The run is over... Now act as the judge of the run above') resends the whole run but lacks system[0] 'Mid-conversation system messages arrive inside user turns wrapped in <system> tags', so everything after the tools differs; the tools alone are 473 tokens, under the 512 minimum. About 6,400 of 10,600 estimated tokens were meant to be read. Call 7 judges the same run again under a separate prompt, with no tools and no marker.",
+  "source": "browser_use/agent/judge.py:253 (calls pydantic_ai.direct.model_request); pydantic_ai/direct.py:99-107 (skips prepare_messages); pydantic_ai/models/__init__.py:1903-1910 (adds the sentence for agent runs only)",
+  "deliberate": false,
+  "confidence": "high",
+  "notes": "The source intends the opposite: service.py:569 'so the provider reads it from its prompt cache'. Only models outside _INLINE_SYSTEM_PROMPT_MODEL_PREFIXES (pydantic_ai/profiles/anthropic.py:23) are hit; claude-sonnet-5-6 is not listed. Call 7 is the deliberate fallback when the cached judge gives no valid JSON (service.py:653), probably provoked by the simulated reply. The Anthropic docs also say adding an image invalidates the messages cache, which could cost call 4 (first screenshot) its message part; not counted. Token figures include image base64 as characters, so they are too high."
+ },
+ {
+  "session": "camel",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [
+   "history_rewritten"
+  ],
+  "first_bad_call": 1,
+  "evidence": "Apart from call 4, every request is the previous one plus new blocks. No cache_control. Call 4 differs from call 3 at messages[3]: tool_use read_policy (toolu_test_2) became the text 'Section 2 applies. I can replace the tent...', and the tool call and result now come after it.",
+  "source": "camel/models/anthropic_model.py:198; camel/models/base_model.py:539-578 (reorder)",
+  "deliberate": false,
+  "confidence": "high",
+  "notes": "Caching is an opt-in config key. The reordering is a side effect of code meant for parallel tool calls."
+ },
+ {
+  "session": "camel-cache",
+  "can_reuse": "partly",
+  "label": "history_rewritten",
+  "more_labels": [],
+  "first_bad_call": 4,
+  "evidence": "Markers on system and last message. Call 4 differs from call 3 at messages[3]: the final answer 'Section 2 applies...' is placed before the read_policy tool call and result that produced it. Call 4 can still read call 2's entry (2,939 tokens), losing about 160. All other calls read the full earlier prefix.",
+  "source": "camel/models/base_model.py:539-578",
+  "deliberate": false,
+  "confidence": "high",
+  "notes": "preprocess_messages buffers assistant tool calls and flushes only one before the next ordinary message, so any turn with two or more sequential tool calls is reordered once the final answer exists. The loss grows with the size of the turn; it also shows the model a wrong order."
+ },
+ {
+  "session": "claude_code",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (10 calls, 13,448 to 14,083 tokens, across three CLI runs). Markers on system[1], system[2] and the last message; two new blocks per call.",
+  "source": null,
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "No source available, labelled from requests only."
+ },
+ {
+  "session": "codex",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (10 calls, 10,468 to 11,871 tokens). prompt_cache_key is constant; only client_metadata turn ids change.",
+  "source": null,
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "client_metadata is assumed not to be part of the prompt."
+ },
+ {
+  "session": "crewai",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Three tasks, three conversations (calls 1-3, 4-5, 6-7). Within each, append only; calls 4 and 6 still share tools and system (2,903 tokens), which is marked. Markers on system, task message and last message.",
+  "source": "crewai/agents/agent_executor.py:734-740; crewai/llms/providers/anthropic/completion.py:1108-1136",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": "Calls 4 and 6 start a new task message, which I treat as a new conversation, not a break."
+ },
+ {
+  "session": "deepagents",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (5,546 to 5,986 tokens). Markers on last tool, system, and top-level automatic caching.",
+  "source": "deepagents/middleware/_prompt_caching.py:140; langchain_anthropic/middleware/prompt_caching.py:146",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "session": "gemini_cli",
+  "can_reuse": "partly",
+  "label": "history_rewritten",
+  "more_labels": [],
+  "first_bad_call": 6,
+  "evidence": "Call 6 (first call after --resume) differs from call 5 in contents[0]: the directory tree in <session_context> now lists '__pycache__/...'. System and tools (12,718 tokens) still match; the roughly 800 tokens of conversation do not. Calls 2-5 and 7-10 append only.",
+  "source": "@google/gemini-cli/bundle/chunk-PG6NRKGF.js:357081-357103 (getInitialChatHistory calls getEnvironmentContext), called from startChat:369575 via resumeChat:369529",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "The first message is rebuilt from the current directory and date on every resume, not replayed. A date change would break it too. Call 9, also a resume, matches because the tree did not change. Loss grows with the length of the resumed conversation."
+ },
+ {
+  "session": "langchain",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [],
+  "first_bad_call": 1,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages, but no cache_control anywhere, so Anthropic writes nothing and no call can read (2,863 to 3,302 tokens).",
+  "source": "langchain/agents/factory.py (create_agent adds no caching middleware); opt-in at langchain_anthropic/middleware/prompt_caching.py:72",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "session": "langchain-cache",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages. Markers on last tool, system, and top-level automatic caching.",
+  "source": "langchain_anthropic/middleware/prompt_caching.py:146-161",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "session": "llamaindex",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [
+   "history_rewritten"
+  ],
+  "first_bad_call": 1,
+  "evidence": "No cache_control anywhere. Also call 4 and call 6 start again at messages[0]: 'Order A-1042 arrived...' is gone and only 'Can I have the money back instead?' remains, though the driver passes the same Context each time. Tools and system (2,890 tokens) stay identical.",
+  "source": "llama_index/llms/anthropic/base.py:179 (cache_idx default None); lost history: llama_index/core/storage/chat_store/simple_chat_store.py:19, swallowed at workflows/context/state_store.py:226-237",
+  "deliberate": false,
+  "confidence": "high",
+  "notes": "Reproduced offline: ChatMemoryBuffer cannot be serialised with the installed pydantic (handler(chat_message, info) raises TypeError), and the workflow store then skips the 'memory' key with a warning. This is a lost memory bug first and a caching matter second. First history break is call 4. cache_idx=None is a documented default."
+ },
+ {
+  "session": "long_session",
+  "can_reuse": "partly",
+  "label": "idle_expiry",
+  "more_labels": [
+   "parallel_start",
+   "history_rewritten",
+   "same_conversation_other_prompt"
+  ],
+  "first_bad_call": 13,
+  "evidence": "idle_expiry: call 25 comes 1,500 s after call 24 and call 53 comes 1,500 s after call 52, with ttl 5m; 19,023 and 16,496 tokens of unchanged prefix have expired. parallel_start: sub-agent calls 12-15 start within 4 ms and 40-43 within 12 ms, all before the first reply, sharing 2,523 tokens. history_rewritten: calls 34 and 65 replace old messages with 'You are in the middle of a conversation that has been summarized', keeping tools and system (5,577 tokens). same_conversation_other_prompt: calls 33 and 64 summarise under a separate uncached prompt (3,448 tokens).",
+  "source": "langchain_anthropic/middleware/prompt_caching.py:75 (ttl 5m); deepagents/middleware/subagents.py:551 and langgraph/prebuilt/tool_node.py:865 (parallel); deepagents/middleware/summarization.py:1098 (compaction), :886 (standalone summary fallback)",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": "first_bad_call is the earliest of any cause: call 13 (12 could only write). First idle expiry is call 25, the first compaction rewrite call 34. Calls 32 and 63 summarise inside the agent's own prompt and do reuse the cache; 33 and 64 are the fallback when that reply is not plain text (summarization.py:2150), probably provoked by the simulated reply. No lookback miss: the 4 parallel results at call 20 add 8 blocks. Everything else appends only."
+ },
+ {
+  "session": "mini_swe_agent",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (883 to 1,419 tokens, above the 512 minimum). Marker on the last message.",
+  "source": "minisweagent/models/__init__.py:55-60; minisweagent/models/utils/cache_control.py:62-65",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": "Would be too_short on models with a 1,024 or 4,096 minimum for the first calls."
+ },
+ {
+  "session": "open_interpreter",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [
+   "too_short"
+  ],
+  "first_bad_call": 1,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages, but no cache_control anywhere, so Anthropic writes nothing and no call can read. Calls 1 and 2 (391 and 484 tokens) are also under the 512 minimum; 3-7 (557 to 759) are above it.",
+  "source": "interpreter/core/llm/llm.py:282 (params built without cache_control), :443",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "No caching code found in interpreter/core/llm."
+ },
+ {
+  "session": "openai_agents",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (2,940 to 3,492 tokens, OpenAI implicit caching).",
+  "source": null,
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "No prompt_cache_key; the docs only call for one before GPT-5.6."
+ },
+ {
+  "session": "opencode",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Calls 2-11 append only (7,953 to 8,538 tokens), markers on system and the last two messages.",
+  "source": null,
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "Call 1 is a title side call on claude-haiku-5-5 with its own prompt (624 tokens). It carries three markers for a one-off prompt. I did not read a source location: the package is a compiled binary."
+ },
+ {
+  "session": "openhands",
+  "can_reuse": "partly",
+  "label": "other",
+  "more_labels": [],
+  "first_bad_call": 2,
+  "evidence": "Blocks are append only and marked (system and last message). But call 1 sends thinking {'type':'adaptive','display':'summarized'} and calls 2-10 send no thinking field. The docs say a changed thinking configuration always invalidates message blocks, so call 2 would lose call 1's message entry. Calls 3-10 are consistent and read normally.",
+  "source": "litellm/llms/anthropic/chat/transformation.py:2599-2610 (drops thinking), switched on by openhands/sdk/llm/llm.py:206 (litellm.modify_params = True)",
+  "deliberate": true,
+  "confidence": "low",
+  "notes": "Request text alone would be healthy. Two doubts: if this model runs adaptive thinking when the field is absent, nothing changes; and the drop only happens because the simulated replies contain no thinking blocks. The message part lost at call 2 is small; whether tools and system survive is model-specific per the docs."
+ },
+ {
+  "session": "openhands_pypi",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [],
+  "first_bad_call": 1,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages, but no cache_control anywhere, so Anthropic writes nothing and no call can read (8,264 to 9,428 tokens).",
+  "source": "openhands/sdk/llm/utils/model_features.py:135-158 and :255; openhands/sdk/llm/llm.py:2510-2524",
+  "deliberate": false,
+  "confidence": "high",
+  "notes": "caching_prompt is on by default, but SDK 1.34.0 only marks models on a hard-coded list and claude-sonnet-5-6 is not on it. SDK 1.73.1 (session 'openhands') uses the wildcard claude-sonnet-5* (model_features.py:237) and does mark."
+ },
+ {
+  "session": "pydantic_ai",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [],
+  "first_bad_call": 1,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages, but no cache_control anywhere, so Anthropic writes nothing and no call can read (2,877 to 3,317 tokens).",
+  "source": "pydantic_ai/models/anthropic/__init__.py:663-698",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "Documented opt-in settings."
+ },
+ {
+  "session": "pydantic_ai-cache",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages. Markers on last tool, system and last message.",
+  "source": "pydantic_ai/models/anthropic/__init__.py:3335, :3495",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "session": "smolagents",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages (3,986 to 4,548 tokens, OpenAI implicit caching). Every request ends in a user message, which is an eligible breakpoint.",
+  "source": null,
+  "deliberate": null,
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "session": "strands",
+  "can_reuse": "no",
+  "label": "caching_not_requested",
+  "more_labels": [],
+  "first_bad_call": 1,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages, but no cache_control anywhere, so Anthropic writes nothing and no call can read (2,861 to 3,301 tokens).",
+  "source": "strands/models/anthropic.py:357-358 ('Caching is off when unset'), :740",
+  "deliberate": null,
+  "confidence": "high",
+  "notes": "Documented opt-in."
+ },
+ {
+  "session": "strands-cache",
+  "can_reuse": "yes",
+  "label": "healthy",
+  "more_labels": [],
+  "first_bad_call": null,
+  "evidence": "Every request is the previous one plus new blocks; no difference in tools, system or old messages. Markers on last tool, system and last message.",
+  "source": "strands/models/anthropic.py:626-692",
+  "deliberate": true,
+  "confidence": "high",
+  "notes": ""
+ }
+]

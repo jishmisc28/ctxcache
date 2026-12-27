@@ -148,7 +148,8 @@ def test_safe_anthropic_marks_the_system_block(isolated_home: None) -> None:
             self.messages = AnthropicMessages()
 
     root = AnthropicRoot()
-    system = "Current time: 2026-12-01T00:30:00\nThe repository rule is stable."
+    rule = "The repository rule is stable. " * 400
+    system = f"Current time: 2026-12-01T00:30:00\n{rule}"
     wrapped = ctxcache.wrap(root, mode="optimize")
     wrapped.messages.create(
         model="claude-sonnet-5-5",
@@ -157,7 +158,7 @@ def test_safe_anthropic_marks_the_system_block(isolated_home: None) -> None:
     )
     sent = root.messages.sent[0]
     block = sent["system"][0]
-    assert block["text"] == "The repository rule is stable."
+    assert block["text"] == rule.strip()
     assert "Current time:" not in block["text"]
     assert block["cache_control"] == {"type": "ephemeral", "ttl": "5m"}
     assert sent["messages"][0]["content"] != "ok"

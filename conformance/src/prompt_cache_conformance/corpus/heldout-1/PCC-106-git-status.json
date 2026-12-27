@@ -1,0 +1,168 @@
+{
+ "id": "PCC-106",
+ "version": 1,
+ "title": "Changed files are listed in the prompt",
+ "category": "dynamic value",
+ "health": "defective",
+ "expected_causes": [
+  "changing_text"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "volatile value in prefix",
+ "rationale": "Coding agents put repository state in the system prompt. It changes with every edit.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "judgement"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}\nChanged files:\nM src/file0.py",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}\nChanged files:\nM src/file0.py\nM src/file1.py",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}\nChanged files:\nM src/file0.py\nM src/file1.py\nM src/file2.py",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}\nChanged files:\nM src/file0.py\nM src/file1.py\nM src/file2.py\nM src/file3.py",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 3."
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

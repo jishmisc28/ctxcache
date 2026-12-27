@@ -10,6 +10,8 @@ This directory contains executable, end-to-end integration examples for `ctxcach
 | **[`02_fastapi_streaming_service.py`](02_fastapi_streaming_service.py)** | Low-latency FastAPI streaming endpoint. | Async SSE streaming, per-stream cache metrics, clean service architecture. |
 | **[`03_opentelemetry_tracing.py`](03_opentelemetry_tracing.py)** | OpenTelemetry observability & APM. | Span attributes, cache hit-rate calculation, Datadog/Phoenix tracing. |
 
+For `ctxcache test`: [`first-test`](first-test) is a broken, a fixed, and a healthy app. [`text-to-sql`](text-to-sql) is an agent with tools, run through a scripted session.
+
 ## Running the Examples
 
 All examples include self-contained mock clients, allowing them to run out-of-the-box without requiring live API keys or cloud credentials:

@@ -1,0 +1,106 @@
+{
+ "id": "PCC-009",
+ "version": 1,
+ "title": "Two agents share one client",
+ "category": "concurrent sessions",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": null,
+ "rationale": "Each agent repeats its own prompt. Comparing neighbours in time would raise a false alarm.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "You write code.\n{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Write function 1."
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "You review text.\n{{policy:24000:b}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Review draft 1."
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "You write code.\n{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Write function 2."
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "You review text.\n{{policy:24000:b}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Review draft 2."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+{
+ "id": "PCC-031",
+ "version": 1,
+ "title": "Old messages are re-rendered with a relative time",
+ "category": "history edit",
+ "health": "defective",
+ "expected_causes": [
+  "history_edit"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "cross-turn mutation",
+ "rationale": "\"2 minutes ago\" becomes \"4 minutes ago\" in a message that was already cached.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "[sent 0 minutes ago] Where is order 41? {{policy:5000:m0}}"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "[sent 2 minutes ago] Where is order 41? {{policy:5000:m0}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 0."
+     },
+     {
+      "role": "user",
+      "content": "[sent 0 minutes ago] Can I return shoes? {{policy:5000:m1}}"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "[sent 4 minutes ago] Where is order 41? {{policy:5000:m0}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 0."
+     },
+     {
+      "role": "user",
+      "content": "[sent 2 minutes ago] Can I return shoes? {{policy:5000:m1}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "[sent 0 minutes ago] Do you ship to Oslo? {{policy:5000:m2}}"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "[sent 6 minutes ago] Where is order 41? {{policy:5000:m0}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 0."
+     },
+     {
+      "role": "user",
+      "content": "[sent 4 minutes ago] Can I return shoes? {{policy:5000:m1}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "[sent 2 minutes ago] Do you ship to Oslo? {{policy:5000:m2}}"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "[sent 0 minutes ago] Is order 97 paid? {{policy:5000:m3}}"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

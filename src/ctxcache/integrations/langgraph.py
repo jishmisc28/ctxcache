@@ -109,7 +109,12 @@ class CtxCacheMiddleware:
             curr_tools=clean_tools,
             curr_system=new_system,
             curr_messages=new_msgs,
-            total_tokens=sum(len(str(m.get("content", ""))) // 4 for m in new_msgs),
+            total_tokens=(
+                len(new_system)
+                + len(str(clean_tools or ""))
+                + sum(len(str(m.get("content", ""))) for m in new_msgs)
+            )
+            // 4,
             ts=time.time(),
         )
 

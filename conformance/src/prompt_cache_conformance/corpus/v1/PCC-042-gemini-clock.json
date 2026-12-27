@@ -1,0 +1,102 @@
+{
+ "id": "PCC-042",
+ "version": 1,
+ "title": "Clock in a Gemini system instruction",
+ "category": "dynamic timestamp",
+ "health": "defective",
+ "expected_causes": [
+  "changing_text"
+ ],
+ "provider": "gemini",
+ "model": "gemini-2.5-flash",
+ "taxonomy": null,
+ "rationale": "Implicit caching matches a common prefix.",
+ "evidence": {
+  "url": "https://ai.google.dev/gemini-api/docs/caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Where is order 41?",
+    "config": {
+     "system_instruction": "Current time: 2026-12-25T09:00:00Z\n{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Can I return shoes?",
+    "config": {
+     "system_instruction": "Current time: 2026-12-25T09:00:05Z\n{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Do you ship to Oslo?",
+    "config": {
+     "system_instruction": "Current time: 2026-12-25T09:00:10Z\n{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Is order 97 paid?",
+    "config": {
+     "system_instruction": "Current time: 2026-12-25T09:00:15Z\n{{policy:24000}}"
+    }
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Current time: 2026-12-25T09:00:00Z\n\nWhere is order 41?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Current time: 2026-12-25T09:00:05Z\n\nCan I return shoes?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Current time: 2026-12-25T09:00:10Z\n\nDo you ship to Oslo?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Current time: 2026-12-25T09:00:15Z\n\nIs order 97 paid?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  }
+ ]
+}

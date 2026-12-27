@@ -1,0 +1,23 @@
+[
+ {
+  "text": "I will look first.\n\n```shell\ncat cart.py test_cart.py\n```"
+ },
+ {
+  "text": "```shell\ncat > cart.py <<'E'\ndef total(prices, discount=0):\n    return max(0, sum(prices) - discount)\nE\n```"
+ },
+ {
+  "text": "Fixed. The total now stops at zero."
+ },
+ {
+  "text": "```shell\nprintf '\\n\\ndef test_empty():\\n    assert total([]) == 0\\n' >> test_cart.py\n```"
+ },
+ {
+  "text": "Added a test for an empty cart."
+ },
+ {
+  "text": "```shell\nsed -i 's/Adds up prices./Adds up prices. Totals stop at zero./' README.md\n```"
+ },
+ {
+  "text": "The README says so now."
+ }
+]

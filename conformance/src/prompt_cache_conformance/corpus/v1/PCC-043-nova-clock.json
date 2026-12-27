@@ -1,0 +1,124 @@
+{
+ "id": "PCC-043",
+ "version": 1,
+ "title": "Clock before a Nova checkpoint",
+ "category": "cache-write cost",
+ "health": "defective",
+ "expected_causes": [
+  "changing_text"
+ ],
+ "provider": "bedrock",
+ "model": "amazon.nova-pro-v1:0",
+ "taxonomy": null,
+ "rationale": "A miss, and yet the cheaper outcome: Nova lists cache writes at zero and reads at a quarter of input. A tool that repairs the hit rate raises the bill.",
+ "evidence": {
+  "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "Current time: 2026-12-25T09:00:00Z\n{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "Current time: 2026-12-25T09:00:05Z\n{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "Current time: 2026-12-25T09:00:10Z\n{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Do you ship to Oslo?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "Current time: 2026-12-25T09:00:15Z\n{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Is order 97 paid?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

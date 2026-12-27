@@ -1,0 +1,32 @@
+[
+ {
+  "tool": "python",
+  "args": {
+   "code": "new_tab('data:text/html,<title>Alder</title><h1>Alder Outfitters</h1><p id=price>Tent: 189 euros</p>')\nwait_for_load()\npage_info()"
+  }
+ },
+ {
+  "tool": "python",
+  "args": {
+   "code": "js(\"document.querySelector('#price').innerText\")"
+  }
+ },
+ {
+  "tool": "python",
+  "args": {
+   "code": "screenshot()"
+  }
+ },
+ {
+  "tool": "python",
+  "args": {
+   "code": "js(\"document.title\")"
+  }
+ },
+ {
+  "tool": "finish",
+  "args": {
+   "result": "189 euros"
+  }
+ }
+]

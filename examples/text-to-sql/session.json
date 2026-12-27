@@ -1,0 +1,9 @@
+[
+  {"tool": "run_sql", "args": {"sql": "SELECT region, SUM(amount) FROM orders GROUP BY region"}},
+  {"tool": "run_sql", "args": {"sql": "SELECT region, SUM(amount_usd) FROM orders GROUP BY region"}},
+  {"text": "West 160 dollars, east 200 dollars."},
+  {"tool": "run_sql", "args": {"sql": "SELECT SUM(amount_usd) FROM orders WHERE region = 'west'"}},
+  {"text": "The west made 160 dollars."},
+  {"tool": "run_sql", "args": {"sql": "SELECT COUNT(*) FROM refunds"}},
+  {"text": "No orders were refunded."}
+]

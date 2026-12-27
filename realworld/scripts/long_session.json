@@ -1,0 +1,440 @@
+[
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1001"
+},
+"when": "Next is case A-1001"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1001",
+"note": "Refund in full"
+},
+"when": "Next is case A-1001"
+},
+{
+"text": "Case A-1001 is closed.",
+"when": "Next is case A-1001"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1002"
+},
+"when": "Next is case A-1002"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1002",
+"note": "Refund in full"
+},
+"when": "Next is case A-1002"
+},
+{
+"text": "Case A-1002 is closed.",
+"when": "Next is case A-1002"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1003"
+},
+"when": "Next is case A-1003"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1003",
+"note": "Refund in full"
+},
+"when": "Next is case A-1003"
+},
+{
+"text": "Case A-1003 is closed.",
+"when": "Next is case A-1003"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1004"
+},
+"when": "Next is case A-1004"
+},
+{
+"tool": "task",
+"args": [
+{
+"description": "Compare A-1004 with older cases, part 0",
+"subagent_type": "general-purpose"
+},
+{
+"description": "Compare A-1004 with older cases, part 1",
+"subagent_type": "general-purpose"
+},
+{
+"description": "Compare A-1004 with older cases, part 2",
+"subagent_type": "general-purpose"
+},
+{
+"description": "Compare A-1004 with older cases, part 3",
+"subagent_type": "general-purpose"
+}
+],
+"when": "Next is case A-1004"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2000"
+},
+"when": "Compare A-1004 with older cases, part 0"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2001"
+},
+"when": "Compare A-1004 with older cases, part 1"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2002"
+},
+"when": "Compare A-1004 with older cases, part 2"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2003"
+},
+"when": "Compare A-1004 with older cases, part 3"
+},
+{
+"text": "Part 0: nothing similar.",
+"when": "Compare A-1004 with older cases, part 0"
+},
+{
+"text": "Part 1: nothing similar.",
+"when": "Compare A-1004 with older cases, part 1"
+},
+{
+"text": "Part 2: nothing similar.",
+"when": "Compare A-1004 with older cases, part 2"
+},
+{
+"text": "Part 3: nothing similar.",
+"when": "Compare A-1004 with older cases, part 3"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1004",
+"note": "Refund in full"
+},
+"when": "Next is case A-1004"
+},
+{
+"text": "Case A-1004 is closed.",
+"when": "Next is case A-1004"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1005"
+},
+"when": "Next is case A-1005"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1005",
+"note": "Refund in full"
+},
+"when": "Next is case A-1005"
+},
+{
+"text": "Case A-1005 is closed.",
+"when": "Next is case A-1005"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1006"
+},
+"when": "Next is case A-1006",
+"pause": 1500
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1006",
+"note": "Refund in full"
+},
+"when": "Next is case A-1006"
+},
+{
+"text": "Case A-1006 is closed.",
+"when": "Next is case A-1006"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1007"
+},
+"when": "Next is case A-1007"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1007",
+"note": "Refund in full"
+},
+"when": "Next is case A-1007"
+},
+{
+"text": "Case A-1007 is closed.",
+"when": "Next is case A-1007"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1008"
+},
+"when": "Next is case A-1008"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1008",
+"note": "Refund in full"
+},
+"when": "Next is case A-1008"
+},
+{
+"text": "Case A-1008 is closed.",
+"when": "Next is case A-1008"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1009"
+},
+"when": "Next is case A-1009"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1009",
+"note": "Refund in full"
+},
+"when": "Next is case A-1009"
+},
+{
+"text": "Case A-1009 is closed.",
+"when": "Next is case A-1009"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1010"
+},
+"when": "Next is case A-1010"
+},
+{
+"tool": "task",
+"args": [
+{
+"description": "Compare A-1010 with older cases, part 0",
+"subagent_type": "general-purpose"
+},
+{
+"description": "Compare A-1010 with older cases, part 1",
+"subagent_type": "general-purpose"
+},
+{
+"description": "Compare A-1010 with older cases, part 2",
+"subagent_type": "general-purpose"
+},
+{
+"description": "Compare A-1010 with older cases, part 3",
+"subagent_type": "general-purpose"
+}
+],
+"when": "Next is case A-1010"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2000"
+},
+"when": "Compare A-1010 with older cases, part 0"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2001"
+},
+"when": "Compare A-1010 with older cases, part 1"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2002"
+},
+"when": "Compare A-1010 with older cases, part 2"
+},
+{
+"tool": "find_order",
+"args": {
+"order_id": "A-2003"
+},
+"when": "Compare A-1010 with older cases, part 3"
+},
+{
+"text": "Part 0: nothing similar.",
+"when": "Compare A-1010 with older cases, part 0"
+},
+{
+"text": "Part 1: nothing similar.",
+"when": "Compare A-1010 with older cases, part 1"
+},
+{
+"text": "Part 2: nothing similar.",
+"when": "Compare A-1010 with older cases, part 2"
+},
+{
+"text": "Part 3: nothing similar.",
+"when": "Compare A-1010 with older cases, part 3"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1010",
+"note": "Refund in full"
+},
+"when": "Next is case A-1010"
+},
+{
+"text": "Case A-1010 is closed.",
+"when": "Next is case A-1010"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1011"
+},
+"when": "Next is case A-1011"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1011",
+"note": "Refund in full"
+},
+"when": "Next is case A-1011"
+},
+{
+"text": "Case A-1011 is closed.",
+"when": "Next is case A-1011"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1012"
+},
+"when": "Next is case A-1012",
+"pause": 1500
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1012",
+"note": "Refund in full"
+},
+"when": "Next is case A-1012"
+},
+{
+"text": "Case A-1012 is closed.",
+"when": "Next is case A-1012"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1013"
+},
+"when": "Next is case A-1013"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1013",
+"note": "Refund in full"
+},
+"when": "Next is case A-1013"
+},
+{
+"text": "Case A-1013 is closed.",
+"when": "Next is case A-1013"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1014"
+},
+"when": "Next is case A-1014"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1014",
+"note": "Refund in full"
+},
+"when": "Next is case A-1014"
+},
+{
+"text": "Case A-1014 is closed.",
+"when": "Next is case A-1014"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1015"
+},
+"when": "Next is case A-1015"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1015",
+"note": "Refund in full"
+},
+"when": "Next is case A-1015"
+},
+{
+"text": "Case A-1015 is closed.",
+"when": "Next is case A-1015"
+},
+{
+"tool": "read_case_file",
+"args": {
+"order_id": "A-1016"
+},
+"when": "Next is case A-1016"
+},
+{
+"tool": "add_note",
+"args": {
+"order_id": "A-1016",
+"note": "Refund in full"
+},
+"when": "Next is case A-1016"
+},
+{
+"text": "Case A-1016 is closed.",
+"when": "Next is case A-1016"
+}
+]

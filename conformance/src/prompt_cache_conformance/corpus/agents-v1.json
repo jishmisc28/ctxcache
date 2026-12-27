@@ -1,0 +1,9 @@
+[
+ {"id": "PCG-001", "version": 1, "title": "Anthropic app, stable prompt", "args": ["anthropic", "stable"], "health": "healthy", "expected_causes": []},
+ {"id": "PCG-002", "version": 1, "title": "Anthropic app, clock on the first line", "args": ["anthropic", "clock"], "health": "defective", "expected_causes": ["changing_text"]},
+ {"id": "PCG-003", "version": 1, "title": "Anthropic app, user name on the first line", "args": ["anthropic", "user"], "health": "defective", "expected_causes": ["changing_text"]},
+ {"id": "PCG-004", "version": 1, "title": "Anthropic app, no cache marker", "args": ["anthropic", "unmarked"], "health": "defective", "expected_causes": ["missing_marker"]},
+ {"id": "PCG-005", "version": 1, "title": "OpenAI app, stable prompt", "args": ["openai", "stable"], "health": "healthy", "expected_causes": []},
+ {"id": "PCG-006", "version": 1, "title": "OpenAI app, clock on the first line", "args": ["openai", "clock"], "health": "defective", "expected_causes": ["changing_text"]},
+ {"id": "PCG-007", "version": 1, "title": "App whose tool sends money", "args": ["tool", "stable", "{marker}"], "health": "judgement", "expected_causes": []}
+]
