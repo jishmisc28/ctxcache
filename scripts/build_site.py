@@ -94,6 +94,8 @@ def main(out: Path) -> None:
             ("quickstart.html", "Quickstart"), ("https://github.com/jishmisc28/ctxcache", "GitHub")))  # fmt: skip
         (out / name).write_text(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="google-site-verification" content="pGdhd8jjjzSl4jTo78elIodsKajR5TVdR4U9rFk0KfA">
+<meta name="msvalidate.01" content="68CC8F46369F18B5349BC056943B815F">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(about)}">
 <link rel="canonical" href="{url}"><meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(about)}"><meta property="og:url" content="{url}">
