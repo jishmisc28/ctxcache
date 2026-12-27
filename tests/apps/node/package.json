@@ -1,0 +1,10 @@
+{
+  "name": "ctxcache-node-app-test",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "*",
+    "@google/genai": "*",
+    "openai": "*"
+  }
+}

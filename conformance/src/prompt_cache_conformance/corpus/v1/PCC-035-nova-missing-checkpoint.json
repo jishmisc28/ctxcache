@@ -1,0 +1,210 @@
+{
+ "id": "PCC-035",
+ "version": 1,
+ "title": "No checkpoint on a Bedrock request",
+ "category": "marker omission",
+ "health": "defective",
+ "expected_causes": [
+  "missing_marker"
+ ],
+ "provider": "bedrock",
+ "model": "amazon.nova-pro-v1:0",
+ "taxonomy": null,
+ "rationale": "Converse caching needs a cachePoint block.",
+ "evidence": {
+  "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Do you ship to Oslo?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Is order 97 paid?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Do you ship to Oslo?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Is order 97 paid?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

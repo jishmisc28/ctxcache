@@ -6,7 +6,8 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ctxcache.sim.cache_sim import CacheSimulator
+from ctxcache.cost import min_prefix_tokens
+from ctxcache.lab.provider_model import CacheResult, ProviderCacheModel
 
 
 @dataclass
@@ -89,6 +90,50 @@ class GeminiResponse:
     usage_metadata: GeminiUsageMetadata
 
 
+@dataclass
+class _Predicted:
+    predicted_read: int
+    predicted_write: int
+    predicted_uncached: int
+    total_input: int
+
+
+class RuleSimulator:
+    """The lab's provider rules behind the small interface the endpoints use.
+
+    A request with no cache marker gets no hit where the provider needs a marker.
+    The simulator used before 0.6.0 reported a hit there, so a test could pass on a
+    setup that never caches in production.
+    """
+
+    _DEFAULTS = {
+        "anthropic": "claude-sonnet-4-5",
+        "openai": "gpt-4o",
+        "gemini": "gemini-2.5-flash",
+    }
+
+    def __init__(self, provider: str, model: str):
+        self.provider = provider
+        # A model that is not in the price table gets its provider's default rules.
+        known = min_prefix_tokens(provider, model) is not None
+        self.model = model if known else self._DEFAULTS.get(provider, model)
+        self.reset()
+
+    def reset(self) -> None:
+        self._models: dict[str, ProviderCacheModel] = {}
+
+    def predict(self, request: dict[str, Any], ts: float) -> _Predicted:
+        name = str(request.get("model") or self.model)
+        if name not in self._models:
+            known = min_prefix_tokens(self.provider, name) is not None
+            self._models[name] = ProviderCacheModel(self.provider, name if known else self.model)
+        cache = self._models[name]
+        result: CacheResult = cache.call(request, ts)
+        return _Predicted(
+            result.read, result.write_5m + result.write_1h, result.uncached, result.total
+        )
+
+
 class FakeMessagesEndpoint:
     """Mock for Anthropic client.messages endpoint."""
 
@@ -96,23 +141,14 @@ class FakeMessagesEndpoint:
         self._parent = provider_parent
 
     def create(self, **kwargs: Any) -> AnthropicResponse:
-        messages = kwargs.get("messages", [])
-        system = kwargs.get("system", "")
-        tools = kwargs.get("tools")
         ts = kwargs.get("ts", time.time())
 
         self._parent.call_count += 1
-        sim_res = self._parent.simulator.simulate_call(
-            call_index=self._parent.call_count,
-            messages=messages,
-            tools=tools,
-            system=str(system) if system else None,
-            ts=ts,
-        )
+        sim_res = self._parent.simulator.predict(kwargs, ts)
 
         out_tokens = 50
         usage = AnthropicUsage(
-            input_tokens=sim_res.total_input,
+            input_tokens=sim_res.predicted_uncached,
             output_tokens=out_tokens,
             cache_read_input_tokens=sim_res.predicted_read,
             cache_creation_input_tokens=sim_res.predicted_write,
@@ -132,18 +168,10 @@ class FakeCompletionsEndpoint:
         self._parent = provider_parent
 
     def create(self, **kwargs: Any) -> OpenAIResponse:
-        messages = kwargs.get("messages", [])
-        tools = kwargs.get("tools")
         ts = kwargs.get("ts", time.time())
 
         self._parent.call_count += 1
-        sim_res = self._parent.simulator.simulate_call(
-            call_index=self._parent.call_count,
-            messages=messages,
-            tools=tools,
-            system=None,
-            ts=ts,
-        )
+        sim_res = self._parent.simulator.predict(kwargs, ts)
 
         out_tokens = 45
         usage = OpenAIUsage(
@@ -176,31 +204,10 @@ class FakeModelsEndpoint:
         self._parent = provider_parent
 
     def generate_content(self, **kwargs: Any) -> GeminiResponse:
-        contents = kwargs.get("contents", [])
-        config = kwargs.get("config", {})
-        system_instruction = config.get("system_instruction", "")
-        tools = config.get("tools")
         ts = kwargs.get("ts", time.time())
 
-        # Standardize contents into message list
-        messages: list[dict[str, Any]] = []
-        if isinstance(contents, list):
-            for c in contents:
-                if isinstance(c, dict):
-                    messages.append(c)
-                else:
-                    messages.append({"role": "user", "content": str(c)})
-        else:
-            messages.append({"role": "user", "content": str(contents)})
-
         self._parent.call_count += 1
-        sim_res = self._parent.simulator.simulate_call(
-            call_index=self._parent.call_count,
-            messages=messages,
-            tools=tools,
-            system=str(system_instruction) if system_instruction else None,
-            ts=ts,
-        )
+        sim_res = self._parent.simulator.predict(kwargs, ts)
 
         out_tokens = 60
         usage = GeminiUsageMetadata(
@@ -237,7 +244,7 @@ class FakeProvider:
             else:
                 model = "claude-sonnet-4-5"
         self.model = model
-        self.simulator = CacheSimulator(provider=provider, model=model)
+        self.simulator = RuleSimulator(provider, model)
         self.call_count = 0
 
         # Endpoints

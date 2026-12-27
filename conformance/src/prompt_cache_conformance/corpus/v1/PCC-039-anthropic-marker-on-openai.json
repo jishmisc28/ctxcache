@@ -1,0 +1,202 @@
+{
+ "id": "PCC-039",
+ "version": 1,
+ "title": "cache_control sent to an OpenAI model",
+ "category": "provider marker interaction",
+ "health": "defective",
+ "expected_causes": [
+  "invalid_marker"
+ ],
+ "provider": "openai",
+ "model": "gpt-5.5",
+ "taxonomy": "incompatible breakpoint",
+ "rationale": "The field belongs to another provider. It is ignored or refused.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}",
+        "cache_control": {
+         "type": "ephemeral"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": [
+       {
+        "type": "text",
+        "text": "{{policy:24000}}"
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

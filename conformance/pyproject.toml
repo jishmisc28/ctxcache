@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "prompt-cache-conformance"
+version = "0.1.0"
+description = "Independent conformance suite for prompt-caching tools: detection, request integrity, and cost accounting."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["prompt-caching", "benchmark", "conformance", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+]
+dependencies = ["tomli>=1.1.0;python_version<'3.11'"]
+
+[project.scripts]
+pcc = "prompt_cache_conformance.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prompt_cache_conformance"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N"]
+ignore = ["E501", "N818"]

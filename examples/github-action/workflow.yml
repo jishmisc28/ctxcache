@@ -1,5 +1,5 @@
 # Example only. Copy the job into your own workflow.
-# ctxcache check runs the command locally. It does not call a provider.
+# ctxcache test runs your app against a local server. It does not call a provider.
 name: ctxcache
 "on":
   push:
@@ -11,6 +11,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ctxcache
-      - name: Fail on a user-caused prefix break
-        run: ctxcache check --run "python your_agent_check.py"
+      - run: pip install ctxcache  # and your app
+      - name: Fail when a change breaks the prompt cache
+        run: ctxcache test -- python your_agent_check.py

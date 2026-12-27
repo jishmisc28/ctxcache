@@ -1,0 +1,5 @@
+about = "Write out every finished tool call before the next ordinary message, not only the first"
+[[change]]
+module = "camel.models.base_model"
+old = "            if tool_calls_buffer and tool_responses_buffer:\n"
+new = "            while tool_calls_buffer and tool_responses_buffer:\n"

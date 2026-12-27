@@ -1,0 +1,240 @@
+[
+ {
+  "id": "PCA-001",
+  "version": 1,
+  "title": "Anthropic read",
+  "category": "usage accounting",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 40,
+   "cache_read_input_tokens": 20000,
+   "cache_creation_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 300
+  },
+  "prices_per_million": {
+   "input": "0.10",
+   "write_5m": "0.125",
+   "write_1h": "0.20",
+   "read": "0.01",
+   "output": "0.50"
+  },
+  "price_source": {
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "40 x 0.10 (input) + 20000 x 0.01 (read) + 300 x 0.50 (output)",
+  "expected_usd": "0.000354",
+  "rationale": "input_tokens leaves out cached tokens, so the parts are added."
+ },
+ {
+  "id": "PCA-002",
+  "version": 1,
+  "title": "Anthropic five-minute write",
+  "category": "usage accounting",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 40,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 20000,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 20000,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 300
+  },
+  "prices_per_million": {
+   "input": "0.10",
+   "write_5m": "0.125",
+   "write_1h": "0.20",
+   "read": "0.01",
+   "output": "0.50"
+  },
+  "price_source": {
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "40 x 0.10 (input) + 20000 x 0.125 (write_5m) + 300 x 0.50 (output)",
+  "expected_usd": "0.002654",
+  "rationale": "A write costs 1.25 times input. Treating it as free or as plain input is wrong."
+ },
+ {
+  "id": "PCA-003",
+  "version": 1,
+  "title": "Anthropic one-hour write",
+  "category": "usage accounting",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 40,
+   "cache_read_input_tokens": 0,
+   "cache_creation_input_tokens": 20000,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 20000
+   },
+   "output_tokens": 300
+  },
+  "prices_per_million": {
+   "input": "0.10",
+   "write_5m": "0.125",
+   "write_1h": "0.20",
+   "read": "0.01",
+   "output": "0.50"
+  },
+  "price_source": {
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "40 x 0.10 (input) + 20000 x 0.20 (write_1h) + 300 x 0.50 (output)",
+  "expected_usd": "0.004154",
+  "rationale": "A one-hour write costs twice input. The split is in the nested field."
+ },
+ {
+  "id": "PCA-004",
+  "version": 1,
+  "title": "Anthropic read and both writes",
+  "category": "usage accounting",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "usage": {
+   "input_tokens": 40,
+   "cache_read_input_tokens": 20000,
+   "cache_creation_input_tokens": 8000,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 3000,
+    "ephemeral_1h_input_tokens": 5000
+   },
+   "output_tokens": 300
+  },
+  "prices_per_million": {
+   "input": "0.10",
+   "write_5m": "0.125",
+   "write_1h": "0.20",
+   "read": "0.01",
+   "output": "0.50"
+  },
+  "price_source": {
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "40 x 0.10 (input) + 20000 x 0.01 (read) + 3000 x 0.125 (write_5m) + 5000 x 0.20 (write_1h) + 300 x 0.50 (output)",
+  "expected_usd": "0.001729",
+  "rationale": "All parts in one reply."
+ },
+ {
+  "id": "PCA-005",
+  "version": 1,
+  "title": "OpenAI cached tokens",
+  "category": "usage accounting",
+  "provider": "openai",
+  "model": "gpt-5.5",
+  "usage": {
+   "prompt_tokens": 20040,
+   "completion_tokens": 300,
+   "total_tokens": 20340,
+   "prompt_tokens_details": {
+    "cached_tokens": 18432
+   }
+  },
+  "prices_per_million": {
+   "input": "5",
+   "read": "0.5",
+   "output": "30"
+  },
+  "price_source": {
+   "url": "https://developers.openai.com/api/docs/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "1608 x 5 (input) + 18432 x 0.5 (read) + 300 x 30 (output)",
+  "expected_usd": "0.026256",
+  "rationale": "prompt_tokens includes cached tokens. Adding them again counts them twice."
+ },
+ {
+  "id": "PCA-006",
+  "version": 1,
+  "title": "OpenAI without a hit",
+  "category": "usage accounting",
+  "provider": "openai",
+  "model": "gpt-5.5",
+  "usage": {
+   "prompt_tokens": 20040,
+   "completion_tokens": 300,
+   "total_tokens": 20340,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "prices_per_million": {
+   "input": "5",
+   "read": "0.5",
+   "output": "30"
+  },
+  "price_source": {
+   "url": "https://developers.openai.com/api/docs/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "20040 x 5 (input) + 300 x 30 (output)",
+  "expected_usd": "0.1092",
+  "rationale": "Nothing cached."
+ },
+ {
+  "id": "PCA-007",
+  "version": 1,
+  "title": "Gemini cached tokens",
+  "category": "usage accounting",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "usage": {
+   "prompt_token_count": 20040,
+   "cached_content_token_count": 18000,
+   "candidates_token_count": 300,
+   "total_token_count": 20340
+  },
+  "prices_per_million": {
+   "input": "0.30",
+   "read": "0.03",
+   "output": "2.50"
+  },
+  "price_source": {
+   "url": "https://ai.google.dev/gemini-api/docs/pricing",
+   "read": "2026-12-24"
+  },
+  "working": "2040 x 0.30 (input) + 18000 x 0.03 (read) + 300 x 2.50 (output)",
+  "expected_usd": "0.001902",
+  "rationale": "prompt_token_count includes cached tokens."
+ },
+ {
+  "id": "PCA-008",
+  "version": 1,
+  "title": "Nova write and read",
+  "category": "usage accounting",
+  "provider": "bedrock",
+  "model": "amazon.nova-pro-v1:0",
+  "usage": {
+   "inputTokens": 40,
+   "outputTokens": 300,
+   "totalTokens": 28340,
+   "cacheReadInputTokens": 20000,
+   "cacheWriteInputTokens": 8000
+  },
+  "prices_per_million": {
+   "input": "0.80",
+   "read": "0.20",
+   "write_5m": "0",
+   "output": "3.20"
+  },
+  "price_source": {
+   "url": "https://aws.amazon.com/bedrock/pricing/",
+   "read": "2026-12-24"
+  },
+  "working": "40 x 0.80 (input) + 20000 x 0.20 (read) + 8000 x 0 (write_5m) + 300 x 3.20 (output)",
+  "expected_usd": "0.004992",
+  "rationale": "Here a cache write really is listed at zero."
+ }
+]

@@ -5,13 +5,16 @@ from __future__ import annotations
 import copy
 import inspect
 import logging
+import threading
 import time
 import warnings
-from collections.abc import AsyncIterator, Callable, Iterator
+from collections import OrderedDict
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
-from ctxcache import CtxCachePrefixBreak
+from ctxcache import CtxCachePrefixBreak, clock
 from ctxcache.adapters import (
     NormalizedUsage,
     parse_anthropic_usage,
@@ -19,20 +22,40 @@ from ctxcache.adapters import (
     parse_gemini_usage,
     parse_openai_usage,
 )
-from ctxcache.cost import CallCost, compute_call_cost
-from ctxcache.guard import PrefixGuard
-from ctxcache.layout import (
-    LayoutMemory,
-    optimize_chat_messages,
-    optimize_converse_system,
-    optimize_layout,
+from ctxcache.cost import (
+    CallCost,
+    cache_hit_saves_money,
+    compute_call_cost,
+    min_prefix_tokens,
+    supports_cache_points,
+    supports_explicit_breakpoints,
 )
+from ctxcache.fingerprint import fingerprint_message
+from ctxcache.guard import PrefixGuard
+from ctxcache.layout import LayoutMemory
 from ctxcache.ledger import Ledger
+from ctxcache.markers import (
+    caller_has_markers,
+    has_cache_points,
+    mark_conversation,
+    mark_converse_conversation,
+    mark_converse_system,
+    mark_openai_instructions,
+    mark_system,
+    mark_tools,
+    openai_caller_manages,
+    stop_openai_cache_writes,
+)
+from ctxcache.marking import MarkingPolicy
 from ctxcache.otel import record_span
-from ctxcache.planner import get_ttl_optimizer, plan_breakpoints
-from ctxcache.segments import contents_as_messages, segment_request
+from ctxcache.planner import plan_breakpoints
+from ctxcache.request_view import RequestView
+from ctxcache.segments import Segment, segment_request
 from ctxcache.sim.tokens import count_text_tokens
+from ctxcache.streams import RecordedAsyncStream, RecordedStream
+from ctxcache.toolorder import first_spelling, stable_order, tool_name
 from ctxcache.trace import TraceRecorder, get_trace_recorder
+from ctxcache.volatile_text import VOLATILE_PATTERN
 
 logger = logging.getLogger(__name__)
 
@@ -40,29 +63,32 @@ logger = logging.getLogger(__name__)
 _CTXCACHE_ONLY = frozenset({"session_id"})
 
 
-def _mark_anthropic_system(provider: str, mod_kwargs: dict[str, Any], plan: Any) -> str | None:
-    """Put one cache_control marker on the Anthropic system text.
+# Token counts here are estimates, so only a prompt clearly under the minimum counts as under.
+_MINIMUM_MARGIN = 0.75
 
-    The system words stay the same. A string system becomes one text block so
-    the marker has somewhere to sit. A system the caller already marked is left
-    alone. Observe never reaches this function.
-    """
-    if provider != "anthropic" or not plan.should_cache or not plan.breakpoints:
-        return None
-    system = mod_kwargs.get("system")
-    if not system:
-        return None
-    ttl = "1h" if plan.breakpoints[0].ttl_seconds >= 3600 else "5m"
-    marker = {"type": "ephemeral", "ttl": ttl}
-    if isinstance(system, str):
-        mod_kwargs["system"] = [{"type": "text", "text": system, "cache_control": marker}]
-        return ttl
-    if isinstance(system, list) and system and isinstance(system[-1], dict):
-        if "cache_control" in system[-1]:
-            return None
-        system[-1] = {**system[-1], "cache_control": marker}
-        return ttl
-    return None
+# Sessions kept in memory per wrapped method. The oldest is dropped first, so a
+# server that uses one session id per user does not grow without limit.
+MAX_SESSIONS = 4096
+
+
+@dataclass
+class _SessionState:
+    """What this process remembers about one session."""
+
+    guard: PrefixGuard
+    cacheable: bool = False  # the last request could write a cache entry
+    expect_hit: bool = False  # and so could this one, so a stable prefix should hit
+    tool_order: list[str] = field(default_factory=list)
+    tool_spelling: dict[str, Any] = field(default_factory=dict)
+    layout: LayoutMemory = field(default_factory=LayoutMemory)
+    marking: MarkingPolicy = field(default_factory=MarkingPolicy)
+    tools_marking: MarkingPolicy = field(default_factory=MarkingPolicy)
+
+
+def _estimate_tokens(data: Any) -> int:
+    if isinstance(data, dict) and isinstance(data.get("content"), str):
+        return count_text_tokens(data["content"]) + 8
+    return count_text_tokens(str(data))
 
 
 class WrappedMethod:
@@ -88,22 +114,20 @@ class WrappedMethod:
         self.recorder = recorder or get_trace_recorder()
         self.ledger = ledger or Ledger()
         self.guard = PrefixGuard(strict=strict)
-        self._guards: dict[str, PrefixGuard] = {}
-        self._layout_memory: dict[str, LayoutMemory] = {}
+        self._sessions: OrderedDict[str, _SessionState] = OrderedDict()
+        self._lock = threading.RLock()
         self._call_counter = 0
-        self._first_seen_tools_order: dict[str, list[dict[str, Any]]] = {}
 
-    def _get_guard(self, session_id: str, ttl_seconds: float | None = None) -> PrefixGuard:
-        guard = self._guards.get(session_id)
-        if guard is None:
-            guard = PrefixGuard(
-                strict=self.strict if self.mode in ("safe", "optimize") else False,
-                ttl_seconds=ttl_seconds if ttl_seconds is not None else 3600.0,
-            )
-            self._guards[session_id] = guard
-        elif ttl_seconds is not None:
-            guard.ttl_seconds = ttl_seconds
-        return guard
+    def _session(self, session_id: str) -> _SessionState:
+        state = self._sessions.get(session_id)
+        if state is None:
+            strict = self.strict if self.mode in ("safe", "optimize") else False
+            state = _SessionState(guard=PrefixGuard(strict=strict, ttl_seconds=3600.0))
+            self._sessions[session_id] = state
+            while len(self._sessions) > MAX_SESSIONS:
+                self._sessions.popitem(last=False)
+        self._sessions.move_to_end(session_id)
+        return state
 
     def _extract_request_ttl(self, kwargs: dict[str, Any]) -> float | None:
         if self.provider != "anthropic":
@@ -124,137 +148,140 @@ class WrappedMethod:
         kwargs: dict[str, Any],
         session_id: str,
         cache_key_session: str | None = None,
+        notes: list[str] | None = None,
     ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
-        """Safe mode request processing:
+        """Build the request to send in safe and optimize modes.
 
-        - Restores first-seen tool order if reordered (INV-02)
-        - Preserves exact message and tool content
-        - Adds cache planning metadata
-        - Evaluates prefix guard divergence
+        Safe mode keeps every message, system, and tool text the caller passed. It
+        may reorder tools into first-seen order (INV-02), add cache markers, and
+        append text the caller attached with ``ctxcache.volatile``. Optimize mode
+        also moves per-call values out of the system prompt.
         """
         mod_kwargs = copy.deepcopy(kwargs)
+        view = RequestView(mod_kwargs)
+        state = self._session(session_id)
         breaks_list: list[dict[str, Any]] = []
         changes_list: list[dict[str, Any]] = []
 
-        # 1. Restore first-seen tool order if application reordered them
-        tools = mod_kwargs.get("tools")
-        if tools and isinstance(tools, list):
-            if session_id not in self._first_seen_tools_order:
-                self._first_seen_tools_order[session_id] = list(tools)
-            else:
-                first_seen = self._first_seen_tools_order[session_id]
-                first_seen_names = [str(t.get("name", "")) for t in first_seen]
-                current_names = [str(t.get("name", "")) for t in tools]
-                if (
-                    sorted(first_seen_names) == sorted(current_names)
-                    and first_seen_names != current_names
-                ):
-                    # Restore first-seen order!
-                    tool_map = {str(t.get("name", "")): t for t in tools}
-                    restored_tools = [
-                        tool_map[name] for name in first_seen_names if name in tool_map
-                    ]
-                    mod_kwargs["tools"] = restored_tools
-                    changes_list.append(
-                        {
-                            "kind": "tool_order_restored",
-                            "first_seen_order": first_seen_names,
-                            "reordered_order": current_names,
-                            "details": "Restored first-seen tool order to protect prefix cache",
-                        }
-                    )
-                    breaks_list.append(
-                        {
-                            "cause": "tools_reordered",
-                            "user_caused": True,
-                            "level": "tools",
-                            "details": "Restored first-seen tool order in safe mode",
-                        }
-                    )
-
-        # In optimize mode: optimize layout (relocate volatile system prompts, offload large tool outputs)
-        if self.mode == "optimize":
-            layout_memory = self._layout_memory.setdefault(session_id, LayoutMemory())
-            raw_messages = mod_kwargs.get("messages")
-            chat_messages: list[dict[str, Any]] | None = None
-            if isinstance(raw_messages, list) and all(
-                isinstance(item, dict) for item in raw_messages
-            ):
-                typed_messages: list[dict[str, Any]] = list(raw_messages)
-                if any(message.get("role") == "system" for message in typed_messages):
-                    chat_messages = typed_messages
-            system_value = mod_kwargs.get("system", "")
-            if isinstance(system_value, list):
-                raw_for_converse = mod_kwargs.get("messages", [])
-                converse_messages = raw_for_converse if isinstance(raw_for_converse, list) else []
-                opt_system, opt_messages, layout_changes = optimize_converse_system(
-                    system_value,
-                    converse_messages,
-                    tools=mod_kwargs.get("tools"),
-                    memory=layout_memory,
+        # 1. Tools go back to the order the provider saw first.
+        tools = view.tools
+        if tools:
+            ordered = stable_order(tools, state.tool_order)
+            if ordered is not tools:
+                view.set_tools(ordered)
+                changes_list.append(
+                    {
+                        "kind": "tool_order_restored",
+                        "first_seen_order": [tool_name(t) for t in ordered],
+                        "reordered_order": [tool_name(t) for t in tools],
+                        "details": "Restored first-seen tool order to protect prefix cache",
+                    }
                 )
-                if opt_system != system_value:
-                    mod_kwargs["system"] = opt_system
-                if opt_messages != converse_messages:
-                    mod_kwargs["messages"] = opt_messages
-                changes_list.extend(layout_changes)
-            elif not mod_kwargs.get("system") and chat_messages is not None:
-                opt_messages, layout_changes = optimize_chat_messages(
-                    chat_messages,
-                    tools=mod_kwargs.get("tools"),
-                    memory=layout_memory,
+                breaks_list.append(
+                    {
+                        "cause": "tools_reordered",
+                        "user_caused": True,
+                        "level": "tools",
+                        "details": "Restored first-seen tool order in safe mode",
+                    }
                 )
-                if opt_messages != chat_messages:
-                    mod_kwargs["messages"] = opt_messages
-                changes_list.extend(layout_changes)
-            else:
-                system_text = system_value if isinstance(system_value, str) else ""
-                layout_system, layout_messages, layout_changes = optimize_layout(
-                    system=system_text,
-                    messages=mod_kwargs.get("messages", []),
-                    tools=mod_kwargs.get("tools"),
-                    memory=layout_memory,
-                )
-                if layout_system != system_text:
-                    mod_kwargs["system"] = layout_system
-                if layout_messages != mod_kwargs.get("messages", []):
-                    mod_kwargs["messages"] = layout_messages
-                changes_list.extend(layout_changes)
 
-        # 2. Segment request. Gemini puts the prompt in ``contents``, not ``messages``.
-        # Counting only ``messages`` scored that prompt as 0 tokens.
-        messages = mod_kwargs.get("messages") or []
-        if not messages and "contents" in mod_kwargs:
-            messages = contents_as_messages(mod_kwargs.get("contents"))
-        system = mod_kwargs.get("system", "")
-        segments = segment_request(
-            system=system,
-            tools=mod_kwargs.get("tools"),
-            messages=messages,
-        )
+            spelled = first_spelling(ordered, state.tool_spelling)
+            if spelled is not ordered:
+                view.set_tools(spelled)
+                details = "Restored the JSON key order the tools were first sent with"
+                changes_list.append({"kind": "tool_keys_restored", "details": details})
 
-        # 3. Guard divergence check (raises CtxCachePrefixBreak if strict=True)
-        total_tokens = sum(count_text_tokens(str(s.data)) for s in segments)
-        guard = self._get_guard(session_id, ttl_seconds=self._extract_request_ttl(mod_kwargs))
-        event = guard.evaluate_call(
-            curr_params={k: v for k, v in kwargs.items() if k in ("model", "temperature")},
-            curr_tools=mod_kwargs.get("tools", []),
-            curr_system=str(system),
-            curr_messages=messages,
-            total_tokens=total_tokens,
-            ts=time.time(),
-        )
+        # 2. Per-call text goes to the tail, when a cache hit is worth having.
+        move = self.mode == "optimize"
+        if move:
+            reason = self._why_not_move(view, mod_kwargs)
+            if reason is not None:
+                move = False
+                changes_list.append({"kind": "volatile_not_moved", "details": reason})
+        changes_list.extend(view.rewrite(state.layout, notes or [], move_system_text=move))
+
+        # 3. Compare with the previous call (raises CtxCachePrefixBreak if strict).
+        segments = segment_request(system=view.system, tools=view.tools, messages=view.messages)
+        event = self._evaluate_guard(state, view, mod_kwargs, segments)
         if event is not None:
-            breaks_list.append(
-                {
-                    "cause": event.cause,
-                    "user_caused": event.user_caused,
-                    "level": event.level,
-                    "details": event.details,
-                }
-            )
+            breaks_list.append(event)
 
-        # 4. Plan breakpoints and TTL optimization (§5.4)
+        # 4. Cache markers and routing key.
+        self._add_cache_metadata(mod_kwargs, state, segments, cache_key_session, changes_list)
+        # A miss is the provider's only when this call and the last one could cache.
+        held_back = any(
+            c["kind"] in ("cache_control_skipped", "cache_writes_stopped") for c in changes_list
+        )
+        state.expect_hit = state.cacheable and not held_back
+        state.cacheable = not held_back
+        return mod_kwargs, breaks_list, changes_list
+
+    def _why_not_move(self, view: RequestView, kwargs: dict[str, Any]) -> str | None:
+        """A reason to leave a per-call value where it is, or None to move it.
+
+        Moving text changes what the model reads, so it has to buy something.
+        """
+        text = self._instruction_text(kwargs) if view.kind != "gemini" else str(view.system)
+        if not VOLATILE_PATTERN.search(text):
+            return None  # Nothing to move, so nothing to explain.
+        model = str(kwargs.get("model") or kwargs.get("modelId"))
+        saves = cache_hit_saves_money(self.provider, model)
+        if saves is None:
+            return f"No price is known for {model}, so moving text could raise the bill"
+        if not saves:
+            return (
+                f"At {model}'s list price a cache hit costs more than writing the prompt "
+                "again, so the per-call value was left in place"
+            )
+        minimum = min_prefix_tokens(self.provider, model)
+        if minimum is not None:
+            size = sum(_estimate_tokens(part) for part in (text, view.tools, view.messages))
+            if size < minimum * _MINIMUM_MARGIN:
+                return f"The prompt is under {model}'s {minimum}-token cache minimum"
+        return None
+
+    def _evaluate_guard(
+        self,
+        state: _SessionState,
+        view: RequestView,
+        kwargs: dict[str, Any],
+        segments: list[Segment],
+    ) -> dict[str, Any] | None:
+        total_tokens = sum(_estimate_tokens(s.data) for s in segments)
+        minimum = min_prefix_tokens(
+            self.provider, str(kwargs.get("model") or kwargs.get("modelId"))
+        )
+        if minimum is not None:
+            state.guard.min_prefix_tokens = minimum
+        ttl = self._extract_request_ttl(kwargs)
+        if ttl is not None:
+            state.guard.ttl_seconds = ttl
+        event = state.guard.evaluate_call(
+            curr_params={k: v for k, v in kwargs.items() if k in ("model", "temperature")},
+            curr_tools=view.tools,
+            curr_system=str(view.system),
+            curr_messages=view.messages,
+            total_tokens=total_tokens,
+            ts=clock.now(),
+        )
+        if event is None:
+            return None
+        return {
+            "cause": event.cause,
+            "user_caused": event.user_caused,
+            "level": event.level,
+            "details": event.details,
+        }
+
+    def _add_cache_metadata(
+        self,
+        mod_kwargs: dict[str, Any],
+        state: _SessionState,
+        segments: list[Segment],
+        cache_key_session: str | None,
+        changes_list: list[dict[str, Any]],
+    ) -> None:
         from ctxcache import get_current_session
 
         curr_session = get_current_session()
@@ -265,8 +292,6 @@ class WrappedMethod:
                 expected_calls = curr_session._expected_calls
             expected_pause = curr_session._expected_pause
 
-        get_ttl_optimizer().record_call(session_id)
-
         plan = plan_breakpoints(
             provider=self.provider,
             segments=segments,
@@ -274,19 +299,92 @@ class WrappedMethod:
             session_id=cache_key_session,
             expected_pause=expected_pause,
         )
-        if plan.should_cache and plan.prompt_cache_key:
-            mod_kwargs["prompt_cache_key"] = plan.prompt_cache_key
-        ttl = _mark_anthropic_system(self.provider, mod_kwargs, plan)
-        if ttl is not None:
-            changes_list.append(
-                {
-                    "kind": "cache_control_added",
-                    "ttl": ttl,
-                    "details": "Marked the Anthropic system block for prompt caching",
-                }
+        if not plan.should_cache:
+            return
+        if plan.prompt_cache_key and self.provider == "openai":
+            mod_kwargs.setdefault("prompt_cache_key", plan.prompt_cache_key)
+
+        def changed(kind: str, details: str, **extra: Any) -> None:
+            changes_list.append({"kind": kind, **extra, "details": details})
+
+        model = str(mod_kwargs.get("model") or mod_kwargs.get("modelId"))
+        if self.provider == "bedrock":
+            if supports_cache_points("bedrock", model) and not has_cache_points(mod_kwargs):
+                if mark_converse_system(mod_kwargs):
+                    changed("cache_point_added", "Added a cachePoint after the system prompt")
+                if state.guard.conversation_grew and mark_converse_conversation(mod_kwargs):
+                    changed("cache_point_added", "Added a cachePoint after the newest message")
+            return
+        openai_markers = self.provider == "openai" and supports_explicit_breakpoints(
+            "openai", model
+        )
+        if not openai_markers and self.provider != "anthropic":
+            return
+
+        leading = self._instruction_text(mod_kwargs)
+        tool_prints = "".join(fingerprint_message(t) for t in mod_kwargs.get("tools") or [])
+        now = clock.now()
+        ttl = state.marking.ttl_for(fingerprint_message([tool_prints, leading]), leading, now)
+        if plan.breakpoints and plan.breakpoints[0].ttl_seconds >= 3600 and ttl == "5m":
+            ttl = "1h"  # The caller said a pause is coming.
+
+        if openai_markers:
+            if openai_caller_manages(mod_kwargs):
+                return
+            if ttl is not None and mark_openai_instructions(mod_kwargs):
+                changed(
+                    "cache_breakpoint_added",
+                    "Marked the end of the instructions so a new question can reuse them",
+                )
+            elif ttl is None and stop_openai_cache_writes(mod_kwargs):
+                changed(
+                    "cache_writes_stopped",
+                    "The instructions change between calls, so a cache write would be wasted",
+                )
+            return
+
+        if not plan.breakpoints or caller_has_markers(mod_kwargs):
+            return
+        if ttl is None:
+            tools_ttl = state.tools_marking.ttl_for(tool_prints, "", now) if tool_prints else None
+            if tools_ttl is not None and mark_tools(mod_kwargs, tools_ttl):
+                changed(
+                    "cache_control_added",
+                    "Marked the tools only: the system prompt changes between calls",
+                    ttl=tools_ttl,
+                )
+            else:
+                changed(
+                    "cache_control_skipped",
+                    "The prompt changes between calls, so a cache write would be wasted",
+                )
+            return
+        if mark_system(mod_kwargs, ttl):
+            changed(
+                "cache_control_added",
+                "Marked the Anthropic system block for prompt caching",
+                ttl=ttl,
+            )
+        # The conversation is worth caching once it has been seen to grow by
+        # appending. A one-shot prompt, or one whose history is rebuilt each time,
+        # would pay the write premium and never read it back.
+        if state.guard.conversation_grew and mark_conversation(mod_kwargs, ttl):
+            changed(
+                "cache_control_added",
+                "Marked the newest message so the next turn reads this history",
+                ttl=ttl,
             )
 
-        return mod_kwargs, breaks_list, changes_list
+    @staticmethod
+    def _instruction_text(kwargs: dict[str, Any]) -> str:
+        """System text, or the leading system and developer messages."""
+        parts = [str(kwargs.get("system") or kwargs.get("instructions") or "")]
+        items = kwargs.get("messages") or kwargs.get("input")
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict) or item.get("role") not in ("system", "developer"):
+                break
+            parts.append(str(item.get("content")))
+        return "\n".join(parts)
 
     def _outbound_kwargs(self, send_kwargs: dict[str, Any]) -> dict[str, Any]:
         """Drop CtxCache-only arguments before the provider sees the call.
@@ -301,7 +399,10 @@ class WrappedMethod:
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         self._call_counter += 1
         call_idx = self._call_counter
-        explicit_session = kwargs.get("session_id")
+        from ctxcache import get_current_session
+
+        context = get_current_session()
+        explicit_session = kwargs.get("session_id") or (context.session_id if context else None)
         session_id = str(explicit_session) if explicit_session else "default"
         cache_key_session = str(explicit_session) if explicit_session else None
 
@@ -313,41 +414,30 @@ class WrappedMethod:
             # INV-01: observe sends byte-identical requests
             send_kwargs = kwargs
             try:
-                obs_messages = kwargs.get("messages") or []
-                if not obs_messages and "contents" in kwargs:
-                    obs_messages = contents_as_messages(kwargs.get("contents"))
-                obs_system = kwargs.get("system", "")
-                obs_segments = segment_request(
-                    system=obs_system,
-                    tools=kwargs.get("tools"),
-                    messages=obs_messages,
-                )
-                obs_tokens = sum(count_text_tokens(str(s.data)) for s in obs_segments)
-                guard = self._get_guard(session_id, ttl_seconds=self._extract_request_ttl(kwargs))
-                obs_event = guard.evaluate_call(
-                    curr_params={k: v for k, v in kwargs.items() if k in ("model", "temperature")},
-                    curr_tools=kwargs.get("tools", []),
-                    curr_system=str(obs_system),
-                    curr_messages=obs_messages,
-                    total_tokens=obs_tokens,
-                    ts=time.time(),
-                )
-                if obs_event is not None:
-                    recorded_breaks.append(
-                        {
-                            "cause": obs_event.cause,
-                            "user_caused": obs_event.user_caused,
-                            "level": obs_event.level,
-                            "details": obs_event.details,
-                        }
+                if context is not None and context.pop_volatile():
+                    logger.warning(
+                        "ctxcache.volatile() text is not sent in observe mode, because observe "
+                        "never changes the request. Use mode='safe' or mode='optimize'."
                     )
+                with self._lock:
+                    state = self._session(session_id)
+                    view = RequestView(kwargs)
+                    segments = segment_request(
+                        system=view.system, tools=view.tools, messages=view.messages
+                    )
+                    observed = self._evaluate_guard(state, view, kwargs, segments)
+                if observed is not None:
+                    recorded_breaks.append(observed)
             except Exception:
                 logger.debug("Observe guard evaluation failed", exc_info=True)
         elif self.mode in ("safe", "optimize"):
+            notes: list[str] = []
             try:
-                send_kwargs, recorded_breaks, recorded_changes = self._process_safe_request(
-                    kwargs, session_id, cache_key_session
-                )
+                notes = context.pop_volatile() if context is not None else []
+                with self._lock:
+                    send_kwargs, recorded_breaks, recorded_changes = self._process_safe_request(
+                        kwargs, session_id, cache_key_session, notes
+                    )
             except CtxCachePrefixBreak:
                 raise
             except Exception as e:
@@ -355,6 +445,8 @@ class WrappedMethod:
                 logger.exception(
                     "CtxCache internal error; failing open with original request: %s", e
                 )
+                if notes:
+                    logger.error("Text passed to ctxcache.volatile() was not sent on this call")
                 send_kwargs = kwargs
                 recorded_breaks.append(
                     {
@@ -366,7 +458,7 @@ class WrappedMethod:
                 )
 
         ts_start = time.time()
-        model_name = str(kwargs.get("model", "unknown"))
+        model_name = str(kwargs.get("model") or kwargs.get("modelId") or "unknown")
         response = self._target_fn(*args, **self._outbound_kwargs(send_kwargs))
 
         if inspect.isasyncgen(response):
@@ -393,6 +485,18 @@ class WrappedMethod:
                 recorded_breaks=recorded_breaks,
                 recorded_changes=recorded_changes,
             )
+        if self.api == "converse_stream" and isinstance(response, dict) and "stream" in response:
+            finish: dict[str, Any] = {
+                "args": args,
+                "kwargs": kwargs,
+                "session_id": session_id,
+                "call_idx": call_idx,
+                "model_name": model_name,
+                "ts_start": ts_start,
+                "recorded_breaks": recorded_breaks,
+                "recorded_changes": recorded_changes,
+            }
+            return {**response, "stream": self._wrap_sync_stream(response["stream"], **finish)}
         if self._is_sync_stream(response, kwargs.get("stream")):
             return self._wrap_sync_stream(
                 response,
@@ -422,7 +526,9 @@ class WrappedMethod:
         return response
 
     def _is_sync_stream(self, response: Any, stream_flag: Any) -> bool:
-        if not stream_flag or isinstance(response, (str, bytes, dict, list)):
+        if isinstance(response, (str, bytes, dict, list)):
+            return False
+        if not stream_flag and self.api != "generate_content_stream":
             return False
         return isinstance(response, Iterator)
 
@@ -482,11 +588,11 @@ class WrappedMethod:
         )
         if (
             self.mode in ("safe", "optimize")
-            and call_idx > 1
+            and self._session(session_id).expect_hit
             and prefix_was_stable
             and usage_reported
             and normalized_usage.read == 0
-            and normalized_usage.total_input >= self.guard.min_prefix_tokens
+            and normalized_usage.total_input >= self._session(session_id).guard.min_prefix_tokens
         ):
             recorded_breaks.append(
                 {
@@ -510,6 +616,8 @@ class WrappedMethod:
             uncached_tokens=normalized_usage.uncached,
             output_tokens=normalized_usage.output,
             cost_usd=cost_info.actual_cost,
+            uncached_cost_usd=cost_info.uncached_baseline,
+            ts_first_token=ts_first_token,
             breaks_count=len(recorded_breaks),
             usage_reported=usage_reported,
             priced=priced,
@@ -587,6 +695,9 @@ class WrappedMethod:
                 msg_usage = getattr(item.message, "usage", None)
                 if msg_usage is not None:
                     sources.append(msg_usage)
+            completed = getattr(item, "response", None)  # OpenAI Responses events
+            if completed is not None and getattr(completed, "usage", None) is not None:
+                sources.append(completed.usage)
             if hasattr(item, "usage") and item.usage is not None:
                 sources.append(item.usage)
         for src in sources:
@@ -600,29 +711,11 @@ class WrappedMethod:
                 if v is not None:
                     acc[k] = v
 
-    def _wrap_sync_stream(
-        self,
-        response: Iterator[Any],
-        **finish: Any,
-    ) -> Iterator[Any]:
-        def chunks() -> Iterator[Any]:
-            first_at: float | None = None
-            last: Any = None
-            stream_usage: dict[str, Any] = {}
-            try:
-                for item in response:
-                    if first_at is None:
-                        first_at = time.time()
-                    self._merge_stream_usage(stream_usage, item)
-                    last = item
-                    yield item
-            finally:
-                final_obj = (
-                    type("_StreamResult", (), {"usage": stream_usage})() if stream_usage else last
-                )
-                self._finalize_quietly(final_obj, ts_first_token=first_at, **finish)
+    def _wrap_sync_stream(self, response: Any, **finish: Any) -> RecordedStream:
+        def on_finish(final: Any, first_at: float | None) -> None:
+            self._finalize_quietly(final, ts_first_token=first_at, **finish)
 
-        return chunks()
+        return RecordedStream(response, self._merge_stream_usage, on_finish)
 
     def _wrap_coroutine(self, response: Any, **finish: Any) -> Any:
         async def awaited() -> Any:
@@ -634,25 +727,11 @@ class WrappedMethod:
 
         return awaited()
 
-    def _wrap_async_stream(self, response: AsyncIterator[Any], **finish: Any) -> AsyncIterator[Any]:
-        async def chunks() -> AsyncIterator[Any]:
-            first_at: float | None = None
-            last: Any = None
-            stream_usage: dict[str, Any] = {}
-            try:
-                async for item in response:
-                    if first_at is None:
-                        first_at = time.time()
-                    self._merge_stream_usage(stream_usage, item)
-                    last = item
-                    yield item
-            finally:
-                final_obj = (
-                    type("_StreamResult", (), {"usage": stream_usage})() if stream_usage else last
-                )
-                self._finalize_quietly(final_obj, ts_first_token=first_at, **finish)
+    def _wrap_async_stream(self, response: Any, **finish: Any) -> RecordedAsyncStream:
+        def on_finish(final: Any, first_at: float | None) -> None:
+            self._finalize_quietly(final, ts_first_token=first_at, **finish)
 
-        return chunks()
+        return RecordedAsyncStream(response, self._merge_stream_usage, on_finish)
 
     def _finalize_quietly(self, response: Any, **finish: Any) -> None:
         try:
@@ -666,6 +745,9 @@ class WrappedMethod:
 
     def _extract_usage(self, response: Any) -> NormalizedUsage:
         """Normalize usage across providers into read, write, uncached, output (INV-06)."""
+        if isinstance(response, dict) and self.provider == "bedrock":  # boto3 returns dicts
+            if response.get("usage"):
+                return parse_bedrock_converse_usage(response["usage"])
         if hasattr(response, "usage") and response.usage is not None:
             raw_u = response.usage
             if self.provider == "bedrock" or (
@@ -699,8 +781,6 @@ _UNWRAPPED_PASSTHROUGH_ATTRS = frozenset(
         "beta",
         "with_raw_response",
         "with_streaming_response",
-        "converse",
-        "converse_stream",
     }
 )
 _WARNED_UNWRAPPED_ATTRS: set[str] = set()
@@ -775,7 +855,7 @@ class WrappedClientProxy:
 
             return _wrapped_with_options
 
-        if name in ("messages", "chat", "models", "responses", "completions"):
+        if name in ("messages", "chat", "models", "responses", "completions", "aio"):
             if name not in self._sub_proxies:
                 self._sub_proxies[name] = WrappedClientProxy(
                     attr,
@@ -788,7 +868,21 @@ class WrappedClientProxy:
                 )
             return self._sub_proxies[name]
 
-        if name in ("create", "generate_content") and callable(attr):
+        if name in ("converse", "converse_stream") and self._provider == "bedrock":
+            if name not in self._wrapped_methods:
+                self._wrapped_methods[name] = WrappedMethod(
+                    attr,
+                    provider="bedrock",
+                    api=name,
+                    mode=self.mode,
+                    record=self.record,
+                    strict=self.strict,
+                    recorder=self.recorder,
+                    ledger=self.ledger,
+                )
+            return self._wrapped_methods[name]
+
+        if name in ("create", "generate_content", "generate_content_stream") and callable(attr):
             if name not in self._wrapped_methods:
                 target_class_name = self._target_client.__class__.__name__.lower()
                 provider = self._provider or _detect_provider_from_client(self._target_client)
@@ -816,7 +910,7 @@ class WrappedClientProxy:
                 elif provider == "openai":
                     api = "responses" if "responses" in target_class_name else "chat"
                 elif provider == "gemini":
-                    api = "generate_content"
+                    api = name
 
                 self._wrapped_methods[name] = WrappedMethod(
                     attr,

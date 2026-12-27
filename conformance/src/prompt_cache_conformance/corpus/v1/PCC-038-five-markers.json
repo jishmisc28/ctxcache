@@ -1,0 +1,374 @@
+{
+ "id": "PCC-038",
+ "version": 1,
+ "title": "Five markers in one request",
+ "category": "invalid marker",
+ "health": "defective",
+ "expected_causes": [
+  "invalid_marker"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "incompatible breakpoint",
+ "rationale": "The limit is four. The API answers with an error.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Part 0. {{policy:6000:p0}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 1. {{policy:6000:p1}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 2. {{policy:6000:p2}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 3. {{policy:6000:p3}}"
+     },
+     {
+      "type": "text",
+      "text": "Part 4. {{policy:6000:p4}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

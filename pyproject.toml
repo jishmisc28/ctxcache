@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ctxcache"
-version = "0.4.6"
-description = "In-process prompt-cache stabilization for LLM agents (Anthropic, OpenAI, AWS Bedrock, Gemini) without a proxy or gateway."
+version = "0.5.0"
+description = "Find out why your LLM prompt cache is not working. Test any AI agent for prompt caching waste on Claude, OpenAI, Gemini and Bedrock, with no API key."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -17,6 +17,12 @@ keywords = [
     "anthropic",
     "openai",
     "bedrock",
+    "gemini",
+    "claude",
+    "context-engineering",
+    "token-cost",
+    "llm-testing",
+    "llm-cost",
     "finops",
 ]
 authors = [
@@ -31,15 +37,19 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Software Development :: Testing",
 ]
 dependencies = [
     "tomli>=1.1.0;python_version<'3.11'",
 ]
 
 [project.urls]
-Homepage = "https://github.com/jishmisc28/ctxcache"
+Homepage = "https://jishmisc28.github.io/ctxcache/"
+Documentation = "https://jishmisc28.github.io/ctxcache/prompt-cache-not-working.html"
+Changelog = "https://github.com/jishmisc28/ctxcache/blob/main/CHANGELOG.md"
 Repository = "https://github.com/jishmisc28/ctxcache"
 Issues = "https://github.com/jishmisc28/ctxcache/issues"
 Paper = "https://doi.org/10.5281/zenodo.24462335"
@@ -65,11 +75,24 @@ dev = [
     "hypothesis>=6.100.0",
 ]
 
+# The vendors' SDKs, for tests/test_sdk_wire.py.
+sdks = [
+    "anthropic",
+    "openai",
+    "google-genai",
+    "boto3",
+    "httpx",
+]
+
 [project.scripts]
 ctxcache = "ctxcache.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ctxcache"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/docs/*.md", "/examples", "/README.md", "/CHANGELOG.md", "/LICENSE", "/CITATION.cff"]
+exclude = ["node_modules", ".tools"]
 
 [tool.ruff]
 line-length = 100

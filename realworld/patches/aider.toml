@@ -1,0 +1,5 @@
+about = "Let --cache-prompts work on every Claude model, not only on the ones in the list"
+[[change]]
+module = "aider.coders.base_coder"
+old = "        if cache_prompts and self.main_model.cache_control:\n"
+new = "        if cache_prompts and (self.main_model.cache_control or 'claude' in self.main_model.name):\n"

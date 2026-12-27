@@ -14,6 +14,7 @@ format:
 	$(RUFF) check --fix src tests bench
 
 check:
+	$(PYTHON) scripts/build_provider_docs.py --check
 	$(RUFF) check src tests bench
 	$(RUFF) format --check src tests bench
 	$(MYPY) --strict src/ctxcache

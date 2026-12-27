@@ -232,22 +232,6 @@ def scan_source(source: str, filename: str = "<string>") -> list[Finding]:
                         "Keep tool order fixed across turns, or wrap with ctxcache.wrap(client, mode='safe').",
                     )
 
-            # 3. json.dumps without sort_keys=True
-            if full == "json.dumps":
-                has_sort_keys_true = False
-                for kw in node.keywords:
-                    if kw.arg == "sort_keys":
-                        if isinstance(kw.value, ast.Constant) and kw.value.value is True:
-                            has_sort_keys_true = True
-                if not has_sort_keys_true:
-                    record(
-                        node.lineno,
-                        "unsorted_json_dumps",
-                        "`json.dumps(...)` called without `sort_keys=True`; dict key order drift can break prefix caches.",
-                        "Pass `sort_keys=True` when serializing dicts into prompts or tool schemas.",
-                        severity="low",
-                    )
-
         # Check {"role": "system", "content": ...} dicts
         elif isinstance(node, ast.Dict):
             content_node = _is_system_role_dict(node)

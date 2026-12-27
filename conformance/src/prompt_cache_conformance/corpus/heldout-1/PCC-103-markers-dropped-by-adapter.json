@@ -1,0 +1,131 @@
+{
+ "id": "PCC-103",
+ "version": 1,
+ "title": "A provider adapter drops the markers",
+ "category": "marker omission",
+ "health": "defective",
+ "expected_causes": [
+  "missing_marker"
+ ],
+ "provider": "bedrock",
+ "model": "amazon.nova-pro-v1:0",
+ "taxonomy": "missing breakpoint",
+ "rationale": "Seen in an agent framework: the Bedrock path loses the breakpoints the agent set.",
+ "evidence": {
+  "url": "https://github.com/crewAIInc/crewAI/issues/10105",
+  "basis": "published source code"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "text": "Answer 1."
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "text": "Answer 1."
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "text": "Answer 2."
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Do you ship to Oslo?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

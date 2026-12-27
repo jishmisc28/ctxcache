@@ -1,0 +1,139 @@
+# One entry per agent. The locks folder pins every package of each environment.
+# cache = true: the framework has a documented prompt-caching option, so it runs twice,
+# with its defaults and with that option on.
+
+[agno]
+version = "agno 3.3.6"
+source = "https://github.com/agno-agi/agno"
+script = "support"
+cache = true
+
+[aider]
+version = "aider-chat 0.86.2"
+source = "https://github.com/Aider-AI/aider"
+script = "aider"
+cache = true
+
+[autogen]
+version = "autogen-agentchat 0.7.5"
+source = "https://github.com/microsoft/autogen"
+script = "support"
+
+[browser_use]
+version = "browser-use 1.0.12"
+source = "https://github.com/browser-use/browser-use"
+script = "browser_use"
+
+[camel]
+version = "camel-ai 0.2.90"
+source = "https://github.com/camel-ai/camel"
+python = "3.11"
+script = "support"
+cache = true
+note = "Needs mcp<2 and anthropic<0.76. Newer ones break the package on import or on the first call"
+
+[codex]
+version = "@openai/codex 0.180.0"
+source = "https://github.com/openai/codex"
+env = "node"
+script = "codex"
+
+[crewai]
+version = "crewai 1.15.55"
+source = "https://github.com/crewAIInc/crewAI"
+script = "support"
+
+[deepagents]
+version = "deepagents 0.7.57"
+source = "https://github.com/langchain-ai/deepagents"
+script = "support"
+
+[gemini_cli]
+version = "@google/gemini-cli 0.74.1"
+source = "https://github.com/google-gemini/gemini-cli"
+env = "node"
+script = "gemini_cli"
+
+[adk]
+version = "google-adk 2.17.1"
+source = "https://github.com/google/adk-python"
+script = "support"
+
+[langchain]
+version = "langchain, langgraph 1.3.6"
+source = "https://github.com/langchain-ai/langchain"
+script = "support"
+cache = true
+
+[llamaindex]
+version = "llama-index 0.14.26"
+source = "https://github.com/run-llama/llama_index"
+script = "support"
+
+[mini_swe_agent]
+version = "mini-swe-agent 3.1.0"
+source = "https://github.com/SWE-agent/mini-swe-agent"
+script = "mini_swe_agent"
+
+[open_interpreter]
+version = "open-interpreter 0.4.3"
+source = "https://github.com/OpenInterpreter/open-interpreter"
+python = "3.11"
+script = "open_interpreter"
+note = "Needs setuptools<81"
+
+[openai_agents]
+version = "openai-agents 0.30.0"
+source = "https://github.com/openai/openai-agents-python"
+script = "support"
+
+[opencode]
+version = "opencode-ai 1.19.6"
+source = "https://github.com/sst/opencode"
+env = "node"
+script = "opencode"
+
+[openhands]
+version = "openhands-sdk 1.73.1"
+source = "https://github.com/OpenHands/software-agent-sdk"
+script = "openhands"
+
+[openhands_pypi]
+version = "openhands-ai 1.11.0"
+source = "https://github.com/OpenHands/OpenHands"
+app = "openhands"
+script = "openhands"
+note = "The application package, which pins openhands-sdk 1.34.0. Needs agent-client-protocol<1"
+
+[pydantic_ai]
+version = "pydantic-ai 2.84.0"
+source = "https://github.com/pydantic/pydantic-ai"
+script = "support"
+cache = true
+
+[smolagents]
+version = "smolagents 1.26.2"
+source = "https://github.com/huggingface/smolagents"
+script = "smolagents"
+
+[strands]
+version = "strands-agents 1.71.0"
+source = "https://github.com/strands-agents/sdk-python"
+script = "support"
+cache = true
+
+[claude_code]
+version = "Claude Code 2.1.358"
+source = "closed source"
+env = "system"
+script = "bash"
+extra = true
+note = "Not open source, so it does not count towards the list. Uses the claude command on your PATH"
+
+[long_session]
+version = "deepagents 0.7.57"
+source = "https://github.com/langchain-ai/deepagents"
+script = "long_session"
+env = "deepagents"
+extra = true
+note = "A second, longer run of deepagents. It does not count as another agent"

@@ -1,0 +1,122 @@
+{
+ "id": "PCC-005",
+ "version": 1,
+ "title": "Bedrock checkpoint after a stable prompt",
+ "category": "necessary change",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "bedrock",
+ "model": "amazon.nova-pro-v1:0",
+ "taxonomy": null,
+ "rationale": "The checkpoint sits after the stable part.",
+ "evidence": {
+  "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Do you ship to Oslo?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Is order 97 paid?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

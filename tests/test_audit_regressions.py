@@ -7,13 +7,12 @@ import json
 from contextlib import redirect_stdout
 from decimal import Decimal
 from types import SimpleNamespace as Obj
-from unittest.mock import patch
 
 import pytest
 
 import ctxcache
+from ctxcache import clock
 from ctxcache import trace as trace_mod
-from ctxcache import wrapper
 from ctxcache.cli import main
 from ctxcache.compaction import compute_compaction_payback
 from ctxcache.ledger import Ledger
@@ -132,8 +131,7 @@ def test_3_expected_5m_ttl_expiry_reports_ttl_expired(tmp_path, monkeypatch):
     ]
     answers = iter([_usage(write=4000, tail=5), _usage(read=0, write=4000, tail=5)])
     client = ctxcache.wrap(Obj(messages=_AnthropicMessages(lambda: next(answers))), "safe").messages
-    clock = Obj(time=lambda: 1000.0)
-    with patch.object(wrapper, "time", clock):
+    with clock.at(1000.0):
         client.create(
             model="claude-sonnet-4-5",
             max_tokens=100,
@@ -141,7 +139,7 @@ def test_3_expected_5m_ttl_expiry_reports_ttl_expired(tmp_path, monkeypatch):
             messages=[{"role": "user", "content": "test"}],
             session_id="ttl-5m-360",
         )
-        clock.time = lambda: 1360.0
+    with clock.at(1360.0):
         client.create(
             model="claude-sonnet-4-5",
             max_tokens=100,

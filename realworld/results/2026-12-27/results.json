@@ -1,0 +1,3536 @@
+{
+ "evidence": "SIMULATED provider, real agents",
+ "ctxcache": "0.8.0",
+ "agents": [
+  {
+   "agent": "agno",
+   "version": "agno 3.3.6",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 3234,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3300,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.00000000000001,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 80.64428977012545,
+        "tokens": 18538,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.111273926183717,
+        "tokens": 3300,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.244436303690815,
+        "tokens": 18538,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.00000000000001,
+        "after": 23.13352871142046,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 23.203132154959246,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 80.64428977012545
+     }
+    ],
+    "seconds": 6.2
+   }
+  },
+  {
+   "agent": "agno",
+   "version": "agno 3.3.6",
+   "caching_option": true,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "marker_misplaced",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 220,
+        "meaning": "The cache marker sits after text that changes, so it never matches",
+        "advice": "Put a marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3300,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 28.39980767469548,
+      "parts": [
+       {
+        "reason": "marker_misplaced",
+        "cost": 5.759684952834509,
+        "tokens": 1324,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.111273926183717,
+        "tokens": 3300,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.244436303690815,
+        "tokens": 18538,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.2844124919864455,
+        "tokens": 2869,
+        "calls": [
+         1
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "marker_misplaced",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 28.39980767469548,
+        "after": 23.13352871142046,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 5.759684952834509
+     }
+    ],
+    "seconds": 6.5
+   }
+  },
+  {
+   "agent": "aider",
+   "version": "aider-chat 0.86.2",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 6,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 3,
+     "total": 3,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 6,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "history_rewritten",
+        "calls": [
+         4,
+         5,
+         6
+        ],
+        "where": "message 7",
+        "tokens": 3146,
+        "meaning": "Messages that were already sent have changed",
+        "advice": "Append new messages and leave old ones exactly as they were",
+        "before": null,
+        "after": null,
+        "minor": false
+       },
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         5,
+         6
+        ],
+        "where": "cache settings",
+        "tokens": 2801,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3146,
+      "hits": 0,
+      "comparable": 4,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 41.52867733125244,
+        "tokens": 5602,
+        "calls": [
+         5,
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "history_rewritten",
+        "cost": 1.3862660944206011,
+        "tokens": 187,
+        "calls": [
+         5,
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 49.4966835739368,
+        "tokens": 6343,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "too_short",
+        "cost": 5.329691767460009,
+        "tokens": 683,
+        "calls": [
+         3,
+         4
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 2.2586812329301598,
+        "tokens": 5789,
+        "calls": [
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the last message that is never rewritten, not the newest one:\nmessages[LAST_STABLE][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.0,
+        "after": 64.60866172454156,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 42.91494342567304
+     }
+    ],
+    "seconds": 6.4
+   }
+  },
+  {
+   "agent": "aider",
+   "version": "aider-chat 0.86.2",
+   "caching_option": true,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 6,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 3,
+     "total": 3,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 6,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "history_rewritten",
+        "calls": [
+         4,
+         5,
+         6
+        ],
+        "where": "message 7",
+        "tokens": 3146,
+        "meaning": "Messages that were already sent have changed",
+        "advice": "Append new messages and leave old ones exactly as they were",
+        "before": null,
+        "after": null,
+        "minor": false
+       },
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         5,
+         6
+        ],
+        "where": "cache settings",
+        "tokens": 2801,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3146,
+      "hits": 0,
+      "comparable": 4,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 41.52867733125244,
+        "tokens": 5602,
+        "calls": [
+         5,
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "history_rewritten",
+        "cost": 1.3862660944206011,
+        "tokens": 187,
+        "calls": [
+         5,
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 49.4966835739368,
+        "tokens": 6343,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "too_short",
+        "cost": 5.329691767460009,
+        "tokens": 683,
+        "calls": [
+         3,
+         4
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 2.2586812329301598,
+        "tokens": 5789,
+        "calls": [
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the last message that is never rewritten, not the newest one:\nmessages[LAST_STABLE][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.0,
+        "after": 64.60866172454156,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 42.91494342567304
+     }
+    ],
+    "seconds": 6.5
+   }
+  },
+  {
+   "agent": "autogen",
+   "version": "autogen-agentchat 0.7.5",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 1024,
+      "prompt_tokens": 3386,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 27.368749721218613,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.07471341273027342,
+        "tokens": 67,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.103260627146616,
+        "tokens": 3386,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 8.489673937285339,
+        "tokens": 19033,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.701101744056381,
+        "tokens": 3319,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://openai.com/api/pricing/ (read 2026-12-08)",
+      "waste": 0.07471341273027342
+     }
+    ],
+    "seconds": 4.0
+   }
+  },
+  {
+   "agent": "browser_use",
+   "version": "browser-use 1.0.12",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 5,
+     "total": 5,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "system_changed",
+        "calls": [
+         6
+        ],
+        "where": "system prompt, line 1, character 1",
+        "tokens": 5830,
+        "meaning": "The system prompt is different from the last call",
+        "advice": "Move the part that changes (a name, a setting, retrieved text) into the user message",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 10608,
+      "hits": 4,
+      "comparable": 5,
+      "cost_index": 76.39068090261148,
+      "parts": [
+       {
+        "reason": "system_changed",
+        "cost": 19.62081302645294,
+        "tokens": 5804,
+        "calls": [
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "other_prompt",
+        "cost": 9.872806152632617,
+        "tokens": 3689,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "unread_writes",
+        "cost": 3.133363382821083,
+        "tokens": 4449,
+        "calls": [
+         3,
+         5,
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "marker_misplaced",
+        "cost": 1.8491703524241483,
+        "tokens": 547,
+        "calls": [
+         4,
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 33.3943713553258,
+        "tokens": 11854,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 4.395441868326901,
+        "tokens": 6241,
+        "calls": [
+         1,
+         2,
+         4
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 3.3302814322337104,
+        "tokens": 23643,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "first_image",
+        "cost": 0.7944333323942867,
+        "tokens": 235,
+        "calls": [
+         4
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "marker_misplaced",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 76.39068090261148,
+        "after": 79.57193565653435,
+        "content": "annotation",
+        "helps": false
+       }
+      ],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 34.47615291433079
+     }
+    ],
+    "seconds": 6.7
+   }
+  },
+  {
+   "agent": "camel",
+   "version": "camel-ai 0.2.90",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 3214,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       },
+       {
+        "cause": "history_rewritten",
+        "calls": [
+         4
+        ],
+        "where": "message 4",
+        "tokens": 24,
+        "meaning": "Messages that were already sent have changed",
+        "advice": "Append new messages and leave old ones exactly as they were",
+        "before": null,
+        "after": null,
+        "minor": true
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3280,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.00000000000001,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 79.91243432574429,
+        "tokens": 18252,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "history_rewritten",
+        "cost": 0.7267950963222416,
+        "tokens": 166,
+        "calls": [
+         4
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.116600608351,
+        "tokens": 3280,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.24416996958245,
+        "tokens": 18418,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the last message that is never rewritten, not the newest one:\nmessages[LAST_STABLE][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.00000000000001,
+        "after": 23.866715826343437,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 25.340814821642546,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 80.63922942206652
+     }
+    ],
+    "seconds": 4.8
+   }
+  },
+  {
+   "agent": "camel",
+   "version": "camel-ai 0.2.90",
+   "caching_option": true,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [
+       {
+        "cause": "history_rewritten",
+        "calls": [
+         4
+        ],
+        "where": "message 4",
+        "tokens": 24,
+        "meaning": "Messages that were already sent have changed",
+        "advice": "Append new messages and leave old ones exactly as they were",
+        "before": null,
+        "after": null,
+        "minor": true
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3280,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 24.05797769379666,
+      "parts": [
+       {
+        "reason": "history_rewritten",
+        "cost": 0.9180569637754631,
+        "tokens": 166,
+        "calls": [
+         4
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "unread_writes",
+        "cost": 0.26730574246474326,
+        "tokens": 232,
+        "calls": [
+         3,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.116600608351,
+        "tokens": 3280,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.24416996958245,
+        "tokens": 18418,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.5118444096230066,
+        "tokens": 3048,
+        "calls": [
+         1,
+         2,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "history_rewritten",
+        "change": "Mark the last message that is never rewritten, not the newest one:\nmessages[LAST_STABLE][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 24.05797769379666,
+        "after": 23.866715826343437,
+        "content": "annotation",
+        "helps": false
+       }
+      ],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 1.1853627062402063
+     }
+    ],
+    "seconds": 4.8
+   }
+  },
+  {
+   "agent": "codex",
+   "version": "@openai/codex 0.180.0",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 10,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 10,
+     "total": 10,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "calls": 10,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 1024,
+      "prompt_tokens": 11134,
+      "hits": 9,
+      "comparable": 9,
+      "cost_index": 21.986164157867147,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.029955815172620383,
+        "tokens": 128,
+        "calls": [
+         10
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 10.422751441623607,
+        "tokens": 11134,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 8.957724855837641,
+        "tokens": 95690,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 2.575732045233281,
+        "tokens": 11006,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://openai.com/api/pricing/ (read 2026-12-08)",
+      "waste": 0.029955815172620383
+     }
+    ],
+    "seconds": 4.9
+   }
+  },
+  {
+   "agent": "crewai",
+   "version": "crewai 1.15.55",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3186,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 24.729589673529,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.3427238893861591,
+        "tokens": 291,
+        "calls": [
+         3,
+         5,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 16.44132472794083,
+        "tokens": 3490,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.177933763602959,
+        "tokens": 17737,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.7676072925990494,
+        "tokens": 3199,
+        "calls": [
+         1,
+         2,
+         4,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.3427238893861591
+     }
+    ],
+    "seconds": 5.0
+   }
+  },
+  {
+   "agent": "deepagents",
+   "version": "deepagents 0.7.57",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 5978,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 22.704286877761046,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.04380660924504553,
+        "tokens": 71,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 14.753572398134208,
+        "tokens": 5978,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.262321380093289,
+        "tokens": 34541,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.6445864902885066,
+        "tokens": 5907,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.04380660924504553
+     }
+    ],
+    "seconds": 6.8
+   }
+  },
+  {
+   "agent": "gemini_cli",
+   "version": "@google/gemini-cli 0.74.1",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 10,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 10,
+     "total": 10,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "calls": 10,
+      "verdict": "working",
+      "findings": [
+       {
+        "cause": "history_rewritten",
+        "calls": [
+         6
+        ],
+        "where": "message 1",
+        "tokens": 502,
+        "meaning": "Messages that were already sent have changed",
+        "advice": "Append new messages and leave old ones exactly as they were",
+        "before": null,
+        "after": null,
+        "minor": true
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 4096,
+      "prompt_tokens": 13782,
+      "hits": 9,
+      "comparable": 9,
+      "cost_index": 19.897988268650895,
+      "parts": [
+       {
+        "reason": "history_rewritten",
+        "cost": 0.36926746575856223,
+        "tokens": 547,
+        "calls": [
+         6
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 10.331688144136573,
+        "tokens": 13774,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 8.941253244123075,
+        "tokens": 119203,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_steps",
+        "cost": 0.2557794146326827,
+        "tokens": 341,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://ai.google.dev/gemini-api/docs/pricing (read 2026-12-08)",
+      "waste": 0.36926746575856223
+     }
+    ],
+    "seconds": 9.8
+   }
+  },
+  {
+   "agent": "adk",
+   "version": "google-adk 2.17.1",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash",
+      "calls": 7,
+      "verdict": "too_short",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 4096,
+      "prompt_tokens": 3297,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "too_short",
+        "cost": 84.95894160583941,
+        "tokens": 18623,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.041058394160586,
+        "tokens": 3297,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://ai.google.dev/gemini-api/docs/pricing (read 2026-12-08)",
+      "waste": 0
+     }
+    ],
+    "seconds": 4.4
+   }
+  },
+  {
+   "agent": "langchain",
+   "version": "langchain, langgraph 1.3.6",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 3214,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3285,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 80.59742477386007,
+        "tokens": 18383,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.160605501199925,
+        "tokens": 3285,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.241969724940005,
+        "tokens": 18383,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.0,
+        "after": 23.192726601439915,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 23.262876130699652,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 80.59742477386007
+     }
+    ],
+    "seconds": 5.8
+   }
+  },
+  {
+   "agent": "langchain",
+   "version": "langchain, langgraph 1.3.6",
+   "caching_option": true,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3285,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 23.192726601439915,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.08191803581318073,
+        "tokens": 71,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.160605501199925,
+        "tokens": 3285,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.241969724940005,
+        "tokens": 18383,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.7082333394868012,
+        "tokens": 3214,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.08191803581318073
+     }
+    ],
+    "seconds": 5.9
+   }
+  },
+  {
+   "agent": "llamaindex",
+   "version": "llama-index 0.14.26",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 2965,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3131,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 79.93745774171737,
+        "tokens": 17423,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.855307640297498,
+        "tokens": 3283,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.207234617985125,
+        "tokens": 17423,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.0,
+        "after": 24.026369168357004,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 24.223654979233068,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 79.93745774171737
+     }
+    ],
+    "seconds": 6.5
+   }
+  },
+  {
+   "agent": "mini_swe_agent",
+   "version": "mini-swe-agent 3.1.0",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 8,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 8,
+     "total": 8,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 8,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 1412,
+      "hits": 7,
+      "comparable": 7,
+      "cost_index": 23.6013832473378,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.20584037764847954,
+        "tokens": 75,
+        "calls": [
+         8
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.501152706114832,
+        "tokens": 1412,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.224942364694258,
+        "tokens": 7697,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.6694477988802285,
+        "tokens": 1337,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.20584037764847954
+     }
+    ],
+    "seconds": 8.4
+   }
+  },
+  {
+   "agent": "open_interpreter",
+   "version": "open-interpreter 0.4.3",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 618,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 674,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 57.09062003179649,
+        "tokens": 2268,
+        "calls": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "too_short",
+        "cost": 22.04557498675146,
+        "tokens": 832,
+        "calls": [
+         2,
+         3
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "new_text",
+        "cost": 17.859035506094326,
+        "tokens": 674,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 3.0047694753577106,
+        "tokens": 2268,
+        "calls": [
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.0,
+        "after": 47.37413884472707,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 47.37413884472707,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 57.09062003179649
+     }
+    ],
+    "seconds": 13.0
+   }
+  },
+  {
+   "agent": "openai_agents",
+   "version": "openai-agents 0.30.0",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 1024,
+      "prompt_tokens": 3293,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 27.239267992898444,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.05917967860882232,
+        "tokens": 52,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 14.990667819911684,
+        "tokens": 3293,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 8.500933218008832,
+        "tokens": 18674,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.6884872763690986,
+        "tokens": 3241,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://openai.com/api/pricing/ (read 2026-12-08)",
+      "waste": 0.05917967860882232
+     }
+    ],
+    "seconds": 4.4
+   }
+  },
+  {
+   "agent": "opencode",
+   "version": "opencode-ai 1.19.6",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 11,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 10,
+     "total": 10,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "calls": 1,
+      "verdict": "not_enough",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 569,
+      "hits": 0,
+      "comparable": 0,
+      "cost_index": 125.00878734622145,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 25.0,
+        "tokens": 569,
+        "calls": [
+         1
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 100.0,
+        "tokens": 569,
+        "calls": [
+         1
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 25.0
+     },
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 10,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 8511,
+      "hits": 9,
+      "comparable": 9,
+      "cost_index": 17.371988225460623,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.006662548000629914,
+        "tokens": 22,
+        "calls": [
+         11
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 10.30999018788385,
+        "tokens": 8511,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.484500490605808,
+        "tokens": 74040,
+        "calls": [
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 2.570834998970333,
+        "tokens": 8489,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.006662548000629914
+     }
+    ],
+    "seconds": 14.4
+   }
+  },
+  {
+   "agent": "openhands",
+   "version": "openhands-sdk 1.73.1",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 10,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 10,
+     "total": 10,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 10,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 8404,
+      "hits": 9,
+      "comparable": 9,
+      "cost_index": 17.81374280522979,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.049235734343036484,
+        "tokens": 155,
+        "calls": [
+         10
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 10.678119004358155,
+        "tokens": 8404,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.466094049782092,
+        "tokens": 70299,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 2.620294016746502,
+        "tokens": 8249,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.049235734343036484
+     }
+    ],
+    "seconds": 13.2
+   }
+  },
+  {
+   "agent": "openhands_pypi",
+   "version": "openhands-ai 1.11.0",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 10,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 10,
+     "total": 10,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 10,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "where": "cache settings",
+        "tokens": 9215,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 9371,
+      "hits": 0,
+      "comparable": 9,
+      "cost_index": 100.0,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 84.9222871244538,
+        "tokens": 78967,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 10.608118816364417,
+        "tokens": 9371,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.469594059181779,
+        "tokens": 78967,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.0,
+        "after": 17.7297425796373,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 17.74157214335846,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 84.9222871244538
+     }
+    ],
+    "seconds": 14.9
+   }
+  },
+  {
+   "agent": "pydantic_ai",
+   "version": "pydantic-ai 2.84.0",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 3229,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3300,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.00000000000001,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 80.60143296743672,
+        "tokens": 18473,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.156386350066594,
+        "tokens": 3300,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.24218068249667,
+        "tokens": 18473,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.00000000000001,
+        "after": 23.187663620079917,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 23.25747485417719,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 80.60143296743672
+     }
+    ],
+    "seconds": 6.1
+   }
+  },
+  {
+   "agent": "pydantic_ai",
+   "version": "pydantic-ai 2.84.0",
+   "caching_option": true,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3300,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 23.187663620079917,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.08152298718596425,
+        "tokens": 71,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.156386350066594,
+        "tokens": 3300,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.24218068249667,
+        "tokens": 18473,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.7075736003306843,
+        "tokens": 3229,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.08152298718596425
+     }
+    ],
+    "seconds": 5.6
+   }
+  },
+  {
+   "agent": "smolagents",
+   "version": "smolagents 1.26.2",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 1024,
+      "prompt_tokens": 4411,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 27.321074916342287,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.0520726627057297,
+        "tokens": 61,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.061804275080242,
+        "tokens": 4411,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 8.493819572491976,
+        "tokens": 24875,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.7133784060643307,
+        "tokens": 4350,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://openai.com/api/pricing/ (read 2026-12-08)",
+      "waste": 0.0520726627057297
+     }
+    ],
+    "seconds": 4.1
+   }
+  },
+  {
+   "agent": "strands",
+   "version": "strands-agents 1.71.0",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 1,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "broken",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "where": "cache settings",
+        "tokens": 3213,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": false
+       }
+      ],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3284,
+      "hits": 0,
+      "comparable": 6,
+      "cost_index": 100.00000000000001,
+      "parts": [
+       {
+        "reason": "no_breakpoints",
+        "cost": 80.59715617930844,
+        "tokens": 18377,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.160888232306911,
+        "tokens": 3284,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.241955588384656,
+        "tokens": 18377,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 100.00000000000001,
+        "after": 23.19306587876829,
+        "content": "annotation",
+        "helps": true
+       }
+      ],
+      "fix": {
+       "mode": "safe",
+       "cost_index": 23.263238077651074,
+       "content": "annotation",
+       "changes": [
+        "cache_settings"
+       ]
+      },
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 80.59715617930844
+     }
+    ],
+    "seconds": 4.8
+   }
+  },
+  {
+   "agent": "strands",
+   "version": "strands-agents 1.71.0",
+   "caching_option": true,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 7,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 7,
+     "total": 7,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 7,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 3284,
+      "hits": 6,
+      "comparable": 6,
+      "cost_index": 23.19306587876829,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.08194450856377822,
+        "tokens": 71,
+        "calls": [
+         7
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 15.160888232306911,
+        "tokens": 3284,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.241955588384656,
+        "tokens": 18377,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 3.70827754951295,
+        "tokens": 3213,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.08194450856377822
+     }
+    ],
+    "seconds": 4.7
+   }
+  },
+  {
+   "agent": "claude_code",
+   "version": "Claude Code 2.1.358",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 10,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 10,
+     "total": 10,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 10,
+      "verdict": "working",
+      "findings": [],
+      "notes": [],
+      "minimum_tokens": 512,
+      "prompt_tokens": 13973,
+      "hits": 9,
+      "comparable": 9,
+      "cost_index": 17.270553304763713,
+      "parts": [
+       {
+        "reason": "unread_writes",
+        "cost": 0.015540214418393764,
+        "tokens": 85,
+        "calls": [
+         10
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "marker_misplaced",
+        "cost": 0.01053078059411154,
+        "tokens": 12,
+        "calls": [
+         2
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 10.218513697327817,
+        "tokens": 13973,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.48907431513361,
+        "tokens": 122769,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 2.5368942972897868,
+        "tokens": 13876,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 0.026070995012505302
+     }
+    ],
+    "seconds": 3.9
+   }
+  },
+  {
+   "agent": "long_session",
+   "version": "deepagents 0.7.57",
+   "caching_option": false,
+   "runs": 2,
+   "same_every_time": true,
+   "result": {
+    "exit_code": 0,
+    "calls": 68,
+    "command_exit": 0,
+    "unsupported_paths": [],
+    "script_steps": {
+     "used": 66,
+     "total": 66,
+     "unused": []
+    },
+    "over_the_limit": [],
+    "models": [
+     {
+      "evidence": "SIMULATED",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-6",
+      "calls": 68,
+      "verdict": "working",
+      "findings": [
+       {
+        "cause": "no_breakpoints",
+        "calls": [
+         64
+        ],
+        "where": "cache settings",
+        "tokens": 878,
+        "meaning": "Nothing in the request asks this model to cache the shared part",
+        "advice": "Add a cache marker at the end of the part that stays the same",
+        "before": null,
+        "after": null,
+        "minor": true
+       }
+      ],
+      "notes": [
+       "2 call(s) came after the cache entry had expired"
+      ],
+      "minimum_tokens": 512,
+      "prompt_tokens": 27880,
+      "hits": 55,
+      "comparable": 65,
+      "cost_index": 21.47030804916242,
+      "parts": [
+       {
+        "reason": "idle_expiry",
+        "cost": 5.344340494854145,
+        "tokens": 38055,
+        "calls": [
+         25,
+         40,
+         53
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "parallel_start",
+        "cost": 2.132680456046644,
+        "tokens": 15186,
+        "calls": [
+         13,
+         14,
+         15,
+         41,
+         42,
+         43
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "marker_misplaced",
+        "cost": 0.31963523758475976,
+        "tokens": 2276,
+        "calls": [
+         12,
+         65
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "unread_writes",
+        "cost": 0.22230050299950616,
+        "tokens": 7598,
+        "calls": [
+         16,
+         17,
+         18,
+         19,
+         32,
+         44,
+         45,
+         46,
+         47,
+         63,
+         68
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "other_prompt",
+        "cost": 0.036935003288572854,
+        "tokens": 263,
+        "calls": [
+         12
+        ],
+        "avoidable": true
+       },
+       {
+        "reason": "new_text",
+        "cost": 6.747425901782855,
+        "tokens": 57655,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         30,
+         31,
+         32,
+         33,
+         34,
+         35,
+         36,
+         37,
+         38,
+         39,
+         40,
+         41,
+         42,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48,
+         49,
+         50,
+         51,
+         52,
+         53,
+         54,
+         55,
+         56,
+         57,
+         58,
+         59,
+         60,
+         61,
+         62,
+         63,
+         64,
+         66,
+         67,
+         68
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_reads",
+        "cost": 4.662628704910861,
+        "tokens": 796819,
+        "calls": [
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         16,
+         17,
+         18,
+         19,
+         20,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         30,
+         31,
+         32,
+         34,
+         35,
+         36,
+         37,
+         38,
+         39,
+         40,
+         41,
+         42,
+         43,
+         44,
+         45,
+         46,
+         47,
+         48,
+         49,
+         50,
+         51,
+         52,
+         53,
+         54,
+         55,
+         56,
+         57,
+         58,
+         59,
+         60,
+         61,
+         62,
+         63,
+         65,
+         66,
+         67,
+         68
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "cache_writes",
+        "cost": 1.2642573091750018,
+        "tokens": 43211,
+        "calls": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13,
+         14,
+         15,
+         20,
+         21,
+         22,
+         23,
+         24,
+         25,
+         26,
+         27,
+         28,
+         29,
+         30,
+         31,
+         34,
+         35,
+         36,
+         37,
+         38,
+         39,
+         40,
+         41,
+         42,
+         43,
+         48,
+         49,
+         50,
+         51,
+         52,
+         53,
+         54,
+         55,
+         56,
+         57,
+         58,
+         59,
+         60,
+         61,
+         62,
+         66,
+         67
+        ],
+        "avoidable": false
+       },
+       {
+        "reason": "compaction",
+        "cost": 0.7401044385200721,
+        "tokens": 5270,
+        "calls": [
+         34,
+         40,
+         65
+        ],
+        "avoidable": false
+       }
+      ],
+      "fixes": [
+       {
+        "cause": "idle_expiry",
+        "change": "Keep the system prompt for an hour, and the history for five minutes as now:\nsystem[-1][\"cache_control\"] = {\"type\": \"ephemeral\", \"ttl\": \"1h\"}",
+        "before": 21.47030804916242,
+        "after": 19.85943984252301,
+        "content": "annotation",
+        "helps": true
+       },
+       {
+        "cause": "parallel_start",
+        "change": "Start one call first. Start the others when its reply begins:\nfirst = await call(jobs[0])\nrest = await asyncio.gather(*(call(job) for job in jobs[1:]))",
+        "before": 19.85943984252301,
+        "after": 18.129726592032068,
+        "content": "annotation",
+        "helps": true
+       },
+       {
+        "cause": "no_breakpoints",
+        "change": "Mark the end of the system prompt and the newest message:\nsystem=[{\"type\": \"text\", \"text\": SYSTEM, \"cache_control\": {\"type\": \"ephemeral\"}}]\nmessages[-1][\"content\"][-1][\"cache_control\"] = {\"type\": \"ephemeral\"}",
+        "before": 18.129726592032068,
+        "after": 19.343701505253524,
+        "content": "annotation",
+        "helps": false
+       }
+      ],
+      "fix": null,
+      "rules": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08)",
+      "waste": 8.055891694773628
+     }
+    ],
+    "seconds": 19.5
+   }
+  }
+ ]
+}
