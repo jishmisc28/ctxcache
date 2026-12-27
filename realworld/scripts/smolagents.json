@@ -1,0 +1,9 @@
+[
+  {"tool": "find_order", "args": {"order_id": "A-1042"}},
+  {"tool": "read_policy", "args": {"section": 2}},
+  {"tool": "final_answer", "args": {"answer": "Section 2 applies. I can replace the tent or refund it in full."}},
+  {"tool": "add_note", "args": {"order_id": "A-1042", "note": "Refund in full"}},
+  {"tool": "final_answer", "args": {"answer": "Done. The refund goes to your card."}},
+  {"tool": "find_order", "args": {"order_id": "A-1077"}},
+  {"tool": "final_answer", "args": {"answer": "The carrier has it. I will write to you when they confirm a day."}}
+]

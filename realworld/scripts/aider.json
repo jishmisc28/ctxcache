@@ -1,0 +1,11 @@
+[
+ {
+  "text": "cart.py\n```python\n<<<<<<< SEARCH\n    return sum(prices) - discount\n=======\n    return max(0, sum(prices) - discount)\n>>>>>>> REPLACE\n```\n"
+ },
+ {
+  "text": "test_cart.py\n```python\n<<<<<<< SEARCH\n    assert total([10, 5], 20) == 0\n=======\n    assert total([10, 5], 20) == 0\n\n\ndef test_empty():\n    assert total([]) == 0\n>>>>>>> REPLACE\n```\n"
+ },
+ {
+  "text": "I need README.md in the chat to change it."
+ }
+]

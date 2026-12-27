@@ -1,0 +1,2544 @@
+{
+"evidence": "LOCAL: llama.cpp server from llama-cpp-python 0.3.38, one slot, 2-layer model with random weights, GPT-2 tokenizer",
+"date": "2026-12-27",
+"calls": [
+{
+"session": "adk",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0,
+"tokens": 2756,
+"estimated_tokens": 2920
+},
+{
+"session": "adk",
+"call": 2,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9739,
+"tokens": 2830,
+"estimated_tokens": 2980
+},
+{
+"session": "adk",
+"call": 3,
+"predicted": 0.949,
+"predicted_latest": 0.949,
+"measured": 0.9535,
+"tokens": 2968,
+"estimated_tokens": 3141
+},
+{
+"session": "adk",
+"call": 4,
+"predicted": 0.991,
+"predicted_latest": 0.991,
+"measured": 0.9903,
+"tokens": 2997,
+"estimated_tokens": 3169
+},
+{
+"session": "adk",
+"call": 5,
+"predicted": 0.9839,
+"predicted_latest": 0.9839,
+"measured": 0.9772,
+"tokens": 3067,
+"estimated_tokens": 3221
+},
+{
+"session": "adk",
+"call": 6,
+"predicted": 0.9914,
+"predicted_latest": 0.9914,
+"measured": 0.99,
+"tokens": 3098,
+"estimated_tokens": 3249
+},
+{
+"session": "adk",
+"call": 7,
+"predicted": 0.9819,
+"predicted_latest": 0.9819,
+"measured": 0.9767,
+"tokens": 3172,
+"estimated_tokens": 3309
+},
+{
+"session": "agno-cache",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2688,
+"estimated_tokens": 2895
+},
+{
+"session": "agno-cache",
+"call": 2,
+"predicted": 0.9775,
+"predicted_latest": 0.9775,
+"measured": 0.9652,
+"tokens": 2785,
+"estimated_tokens": 2961
+},
+{
+"session": "agno-cache",
+"call": 3,
+"predicted": 0.9467,
+"predicted_latest": 0.9467,
+"measured": 0.9453,
+"tokens": 2946,
+"estimated_tokens": 3128
+},
+{
+"session": "agno-cache",
+"call": 4,
+"predicted": 0.9906,
+"predicted_latest": 0.9906,
+"measured": 0.9899,
+"tokens": 2976,
+"estimated_tokens": 3157
+},
+{
+"session": "agno-cache",
+"call": 5,
+"predicted": 0.9816,
+"predicted_latest": 0.9816,
+"measured": 0.9697,
+"tokens": 3069,
+"estimated_tokens": 3216
+},
+{
+"session": "agno-cache",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9897,
+"tokens": 3101,
+"estimated_tokens": 3245
+},
+{
+"session": "agno-cache",
+"call": 7,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9697,
+"tokens": 3198,
+"estimated_tokens": 3311
+},
+{
+"session": "agno",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0011,
+"tokens": 2686,
+"estimated_tokens": 2893
+},
+{
+"session": "agno",
+"call": 2,
+"predicted": 0.9775,
+"predicted_latest": 0.9775,
+"measured": 0.9651,
+"tokens": 2783,
+"estimated_tokens": 2959
+},
+{
+"session": "agno",
+"call": 3,
+"predicted": 0.9467,
+"predicted_latest": 0.9467,
+"measured": 0.9453,
+"tokens": 2944,
+"estimated_tokens": 3126
+},
+{
+"session": "agno",
+"call": 4,
+"predicted": 0.9906,
+"predicted_latest": 0.9906,
+"measured": 0.9899,
+"tokens": 2974,
+"estimated_tokens": 3155
+},
+{
+"session": "agno",
+"call": 5,
+"predicted": 0.9816,
+"predicted_latest": 0.9816,
+"measured": 0.9697,
+"tokens": 3067,
+"estimated_tokens": 3214
+},
+{
+"session": "agno",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9897,
+"tokens": 3099,
+"estimated_tokens": 3243
+},
+{
+"session": "agno",
+"call": 7,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9696,
+"tokens": 3196,
+"estimated_tokens": 3309
+},
+{
+"session": "aider-cache",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0002,
+"tokens": 4556,
+"estimated_tokens": 2875
+},
+{
+"session": "aider-cache",
+"call": 2,
+"predicted": 0.0257,
+"predicted_latest": 0.0257,
+"measured": 0.0453,
+"tokens": 397,
+"estimated_tokens": 323
+},
+{
+"session": "aider-cache",
+"call": 3,
+"predicted": 0.7315,
+"predicted_latest": 0.7315,
+"measured": 0.6147,
+"tokens": 327,
+"estimated_tokens": 276
+},
+{
+"session": "aider-cache",
+"call": 4,
+"predicted": 0.1556,
+"predicted_latest": 0.0027,
+"measured": 0.0036,
+"tokens": 4945,
+"estimated_tokens": 3115
+},
+{
+"session": "aider-cache",
+"call": 5,
+"predicted": 0.8673,
+"predicted_latest": 0.8673,
+"measured": 0.9531,
+"tokens": 4970,
+"estimated_tokens": 3136
+},
+{
+"session": "aider-cache",
+"call": 6,
+"predicted": 0.9207,
+"predicted_latest": 0.9207,
+"measured": 0.9528,
+"tokens": 4998,
+"estimated_tokens": 3161
+},
+{
+"session": "aider",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0007,
+"tokens": 4554,
+"estimated_tokens": 2874
+},
+{
+"session": "aider",
+"call": 2,
+"predicted": 0.021,
+"predicted_latest": 0.021,
+"measured": 0.0405,
+"tokens": 395,
+"estimated_tokens": 322
+},
+{
+"session": "aider",
+"call": 3,
+"predicted": 0.7299,
+"predicted_latest": 0.7299,
+"measured": 0.6123,
+"tokens": 325,
+"estimated_tokens": 275
+},
+{
+"session": "aider",
+"call": 4,
+"predicted": 0.1551,
+"predicted_latest": 0.0022,
+"measured": 0.0032,
+"tokens": 4943,
+"estimated_tokens": 3114
+},
+{
+"session": "aider",
+"call": 5,
+"predicted": 0.8673,
+"predicted_latest": 0.8673,
+"measured": 0.9531,
+"tokens": 4968,
+"estimated_tokens": 3135
+},
+{
+"session": "aider",
+"call": 6,
+"predicted": 0.9206,
+"predicted_latest": 0.9206,
+"measured": 0.9528,
+"tokens": 4996,
+"estimated_tokens": 3160
+},
+{
+"session": "autogen",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2835,
+"estimated_tokens": 2971
+},
+{
+"session": "autogen",
+"call": 2,
+"predicted": 0.9774,
+"predicted_latest": 0.9774,
+"measured": 0.9666,
+"tokens": 2933,
+"estimated_tokens": 3041
+},
+{
+"session": "autogen",
+"call": 3,
+"predicted": 0.9475,
+"predicted_latest": 0.9475,
+"measured": 0.948,
+"tokens": 3094,
+"estimated_tokens": 3210
+},
+{
+"session": "autogen",
+"call": 4,
+"predicted": 0.9909,
+"predicted_latest": 0.9909,
+"measured": 0.9904,
+"tokens": 3124,
+"estimated_tokens": 3239
+},
+{
+"session": "autogen",
+"call": 5,
+"predicted": 0.981,
+"predicted_latest": 0.981,
+"measured": 0.9708,
+"tokens": 3218,
+"estimated_tokens": 3302
+},
+{
+"session": "autogen",
+"call": 6,
+"predicted": 0.9913,
+"predicted_latest": 0.9913,
+"measured": 0.9902,
+"tokens": 3250,
+"estimated_tokens": 3331
+},
+{
+"session": "autogen",
+"call": 7,
+"predicted": 0.9797,
+"predicted_latest": 0.9797,
+"measured": 0.9707,
+"tokens": 3348,
+"estimated_tokens": 3401
+},
+{
+"session": "browser_use",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2236,
+"estimated_tokens": 2355
+},
+{
+"session": "browser_use",
+"call": 2,
+"predicted": 0.9459,
+"predicted_latest": 0.9459,
+"measured": 0.9053,
+"tokens": 2470,
+"estimated_tokens": 2490
+},
+{
+"session": "browser_use",
+"call": 3,
+"predicted": 0.9741,
+"predicted_latest": 0.9741,
+"measured": 0.9615,
+"tokens": 2569,
+"estimated_tokens": 2556
+},
+{
+"session": "browser_use",
+"call": 4,
+"predicted": 0.4044,
+"predicted_latest": 0.4044,
+"measured": 0.3254,
+"tokens": 7896,
+"estimated_tokens": 6320
+},
+{
+"session": "browser_use",
+"call": 5,
+"predicted": 0.9912,
+"predicted_latest": 0.9912,
+"measured": 0.989,
+"tokens": 7984,
+"estimated_tokens": 6376
+},
+{
+"session": "browser_use",
+"call": 6,
+"predicted": 0.0458,
+"predicted_latest": 0.0458,
+"measured": 0.0347,
+"tokens": 13734,
+"estimated_tokens": 10622
+},
+{
+"session": "browser_use",
+"call": 7,
+"predicted": 0.0017,
+"predicted_latest": 0.0017,
+"measured": 0.0023,
+"tokens": 6618,
+"estimated_tokens": 4863
+},
+{
+"session": "camel-cache",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2672,
+"estimated_tokens": 2874
+},
+{
+"session": "camel-cache",
+"call": 2,
+"predicted": 0.9774,
+"predicted_latest": 0.9774,
+"measured": 0.9646,
+"tokens": 2770,
+"estimated_tokens": 2940
+},
+{
+"session": "camel-cache",
+"call": 3,
+"predicted": 0.9464,
+"predicted_latest": 0.9464,
+"measured": 0.9454,
+"tokens": 2930,
+"estimated_tokens": 3106
+},
+{
+"session": "camel-cache",
+"call": 4,
+"predicted": 0.9375,
+"predicted_latest": 0.9375,
+"measured": 0.9368,
+"tokens": 2960,
+"estimated_tokens": 3135
+},
+{
+"session": "camel-cache",
+"call": 5,
+"predicted": 0.9815,
+"predicted_latest": 0.9815,
+"measured": 0.9692,
+"tokens": 3054,
+"estimated_tokens": 3194
+},
+{
+"session": "camel-cache",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9896,
+"tokens": 3086,
+"estimated_tokens": 3223
+},
+{
+"session": "camel-cache",
+"call": 7,
+"predicted": 0.9798,
+"predicted_latest": 0.9798,
+"measured": 0.9692,
+"tokens": 3184,
+"estimated_tokens": 3289
+},
+{
+"session": "camel",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0011,
+"tokens": 2670,
+"estimated_tokens": 2873
+},
+{
+"session": "camel",
+"call": 2,
+"predicted": 0.9774,
+"predicted_latest": 0.9774,
+"measured": 0.9646,
+"tokens": 2768,
+"estimated_tokens": 2939
+},
+{
+"session": "camel",
+"call": 3,
+"predicted": 0.9464,
+"predicted_latest": 0.9464,
+"measured": 0.9454,
+"tokens": 2928,
+"estimated_tokens": 3105
+},
+{
+"session": "camel",
+"call": 4,
+"predicted": 0.9374,
+"predicted_latest": 0.9374,
+"measured": 0.9368,
+"tokens": 2958,
+"estimated_tokens": 3134
+},
+{
+"session": "camel",
+"call": 5,
+"predicted": 0.9815,
+"predicted_latest": 0.9815,
+"measured": 0.9692,
+"tokens": 3052,
+"estimated_tokens": 3193
+},
+{
+"session": "camel",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9896,
+"tokens": 3084,
+"estimated_tokens": 3222
+},
+{
+"session": "camel",
+"call": 7,
+"predicted": 0.9798,
+"predicted_latest": 0.9798,
+"measured": 0.9692,
+"tokens": 3182,
+"estimated_tokens": 3288
+},
+{
+"session": "claude_code",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0001,
+"tokens": 13033,
+"estimated_tokens": 13343
+},
+{
+"session": "claude_code",
+"call": 2,
+"predicted": 0.9924,
+"predicted_latest": 0.9924,
+"measured": 0.9885,
+"tokens": 13184,
+"estimated_tokens": 13446
+},
+{
+"session": "claude_code",
+"call": 3,
+"predicted": 0.9945,
+"predicted_latest": 0.9945,
+"measured": 0.9919,
+"tokens": 13292,
+"estimated_tokens": 13520
+},
+{
+"session": "claude_code",
+"call": 4,
+"predicted": 0.9933,
+"predicted_latest": 0.9933,
+"measured": 0.9901,
+"tokens": 13425,
+"estimated_tokens": 13611
+},
+{
+"session": "claude_code",
+"call": 5,
+"predicted": 0.9946,
+"predicted_latest": 0.9946,
+"measured": 0.992,
+"tokens": 13533,
+"estimated_tokens": 13685
+},
+{
+"session": "claude_code",
+"call": 6,
+"predicted": 0.9985,
+"predicted_latest": 0.9985,
+"measured": 0.9982,
+"tokens": 13557,
+"estimated_tokens": 13706
+},
+{
+"session": "claude_code",
+"call": 7,
+"predicted": 0.9937,
+"predicted_latest": 0.9937,
+"measured": 0.991,
+"tokens": 13680,
+"estimated_tokens": 13792
+},
+{
+"session": "claude_code",
+"call": 8,
+"predicted": 0.9938,
+"predicted_latest": 0.9938,
+"measured": 0.9907,
+"tokens": 13809,
+"estimated_tokens": 13879
+},
+{
+"session": "claude_code",
+"call": 9,
+"predicted": 0.9983,
+"predicted_latest": 0.9983,
+"measured": 0.9981,
+"tokens": 13835,
+"estimated_tokens": 13903
+},
+{
+"session": "claude_code",
+"call": 10,
+"predicted": 0.9939,
+"predicted_latest": 0.9939,
+"measured": 0.9916,
+"tokens": 13952,
+"estimated_tokens": 13988
+},
+{
+"session": "codex",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0001,
+"tokens": 9920,
+"estimated_tokens": 10155
+},
+{
+"session": "codex",
+"call": 2,
+"predicted": 0.9848,
+"predicted_latest": 0.9848,
+"measured": 0.9775,
+"tokens": 10148,
+"estimated_tokens": 10313
+},
+{
+"session": "codex",
+"call": 3,
+"predicted": 0.9878,
+"predicted_latest": 0.9878,
+"measured": 0.9818,
+"tokens": 10336,
+"estimated_tokens": 10441
+},
+{
+"session": "codex",
+"call": 4,
+"predicted": 0.9871,
+"predicted_latest": 0.9871,
+"measured": 0.9808,
+"tokens": 10538,
+"estimated_tokens": 10578
+},
+{
+"session": "codex",
+"call": 5,
+"predicted": 0.9881,
+"predicted_latest": 0.9881,
+"measured": 0.9824,
+"tokens": 10727,
+"estimated_tokens": 10706
+},
+{
+"session": "codex",
+"call": 6,
+"predicted": 0.998,
+"predicted_latest": 0.998,
+"measured": 0.9978,
+"tokens": 10751,
+"estimated_tokens": 10727
+},
+{
+"session": "codex",
+"call": 7,
+"predicted": 0.9878,
+"predicted_latest": 0.9878,
+"measured": 0.9825,
+"tokens": 10943,
+"estimated_tokens": 10861
+},
+{
+"session": "codex",
+"call": 8,
+"predicted": 0.9873,
+"predicted_latest": 0.9873,
+"measured": 0.9816,
+"tokens": 11148,
+"estimated_tokens": 11002
+},
+{
+"session": "codex",
+"call": 9,
+"predicted": 0.9979,
+"predicted_latest": 0.9979,
+"measured": 0.9977,
+"tokens": 11174,
+"estimated_tokens": 11026
+},
+{
+"session": "codex",
+"call": 10,
+"predicted": 0.9884,
+"predicted_latest": 0.9884,
+"measured": 0.9837,
+"tokens": 11359,
+"estimated_tokens": 11156
+},
+{
+"session": "crewai",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2814,
+"estimated_tokens": 2962
+},
+{
+"session": "crewai",
+"call": 2,
+"predicted": 0.978,
+"predicted_latest": 0.978,
+"measured": 0.9663,
+"tokens": 2912,
+"estimated_tokens": 3028
+},
+{
+"session": "crewai",
+"call": 3,
+"predicted": 0.9478,
+"predicted_latest": 0.9478,
+"measured": 0.9476,
+"tokens": 3073,
+"estimated_tokens": 3195
+},
+{
+"session": "crewai",
+"call": 4,
+"predicted": 0.973,
+"predicted_latest": 0.973,
+"measured": 0.976,
+"tokens": 2833,
+"estimated_tokens": 2985
+},
+{
+"session": "crewai",
+"call": 5,
+"predicted": 0.9805,
+"predicted_latest": 0.9805,
+"measured": 0.9679,
+"tokens": 2927,
+"estimated_tokens": 3044
+},
+{
+"session": "crewai",
+"call": 6,
+"predicted": 0.9668,
+"predicted_latest": 0.9668,
+"measured": 0.9685,
+"tokens": 2855,
+"estimated_tokens": 3004
+},
+{
+"session": "crewai",
+"call": 7,
+"predicted": 0.9783,
+"predicted_latest": 0.9783,
+"measured": 0.9668,
+"tokens": 2953,
+"estimated_tokens": 3070
+},
+{
+"session": "deepagents",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0002,
+"tokens": 5454,
+"estimated_tokens": 5554
+},
+{
+"session": "deepagents",
+"call": 2,
+"predicted": 0.9873,
+"predicted_latest": 0.9873,
+"measured": 0.9815,
+"tokens": 5557,
+"estimated_tokens": 5625
+},
+{
+"session": "deepagents",
+"call": 3,
+"predicted": 0.9704,
+"predicted_latest": 0.9704,
+"measured": 0.9708,
+"tokens": 5724,
+"estimated_tokens": 5796
+},
+{
+"session": "deepagents",
+"call": 4,
+"predicted": 0.9949,
+"predicted_latest": 0.9949,
+"measured": 0.9948,
+"tokens": 5754,
+"estimated_tokens": 5825
+},
+{
+"session": "deepagents",
+"call": 5,
+"predicted": 0.9891,
+"predicted_latest": 0.9891,
+"measured": 0.9831,
+"tokens": 5853,
+"estimated_tokens": 5889
+},
+{
+"session": "deepagents",
+"call": 6,
+"predicted": 0.9951,
+"predicted_latest": 0.9951,
+"measured": 0.9946,
+"tokens": 5885,
+"estimated_tokens": 5918
+},
+{
+"session": "deepagents",
+"call": 7,
+"predicted": 0.9881,
+"predicted_latest": 0.9881,
+"measured": 0.9828,
+"tokens": 5988,
+"estimated_tokens": 5989
+},
+{
+"session": "gemini_cli",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0001,
+"tokens": 11657,
+"estimated_tokens": 12811
+},
+{
+"session": "gemini_cli",
+"call": 2,
+"predicted": 0.9882,
+"predicted_latest": 0.9882,
+"measured": 0.9826,
+"tokens": 11863,
+"estimated_tokens": 12965
+},
+{
+"session": "gemini_cli",
+"call": 3,
+"predicted": 0.9905,
+"predicted_latest": 0.9905,
+"measured": 0.9864,
+"tokens": 12027,
+"estimated_tokens": 13089
+},
+{
+"session": "gemini_cli",
+"call": 4,
+"predicted": 0.9897,
+"predicted_latest": 0.9897,
+"measured": 0.9849,
+"tokens": 12211,
+"estimated_tokens": 13225
+},
+{
+"session": "gemini_cli",
+"call": 5,
+"predicted": 0.9907,
+"predicted_latest": 0.9907,
+"measured": 0.9868,
+"tokens": 12374,
+"estimated_tokens": 13349
+},
+{
+"session": "gemini_cli",
+"call": 6,
+"predicted": 0.9445,
+"predicted_latest": 0.9445,
+"measured": 0.9371,
+"tokens": 12408,
+"estimated_tokens": 13375
+},
+{
+"session": "gemini_cli",
+"call": 7,
+"predicted": 0.9903,
+"predicted_latest": 0.9903,
+"measured": 0.9862,
+"tokens": 12582,
+"estimated_tokens": 13506
+},
+{
+"session": "gemini_cli",
+"call": 8,
+"predicted": 0.99,
+"predicted_latest": 0.99,
+"measured": 0.9857,
+"tokens": 12765,
+"estimated_tokens": 13642
+},
+{
+"session": "gemini_cli",
+"call": 9,
+"predicted": 0.9983,
+"predicted_latest": 0.9983,
+"measured": 0.998,
+"tokens": 12790,
+"estimated_tokens": 13665
+},
+{
+"session": "gemini_cli",
+"call": 10,
+"predicted": 0.9906,
+"predicted_latest": 0.9906,
+"measured": 0.987,
+"tokens": 12958,
+"estimated_tokens": 13795
+},
+{
+"session": "langchain-cache",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2706,
+"estimated_tokens": 2860
+},
+{
+"session": "langchain-cache",
+"call": 2,
+"predicted": 0.9756,
+"predicted_latest": 0.9756,
+"measured": 0.9633,
+"tokens": 2809,
+"estimated_tokens": 2931
+},
+{
+"session": "langchain-cache",
+"call": 3,
+"predicted": 0.9447,
+"predicted_latest": 0.9447,
+"measured": 0.9439,
+"tokens": 2976,
+"estimated_tokens": 3102
+},
+{
+"session": "langchain-cache",
+"call": 4,
+"predicted": 0.9905,
+"predicted_latest": 0.9905,
+"measured": 0.99,
+"tokens": 3006,
+"estimated_tokens": 3131
+},
+{
+"session": "langchain-cache",
+"call": 5,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9681,
+"tokens": 3105,
+"estimated_tokens": 3195
+},
+{
+"session": "langchain-cache",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9898,
+"tokens": 3137,
+"estimated_tokens": 3224
+},
+{
+"session": "langchain-cache",
+"call": 7,
+"predicted": 0.9783,
+"predicted_latest": 0.9783,
+"measured": 0.9682,
+"tokens": 3240,
+"estimated_tokens": 3295
+},
+{
+"session": "langchain",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0011,
+"tokens": 2704,
+"estimated_tokens": 2859
+},
+{
+"session": "langchain",
+"call": 2,
+"predicted": 0.9756,
+"predicted_latest": 0.9756,
+"measured": 0.9633,
+"tokens": 2807,
+"estimated_tokens": 2930
+},
+{
+"session": "langchain",
+"call": 3,
+"predicted": 0.9447,
+"predicted_latest": 0.9447,
+"measured": 0.9438,
+"tokens": 2974,
+"estimated_tokens": 3101
+},
+{
+"session": "langchain",
+"call": 4,
+"predicted": 0.9905,
+"predicted_latest": 0.9905,
+"measured": 0.99,
+"tokens": 3004,
+"estimated_tokens": 3130
+},
+{
+"session": "langchain",
+"call": 5,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9681,
+"tokens": 3103,
+"estimated_tokens": 3194
+},
+{
+"session": "langchain",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9898,
+"tokens": 3135,
+"estimated_tokens": 3223
+},
+{
+"session": "langchain",
+"call": 7,
+"predicted": 0.9783,
+"predicted_latest": 0.9783,
+"measured": 0.9682,
+"tokens": 3238,
+"estimated_tokens": 3294
+},
+{
+"session": "llamaindex",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2777,
+"estimated_tokens": 2909
+},
+{
+"session": "llamaindex",
+"call": 2,
+"predicted": 0.9776,
+"predicted_latest": 0.9776,
+"measured": 0.9662,
+"tokens": 2874,
+"estimated_tokens": 2975
+},
+{
+"session": "llamaindex",
+"call": 3,
+"predicted": 0.9469,
+"predicted_latest": 0.9469,
+"measured": 0.947,
+"tokens": 3035,
+"estimated_tokens": 3142
+},
+{
+"session": "llamaindex",
+"call": 4,
+"predicted": 0.9964,
+"predicted_latest": 0.9964,
+"measured": 0.9967,
+"tokens": 2769,
+"estimated_tokens": 2903
+},
+{
+"session": "llamaindex",
+"call": 5,
+"predicted": 0.98,
+"predicted_latest": 0.98,
+"measured": 0.9675,
+"tokens": 2862,
+"estimated_tokens": 2962
+},
+{
+"session": "llamaindex",
+"call": 6,
+"predicted": 0.9942,
+"predicted_latest": 0.9942,
+"measured": 0.9939,
+"tokens": 2777,
+"estimated_tokens": 2910
+},
+{
+"session": "llamaindex",
+"call": 7,
+"predicted": 0.9777,
+"predicted_latest": 0.9777,
+"measured": 0.9662,
+"tokens": 2874,
+"estimated_tokens": 2976
+},
+{
+"session": "long_session",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0002,
+"tokens": 5509,
+"estimated_tokens": 5600
+},
+{
+"session": "long_session",
+"call": 2,
+"predicted": 0.6869,
+"predicted_latest": 0.6869,
+"measured": 0.6892,
+"tokens": 7993,
+"estimated_tokens": 8152
+},
+{
+"session": "long_session",
+"call": 3,
+"predicted": 0.9922,
+"predicted_latest": 0.9922,
+"measured": 0.988,
+"tokens": 8090,
+"estimated_tokens": 8216
+},
+{
+"session": "long_session",
+"call": 4,
+"predicted": 0.9981,
+"predicted_latest": 0.9981,
+"measured": 0.9973,
+"tokens": 8112,
+"estimated_tokens": 8232
+},
+{
+"session": "long_session",
+"call": 5,
+"predicted": 0.7633,
+"predicted_latest": 0.7633,
+"measured": 0.7569,
+"tokens": 10717,
+"estimated_tokens": 10784
+},
+{
+"session": "long_session",
+"call": 6,
+"predicted": 0.9941,
+"predicted_latest": 0.9941,
+"measured": 0.9908,
+"tokens": 10816,
+"estimated_tokens": 10848
+},
+{
+"session": "long_session",
+"call": 7,
+"predicted": 0.9986,
+"predicted_latest": 0.9986,
+"measured": 0.9979,
+"tokens": 10839,
+"estimated_tokens": 10864
+},
+{
+"session": "long_session",
+"call": 8,
+"predicted": 0.8098,
+"predicted_latest": 0.8098,
+"measured": 0.8062,
+"tokens": 13444,
+"estimated_tokens": 13416
+},
+{
+"session": "long_session",
+"call": 9,
+"predicted": 0.9952,
+"predicted_latest": 0.9952,
+"measured": 0.9927,
+"tokens": 13543,
+"estimated_tokens": 13480
+},
+{
+"session": "long_session",
+"call": 10,
+"predicted": 0.9989,
+"predicted_latest": 0.9989,
+"measured": 0.9983,
+"tokens": 13566,
+"estimated_tokens": 13496
+},
+{
+"session": "long_session",
+"call": 11,
+"predicted": 0.8409,
+"predicted_latest": 0.8409,
+"measured": 0.8389,
+"tokens": 16171,
+"estimated_tokens": 16048
+},
+{
+"session": "long_session",
+"call": 12,
+"predicted": 0.8622,
+"predicted_latest": 0.8622,
+"measured": 0.8491,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 13,
+"predicted": 0.9954,
+"predicted_latest": 0.9954,
+"measured": 0.9993,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 14,
+"predicted": 0.9954,
+"predicted_latest": 0.9954,
+"measured": 0.9993,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 15,
+"predicted": 0.9954,
+"predicted_latest": 0.9954,
+"measured": 0.9993,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 16,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 17,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 18,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 19,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 20,
+"predicted": 0.9811,
+"predicted_latest": 0.1347,
+"measured": 0.1407,
+"tokens": 16595,
+"estimated_tokens": 16356
+},
+{
+"session": "long_session",
+"call": 21,
+"predicted": 0.9961,
+"predicted_latest": 0.9961,
+"measured": 0.9941,
+"tokens": 16694,
+"estimated_tokens": 16421
+},
+{
+"session": "long_session",
+"call": 22,
+"predicted": 0.9991,
+"predicted_latest": 0.9991,
+"measured": 0.9986,
+"tokens": 16717,
+"estimated_tokens": 16437
+},
+{
+"session": "long_session",
+"call": 23,
+"predicted": 0.8656,
+"predicted_latest": 0.8656,
+"measured": 0.8652,
+"tokens": 19322,
+"estimated_tokens": 18989
+},
+{
+"session": "long_session",
+"call": 24,
+"predicted": 0.9966,
+"predicted_latest": 0.9966,
+"measured": 0.9949,
+"tokens": 19421,
+"estimated_tokens": 19054
+},
+{
+"session": "long_session",
+"call": 25,
+"predicted": 0.9992,
+"predicted_latest": 0.9992,
+"measured": 0.9988,
+"tokens": 19444,
+"estimated_tokens": 19070
+},
+{
+"session": "long_session",
+"call": 26,
+"predicted": 0.8819,
+"predicted_latest": 0.8819,
+"measured": 0.8819,
+"tokens": 22049,
+"estimated_tokens": 21622
+},
+{
+"session": "long_session",
+"call": 27,
+"predicted": 0.997,
+"predicted_latest": 0.997,
+"measured": 0.9955,
+"tokens": 22148,
+"estimated_tokens": 21687
+},
+{
+"session": "long_session",
+"call": 28,
+"predicted": 0.9993,
+"predicted_latest": 0.9993,
+"measured": 0.999,
+"tokens": 22170,
+"estimated_tokens": 21703
+},
+{
+"session": "long_session",
+"call": 29,
+"predicted": 0.8948,
+"predicted_latest": 0.8948,
+"measured": 0.8992,
+"tokens": 24654,
+"estimated_tokens": 24255
+},
+{
+"session": "long_session",
+"call": 30,
+"predicted": 0.9973,
+"predicted_latest": 0.9973,
+"measured": 0.9961,
+"tokens": 24751,
+"estimated_tokens": 24320
+},
+{
+"session": "long_session",
+"call": 31,
+"predicted": 0.9994,
+"predicted_latest": 0.9994,
+"measured": 0.9991,
+"tokens": 24773,
+"estimated_tokens": 24336
+},
+{
+"session": "long_session",
+"call": 32,
+"predicted": 0.8748,
+"predicted_latest": 0.8748,
+"measured": 0.8808,
+"tokens": 28125,
+"estimated_tokens": 27819
+},
+{
+"session": "long_session",
+"call": 33,
+"predicted": 0.0025,
+"predicted_latest": 0.0025,
+"measured": 0.0047,
+"tokens": 3185,
+"estimated_tokens": 3432
+},
+{
+"session": "long_session",
+"call": 34,
+"predicted": 0.6731,
+"predicted_latest": 0.001,
+"measured": 0.0018,
+"tokens": 8317,
+"estimated_tokens": 8310
+},
+{
+"session": "long_session",
+"call": 35,
+"predicted": 0.9982,
+"predicted_latest": 0.9982,
+"measured": 0.9972,
+"tokens": 8340,
+"estimated_tokens": 8326
+},
+{
+"session": "long_session",
+"call": 36,
+"predicted": 0.7653,
+"predicted_latest": 0.7653,
+"measured": 0.762,
+"tokens": 10945,
+"estimated_tokens": 10878
+},
+{
+"session": "long_session",
+"call": 37,
+"predicted": 0.9941,
+"predicted_latest": 0.9941,
+"measured": 0.991,
+"tokens": 11044,
+"estimated_tokens": 10943
+},
+{
+"session": "long_session",
+"call": 38,
+"predicted": 0.9986,
+"predicted_latest": 0.9986,
+"measured": 0.9979,
+"tokens": 11067,
+"estimated_tokens": 10959
+},
+{
+"session": "long_session",
+"call": 39,
+"predicted": 0.8111,
+"predicted_latest": 0.8111,
+"measured": 0.8095,
+"tokens": 13672,
+"estimated_tokens": 13511
+},
+{
+"session": "long_session",
+"call": 40,
+"predicted": 0.9954,
+"predicted_latest": 0.8622,
+"measured": 0.8491,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 41,
+"predicted": 0.9954,
+"predicted_latest": 0.9954,
+"measured": 0.9993,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 42,
+"predicted": 0.9954,
+"predicted_latest": 0.9954,
+"measured": 0.9993,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 43,
+"predicted": 0.9954,
+"predicted_latest": 0.9954,
+"measured": 0.9993,
+"tokens": 2750,
+"estimated_tokens": 2554
+},
+{
+"session": "long_session",
+"call": 44,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 45,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 46,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 47,
+"predicted": 0.9726,
+"predicted_latest": 0.9682,
+"measured": 0.9639,
+"tokens": 2851,
+"estimated_tokens": 2626
+},
+{
+"session": "long_session",
+"call": 48,
+"predicted": 0.9776,
+"predicted_latest": 0.1594,
+"measured": 0.1656,
+"tokens": 14096,
+"estimated_tokens": 13819
+},
+{
+"session": "long_session",
+"call": 49,
+"predicted": 0.9953,
+"predicted_latest": 0.9953,
+"measured": 0.993,
+"tokens": 14195,
+"estimated_tokens": 13884
+},
+{
+"session": "long_session",
+"call": 50,
+"predicted": 0.9989,
+"predicted_latest": 0.9989,
+"measured": 0.9984,
+"tokens": 14218,
+"estimated_tokens": 13900
+},
+{
+"session": "long_session",
+"call": 51,
+"predicted": 0.8448,
+"predicted_latest": 0.8448,
+"measured": 0.8452,
+"tokens": 16823,
+"estimated_tokens": 16452
+},
+{
+"session": "long_session",
+"call": 52,
+"predicted": 0.9961,
+"predicted_latest": 0.9961,
+"measured": 0.9941,
+"tokens": 16922,
+"estimated_tokens": 16517
+},
+{
+"session": "long_session",
+"call": 53,
+"predicted": 0.9991,
+"predicted_latest": 0.9991,
+"measured": 0.9986,
+"tokens": 16945,
+"estimated_tokens": 16533
+},
+{
+"session": "long_session",
+"call": 54,
+"predicted": 0.8663,
+"predicted_latest": 0.8663,
+"measured": 0.8668,
+"tokens": 19550,
+"estimated_tokens": 19085
+},
+{
+"session": "long_session",
+"call": 55,
+"predicted": 0.9966,
+"predicted_latest": 0.9966,
+"measured": 0.995,
+"tokens": 19649,
+"estimated_tokens": 19150
+},
+{
+"session": "long_session",
+"call": 56,
+"predicted": 0.9992,
+"predicted_latest": 0.9992,
+"measured": 0.9988,
+"tokens": 19672,
+"estimated_tokens": 19166
+},
+{
+"session": "long_session",
+"call": 57,
+"predicted": 0.8825,
+"predicted_latest": 0.8825,
+"measured": 0.8831,
+"tokens": 22277,
+"estimated_tokens": 21718
+},
+{
+"session": "long_session",
+"call": 58,
+"predicted": 0.997,
+"predicted_latest": 0.997,
+"measured": 0.9956,
+"tokens": 22376,
+"estimated_tokens": 21783
+},
+{
+"session": "long_session",
+"call": 59,
+"predicted": 0.9993,
+"predicted_latest": 0.9993,
+"measured": 0.999,
+"tokens": 22399,
+"estimated_tokens": 21799
+},
+{
+"session": "long_session",
+"call": 60,
+"predicted": 0.8952,
+"predicted_latest": 0.8952,
+"measured": 0.8958,
+"tokens": 25004,
+"estimated_tokens": 24351
+},
+{
+"session": "long_session",
+"call": 61,
+"predicted": 0.9974,
+"predicted_latest": 0.9974,
+"measured": 0.9961,
+"tokens": 25103,
+"estimated_tokens": 24416
+},
+{
+"session": "long_session",
+"call": 62,
+"predicted": 0.9994,
+"predicted_latest": 0.9994,
+"measured": 0.9991,
+"tokens": 25126,
+"estimated_tokens": 24432
+},
+{
+"session": "long_session",
+"call": 63,
+"predicted": 0.8752,
+"predicted_latest": 0.8752,
+"measured": 0.8823,
+"tokens": 28478,
+"estimated_tokens": 27915
+},
+{
+"session": "long_session",
+"call": 64,
+"predicted": 0.0025,
+"predicted_latest": 0.0025,
+"measured": 0.0045,
+"tokens": 3307,
+"estimated_tokens": 3432
+},
+{
+"session": "long_session",
+"call": 65,
+"predicted": 0.6832,
+"predicted_latest": 0.001,
+"measured": 0.0018,
+"tokens": 8320,
+"estimated_tokens": 8310
+},
+{
+"session": "long_session",
+"call": 66,
+"predicted": 0.9982,
+"predicted_latest": 0.9982,
+"measured": 0.9974,
+"tokens": 8342,
+"estimated_tokens": 8326
+},
+{
+"session": "long_session",
+"call": 67,
+"predicted": 0.7653,
+"predicted_latest": 0.7653,
+"measured": 0.7706,
+"tokens": 10826,
+"estimated_tokens": 10878
+},
+{
+"session": "long_session",
+"call": 68,
+"predicted": 0.9941,
+"predicted_latest": 0.9941,
+"measured": 0.9911,
+"tokens": 10923,
+"estimated_tokens": 10943
+},
+{
+"session": "mini_swe_agent",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0011,
+"tokens": 935,
+"estimated_tokens": 859
+},
+{
+"session": "mini_swe_agent",
+"call": 2,
+"predicted": 0.8929,
+"predicted_latest": 0.8929,
+"measured": 0.857,
+"tokens": 1091,
+"estimated_tokens": 962
+},
+{
+"session": "mini_swe_agent",
+"call": 3,
+"predicted": 0.93,
+"predicted_latest": 0.93,
+"measured": 0.9054,
+"tokens": 1205,
+"estimated_tokens": 1035
+},
+{
+"session": "mini_swe_agent",
+"call": 4,
+"predicted": 0.9272,
+"predicted_latest": 0.9272,
+"measured": 0.9026,
+"tokens": 1335,
+"estimated_tokens": 1116
+},
+{
+"session": "mini_swe_agent",
+"call": 5,
+"predicted": 0.9392,
+"predicted_latest": 0.9392,
+"measured": 0.922,
+"tokens": 1448,
+"estimated_tokens": 1188
+},
+{
+"session": "mini_swe_agent",
+"call": 6,
+"predicted": 0.9394,
+"predicted_latest": 0.9394,
+"measured": 0.9235,
+"tokens": 1568,
+"estimated_tokens": 1264
+},
+{
+"session": "mini_swe_agent",
+"call": 7,
+"predicted": 0.9366,
+"predicted_latest": 0.9366,
+"measured": 0.9213,
+"tokens": 1702,
+"estimated_tokens": 1350
+},
+{
+"session": "mini_swe_agent",
+"call": 8,
+"predicted": 0.9472,
+"predicted_latest": 0.9472,
+"measured": 0.9372,
+"tokens": 1816,
+"estimated_tokens": 1425
+},
+{
+"session": "open_interpreter",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0028,
+"tokens": 358,
+"estimated_tokens": 387
+},
+{
+"session": "open_interpreter",
+"call": 2,
+"predicted": 0.83,
+"predicted_latest": 0.83,
+"measured": 0.7732,
+"tokens": 463,
+"estimated_tokens": 467
+},
+{
+"session": "open_interpreter",
+"call": 3,
+"predicted": 0.8829,
+"predicted_latest": 0.8829,
+"measured": 0.8511,
+"tokens": 544,
+"estimated_tokens": 529
+},
+{
+"session": "open_interpreter",
+"call": 4,
+"predicted": 0.9617,
+"predicted_latest": 0.9617,
+"measured": 0.9577,
+"tokens": 568,
+"estimated_tokens": 550
+},
+{
+"session": "open_interpreter",
+"call": 5,
+"predicted": 0.9061,
+"predicted_latest": 0.9061,
+"measured": 0.8861,
+"tokens": 641,
+"estimated_tokens": 607
+},
+{
+"session": "open_interpreter",
+"call": 6,
+"predicted": 0.9624,
+"predicted_latest": 0.9624,
+"measured": 0.961,
+"tokens": 667,
+"estimated_tokens": 631
+},
+{
+"session": "open_interpreter",
+"call": 7,
+"predicted": 0.9175,
+"predicted_latest": 0.9175,
+"measured": 0.9087,
+"tokens": 734,
+"estimated_tokens": 688
+},
+{
+"session": "openai_agents",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0007,
+"tokens": 2756,
+"estimated_tokens": 2940
+},
+{
+"session": "openai_agents",
+"call": 2,
+"predicted": 0.9821,
+"predicted_latest": 0.9821,
+"measured": 0.9718,
+"tokens": 2836,
+"estimated_tokens": 2994
+},
+{
+"session": "openai_agents",
+"call": 3,
+"predicted": 0.9514,
+"predicted_latest": 0.9514,
+"measured": 0.952,
+"tokens": 2979,
+"estimated_tokens": 3148
+},
+{
+"session": "openai_agents",
+"call": 4,
+"predicted": 0.9907,
+"predicted_latest": 0.9907,
+"measured": 0.99,
+"tokens": 3009,
+"estimated_tokens": 3177
+},
+{
+"session": "openai_agents",
+"call": 5,
+"predicted": 0.9852,
+"predicted_latest": 0.9852,
+"measured": 0.9754,
+"tokens": 3085,
+"estimated_tokens": 3225
+},
+{
+"session": "openai_agents",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9897,
+"tokens": 3117,
+"estimated_tokens": 3254
+},
+{
+"session": "openai_agents",
+"call": 7,
+"predicted": 0.9838,
+"predicted_latest": 0.9838,
+"measured": 0.975,
+"tokens": 3197,
+"estimated_tokens": 3308
+},
+{
+"session": "opencode",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0034,
+"tokens": 593,
+"estimated_tokens": 577
+},
+{
+"session": "opencode",
+"call": 2,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0008,
+"tokens": 7616,
+"estimated_tokens": 7931
+},
+{
+"session": "opencode",
+"call": 3,
+"predicted": 0.9877,
+"predicted_latest": 0.9877,
+"measured": 0.9813,
+"tokens": 7761,
+"estimated_tokens": 8029
+},
+{
+"session": "opencode",
+"call": 4,
+"predicted": 0.9914,
+"predicted_latest": 0.9914,
+"measured": 0.987,
+"tokens": 7863,
+"estimated_tokens": 8099
+},
+{
+"session": "opencode",
+"call": 5,
+"predicted": 0.9901,
+"predicted_latest": 0.9901,
+"measured": 0.9847,
+"tokens": 7985,
+"estimated_tokens": 8180
+},
+{
+"session": "opencode",
+"call": 6,
+"predicted": 0.9916,
+"predicted_latest": 0.9916,
+"measured": 0.9874,
+"tokens": 8087,
+"estimated_tokens": 8249
+},
+{
+"session": "opencode",
+"call": 7,
+"predicted": 0.9908,
+"predicted_latest": 0.9908,
+"measured": 0.9863,
+"tokens": 8199,
+"estimated_tokens": 8325
+},
+{
+"session": "opencode",
+"call": 8,
+"predicted": 0.9902,
+"predicted_latest": 0.9902,
+"measured": 0.9853,
+"tokens": 8321,
+"estimated_tokens": 8407
+},
+{
+"session": "opencode",
+"call": 9,
+"predicted": 0.9976,
+"predicted_latest": 0.9976,
+"measured": 0.9972,
+"tokens": 8344,
+"estimated_tokens": 8428
+},
+{
+"session": "opencode",
+"call": 10,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9875,
+"tokens": 8450,
+"estimated_tokens": 8503
+},
+{
+"session": "opencode",
+"call": 11,
+"predicted": 0.9974,
+"predicted_latest": 0.9974,
+"measured": 0.9971,
+"tokens": 8475,
+"estimated_tokens": 8525
+},
+{
+"session": "openhands",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0003,
+"tokens": 6846,
+"estimated_tokens": 7251
+},
+{
+"session": "openhands",
+"call": 2,
+"predicted": 0.9757,
+"predicted_latest": 0.9757,
+"measured": 0.9625,
+"tokens": 7113,
+"estimated_tokens": 7432
+},
+{
+"session": "openhands",
+"call": 3,
+"predicted": 0.98,
+"predicted_latest": 0.98,
+"measured": 0.9695,
+"tokens": 7337,
+"estimated_tokens": 7584
+},
+{
+"session": "openhands",
+"call": 4,
+"predicted": 0.9792,
+"predicted_latest": 0.9792,
+"measured": 0.9681,
+"tokens": 7579,
+"estimated_tokens": 7745
+},
+{
+"session": "openhands",
+"call": 5,
+"predicted": 0.9808,
+"predicted_latest": 0.9808,
+"measured": 0.9713,
+"tokens": 7803,
+"estimated_tokens": 7896
+},
+{
+"session": "openhands",
+"call": 6,
+"predicted": 0.9973,
+"predicted_latest": 0.9973,
+"measured": 0.9969,
+"tokens": 7827,
+"estimated_tokens": 7917
+},
+{
+"session": "openhands",
+"call": 7,
+"predicted": 0.9806,
+"predicted_latest": 0.9806,
+"measured": 0.9712,
+"tokens": 8059,
+"estimated_tokens": 8074
+},
+{
+"session": "openhands",
+"call": 8,
+"predicted": 0.9801,
+"predicted_latest": 0.9801,
+"measured": 0.9706,
+"tokens": 8303,
+"estimated_tokens": 8238
+},
+{
+"session": "openhands",
+"call": 9,
+"predicted": 0.9971,
+"predicted_latest": 0.9971,
+"measured": 0.9969,
+"tokens": 8329,
+"estimated_tokens": 8262
+},
+{
+"session": "openhands",
+"call": 10,
+"predicted": 0.9815,
+"predicted_latest": 0.9815,
+"measured": 0.9736,
+"tokens": 8555,
+"estimated_tokens": 8417
+},
+{
+"session": "openhands_pypi",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 7795,
+"estimated_tokens": 8210
+},
+{
+"session": "openhands_pypi",
+"call": 2,
+"predicted": 0.9783,
+"predicted_latest": 0.9783,
+"measured": 0.9662,
+"tokens": 8068,
+"estimated_tokens": 8392
+},
+{
+"session": "openhands_pypi",
+"call": 3,
+"predicted": 0.9821,
+"predicted_latest": 0.9821,
+"measured": 0.9723,
+"tokens": 8298,
+"estimated_tokens": 8545
+},
+{
+"session": "openhands_pypi",
+"call": 4,
+"predicted": 0.9813,
+"predicted_latest": 0.9813,
+"measured": 0.971,
+"tokens": 8546,
+"estimated_tokens": 8707
+},
+{
+"session": "openhands_pypi",
+"call": 5,
+"predicted": 0.9828,
+"predicted_latest": 0.9828,
+"measured": 0.9738,
+"tokens": 8776,
+"estimated_tokens": 8860
+},
+{
+"session": "openhands_pypi",
+"call": 6,
+"predicted": 0.9976,
+"predicted_latest": 0.9976,
+"measured": 0.9973,
+"tokens": 8800,
+"estimated_tokens": 8881
+},
+{
+"session": "openhands_pypi",
+"call": 7,
+"predicted": 0.9825,
+"predicted_latest": 0.9825,
+"measured": 0.9737,
+"tokens": 9038,
+"estimated_tokens": 9039
+},
+{
+"session": "openhands_pypi",
+"call": 8,
+"predicted": 0.982,
+"predicted_latest": 0.982,
+"measured": 0.9731,
+"tokens": 9288,
+"estimated_tokens": 9205
+},
+{
+"session": "openhands_pypi",
+"call": 9,
+"predicted": 0.9974,
+"predicted_latest": 0.9974,
+"measured": 0.9972,
+"tokens": 9314,
+"estimated_tokens": 9229
+},
+{
+"session": "openhands_pypi",
+"call": 10,
+"predicted": 0.9833,
+"predicted_latest": 0.9833,
+"measured": 0.9757,
+"tokens": 9546,
+"estimated_tokens": 9385
+},
+{
+"session": "pydantic_ai-cache",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2674,
+"estimated_tokens": 2876
+},
+{
+"session": "pydantic_ai-cache",
+"call": 2,
+"predicted": 0.9758,
+"predicted_latest": 0.9758,
+"measured": 0.9626,
+"tokens": 2778,
+"estimated_tokens": 2947
+},
+{
+"session": "pydantic_ai-cache",
+"call": 3,
+"predicted": 0.9449,
+"predicted_latest": 0.9449,
+"measured": 0.9433,
+"tokens": 2945,
+"estimated_tokens": 3118
+},
+{
+"session": "pydantic_ai-cache",
+"call": 4,
+"predicted": 0.9906,
+"predicted_latest": 0.9906,
+"measured": 0.9899,
+"tokens": 2975,
+"estimated_tokens": 3147
+},
+{
+"session": "pydantic_ai-cache",
+"call": 5,
+"predicted": 0.98,
+"predicted_latest": 0.98,
+"measured": 0.9675,
+"tokens": 3075,
+"estimated_tokens": 3211
+},
+{
+"session": "pydantic_ai-cache",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9897,
+"tokens": 3107,
+"estimated_tokens": 3240
+},
+{
+"session": "pydantic_ai-cache",
+"call": 7,
+"predicted": 0.9784,
+"predicted_latest": 0.9784,
+"measured": 0.9676,
+"tokens": 3211,
+"estimated_tokens": 3311
+},
+{
+"session": "pydantic_ai",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0022,
+"tokens": 2672,
+"estimated_tokens": 2874
+},
+{
+"session": "pydantic_ai",
+"call": 2,
+"predicted": 0.9757,
+"predicted_latest": 0.9757,
+"measured": 0.9625,
+"tokens": 2776,
+"estimated_tokens": 2945
+},
+{
+"session": "pydantic_ai",
+"call": 3,
+"predicted": 0.9449,
+"predicted_latest": 0.9449,
+"measured": 0.9433,
+"tokens": 2943,
+"estimated_tokens": 3116
+},
+{
+"session": "pydantic_ai",
+"call": 4,
+"predicted": 0.9906,
+"predicted_latest": 0.9906,
+"measured": 0.9899,
+"tokens": 2973,
+"estimated_tokens": 3145
+},
+{
+"session": "pydantic_ai",
+"call": 5,
+"predicted": 0.98,
+"predicted_latest": 0.98,
+"measured": 0.9675,
+"tokens": 3073,
+"estimated_tokens": 3209
+},
+{
+"session": "pydantic_ai",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9897,
+"tokens": 3105,
+"estimated_tokens": 3238
+},
+{
+"session": "pydantic_ai",
+"call": 7,
+"predicted": 0.9784,
+"predicted_latest": 0.9784,
+"measured": 0.9676,
+"tokens": 3209,
+"estimated_tokens": 3309
+},
+{
+"session": "smolagents",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0003,
+"tokens": 3868,
+"estimated_tokens": 3923
+},
+{
+"session": "smolagents",
+"call": 2,
+"predicted": 0.9847,
+"predicted_latest": 0.9847,
+"measured": 0.9787,
+"tokens": 3952,
+"estimated_tokens": 3984
+},
+{
+"session": "smolagents",
+"call": 3,
+"predicted": 0.9612,
+"predicted_latest": 0.9612,
+"measured": 0.9644,
+"tokens": 4098,
+"estimated_tokens": 4145
+},
+{
+"session": "smolagents",
+"call": 4,
+"predicted": 0.98,
+"predicted_latest": 0.98,
+"measured": 0.9764,
+"tokens": 4197,
+"estimated_tokens": 4230
+},
+{
+"session": "smolagents",
+"call": 5,
+"predicted": 0.9875,
+"predicted_latest": 0.9875,
+"measured": 0.9813,
+"tokens": 4277,
+"estimated_tokens": 4283
+},
+{
+"session": "smolagents",
+"call": 6,
+"predicted": 0.9824,
+"predicted_latest": 0.9824,
+"measured": 0.9783,
+"tokens": 4372,
+"estimated_tokens": 4359
+},
+{
+"session": "smolagents",
+"call": 7,
+"predicted": 0.9863,
+"predicted_latest": 0.9863,
+"measured": 0.9811,
+"tokens": 4456,
+"estimated_tokens": 4420
+},
+{
+"session": "strands-cache",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0004,
+"tokens": 2660,
+"estimated_tokens": 2859
+},
+{
+"session": "strands-cache",
+"call": 2,
+"predicted": 0.9756,
+"predicted_latest": 0.9756,
+"measured": 0.9627,
+"tokens": 2763,
+"estimated_tokens": 2930
+},
+{
+"session": "strands-cache",
+"call": 3,
+"predicted": 0.9446,
+"predicted_latest": 0.9446,
+"measured": 0.943,
+"tokens": 2930,
+"estimated_tokens": 3101
+},
+{
+"session": "strands-cache",
+"call": 4,
+"predicted": 0.9905,
+"predicted_latest": 0.9905,
+"measured": 0.9899,
+"tokens": 2960,
+"estimated_tokens": 3130
+},
+{
+"session": "strands-cache",
+"call": 5,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9676,
+"tokens": 3059,
+"estimated_tokens": 3194
+},
+{
+"session": "strands-cache",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9896,
+"tokens": 3091,
+"estimated_tokens": 3223
+},
+{
+"session": "strands-cache",
+"call": 7,
+"predicted": 0.9783,
+"predicted_latest": 0.9783,
+"measured": 0.9678,
+"tokens": 3194,
+"estimated_tokens": 3294
+},
+{
+"session": "strands",
+"call": 1,
+"predicted": 0.0,
+"predicted_latest": 0.0,
+"measured": 0.0011,
+"tokens": 2658,
+"estimated_tokens": 2857
+},
+{
+"session": "strands",
+"call": 2,
+"predicted": 0.9756,
+"predicted_latest": 0.9756,
+"measured": 0.9627,
+"tokens": 2761,
+"estimated_tokens": 2928
+},
+{
+"session": "strands",
+"call": 3,
+"predicted": 0.9446,
+"predicted_latest": 0.9446,
+"measured": 0.943,
+"tokens": 2928,
+"estimated_tokens": 3099
+},
+{
+"session": "strands",
+"call": 4,
+"predicted": 0.9905,
+"predicted_latest": 0.9905,
+"measured": 0.9899,
+"tokens": 2958,
+"estimated_tokens": 3128
+},
+{
+"session": "strands",
+"call": 5,
+"predicted": 0.9799,
+"predicted_latest": 0.9799,
+"measured": 0.9676,
+"tokens": 3057,
+"estimated_tokens": 3192
+},
+{
+"session": "strands",
+"call": 6,
+"predicted": 0.9911,
+"predicted_latest": 0.9911,
+"measured": 0.9896,
+"tokens": 3089,
+"estimated_tokens": 3221
+},
+{
+"session": "strands",
+"call": 7,
+"predicted": 0.9783,
+"predicted_latest": 0.9783,
+"measured": 0.9677,
+"tokens": 3192,
+"estimated_tokens": 3292
+}
+]
+}

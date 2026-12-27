@@ -77,25 +77,9 @@ def build_rows() -> list[tuple[str, str, str, str, str, str, str, str]]:
             )
         )
 
-    # 3. Bedrock Nova Pro 10-turn session (2026-12-05-nova-pro-10turn.json)
-    np_file = "2026-12-05-nova-pro-10turn.json"
-    np = json.loads((LIVE / np_file).read_text())
-    turns = int(np["turns"])
-    n_before = Decimal(np["without_wrap"]["total_usd"])
-    n_after = Decimal(np["with_wrap"]["total_usd"])
-    rows.append(
-        (
-            "Amazon Nova Pro (Bedrock)",
-            f"{turns} turns",
-            'Same clock-in-system session: no wrap vs `ctxcache.wrap(..., mode="optimize")`',
-            f"${n_before}",
-            f"${n_after}",
-            f"{per_1k(n_before, turns)} -> {per_1k(n_after, turns)}",
-            pct_saved(n_before, n_after),
-            f"[{np_file}]({REPO_BLOB}/{np_file})",
-        )
-    )
-
+    # The Nova Pro session (2026-12-05-nova-pro-10turn.json) is left out. Its receipt
+    # prices cache writes at $0.80 per million, and AWS lists them at $0.00. At the AWS
+    # price the session without CtxCache is the cheaper one. See docs/LAB_FINDINGS.md.
     return rows
 
 
@@ -110,7 +94,7 @@ def render_markdown() -> str:
         )
     lines.append("")
     lines.append(
-        '*Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); Amazon Nova Pro is a 10-turn live Bedrock Converse session comparing identical calls without `ctxcache.wrap` vs with `ctxcache.wrap(..., mode="optimize")`. These numbers do not cover static prompts that already hit cache or models without prompt caching.*'
+        '*Every number is computed directly from tracked JSON receipts in `bench/live/`. Claude rows are single-pair calls with Claude Code `cache_control` already active (isolating timestamp relocation); One pair per model, so there is no error range. These numbers do not cover static prompts that already hit cache or models without prompt caching.*'
     )
     return "\n".join(lines)
 

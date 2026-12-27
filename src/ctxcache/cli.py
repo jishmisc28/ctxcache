@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +64,14 @@ def cmd_report(args: argparse.Namespace) -> int:
         f"calls {tot_calls} · input {tot_in:,} tok · read {tot_read:,} ({read_share_pct:.1f}%) · written {tot_write:,} · uncached {tot_uncached:,} · output {tot_out:,}"
     )
     print(f"total cost: ${cost_usd} USD")
+    compared = [c for c in calls if c.get("uncached_cost_usd") is not None]
+    if compared:
+        paid = sum((Decimal(c["cost_usd"]) for c in compared), Decimal(0))
+        plain = sum((Decimal(c["uncached_cost_usd"]) for c in compared), Decimal(0))
+        if plain > 0:
+            change = (plain - paid) / plain * 100
+            word = "less" if change >= 0 else "MORE"
+            print(f"without caching: ${plain} USD ({abs(change):.1f}% {word} with caching)")
     if unreported_calls:
         print(
             f"usage not reported: {unreported_calls} call(s) "
@@ -87,7 +96,7 @@ def cmd_report(args: argparse.Namespace) -> int:
             details = b.get("details", "")
             print(f"  call {c:<4} {cause:<20} {details}")
     else:
-        print("\nprefix breaks: 0 (perfect prefix stability)")
+        print("\nprefix breaks: 0")
 
     by_call: dict[int, dict[str, Any]] = {}
     for b in breaks_list:
@@ -400,6 +409,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ctxcache", description="CtxCache context engine CLI")
     subparsers = parser.add_subparsers(dest="command")
 
+    from ctxcache import usertest
+
+    usertest.add_parsers(subparsers)
+
+    p_providers = subparsers.add_parser(
+        "providers", help="Show the caching rules this version uses, with source and date"
+    )
+    p_providers.add_argument("provider", nargs="?", help="anthropic, openai, bedrock, or gemini")
+    p_providers.add_argument("--model", help="Show what is known about one model")
+    p_providers.add_argument("--json", action="store_true")
+
     # report
     p_report = subparsers.add_parser(
         "report", help="Report prompt caching performance for a session"
@@ -434,7 +454,7 @@ def main(argv: list[str] | None = None) -> int:
         "check",
         help="Run a command on the local fake provider and fail on a user-caused prefix break",
         description=(
-            "Runs COMMAND with CTXcache_HOME and CTXcache_TRACE_DIR pointed at an empty directory. "
+            "Runs COMMAND with CTXCACHE_HOME and CTXCACHE_TRACE_DIR pointed at an empty directory. "
             "The command should call ctxcache.wrap around ctxcache.testing.FakeProvider so no "
             "network is used. "
             "Exit 0: calls recorded and no user-caused prefix break. "
@@ -477,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
     # doctor
     p_doctor = subparsers.add_parser(
         "doctor",
-        help="Scan Python files for prompt-cache breaks (clock in system prompt, unstable tool order, unsorted JSON)",
+        help="Scan Python files for prompt-cache breaks (clock in system prompt, unstable tool order)",
     )
     p_doctor.add_argument(
         "path",
@@ -496,9 +516,28 @@ def main(argv: list[str] | None = None) -> int:
         help="Exit 0 even when findings are reported",
     )
 
-    args = parser.parse_args(argv)
+    # lab
+    from ctxcache.lab import cli as lab_cli
 
-    if args.command == "report":
+    lab_cli.add_parser(subparsers)
+
+    argv = list(sys.argv[1:] if argv is None else argv)
+    rest: list[str] = []
+    if argv[:1] == ["test"] and "--" in argv:  # everything after -- is the user's command
+        cut = argv.index("--")
+        argv, rest = argv[:cut], argv[cut + 1 :]
+    args = parser.parse_args(argv)
+    args.rest = rest
+
+    if args.command == "test":
+        return usertest.cmd_test(args)
+    elif args.command == "providers":
+        from ctxcache.capabilities import cmd_providers
+
+        return cmd_providers(args)
+    elif args.command == "verify":
+        return usertest.cmd_verify(args)
+    elif args.command == "report":
         return cmd_report(args)
     elif args.command == "diagnose":
         return cmd_diagnose(args)
@@ -516,6 +555,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_bench(args)
     elif args.command == "doctor":
         return cmd_doctor(args)
+    elif args.command == "lab":
+        return lab_cli.main(args)
     else:
         parser.print_help()
         return 0

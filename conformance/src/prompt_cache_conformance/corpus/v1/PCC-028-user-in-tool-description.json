@@ -1,0 +1,332 @@
+{
+ "id": "PCC-028",
+ "version": 1,
+ "title": "A tool description names the user",
+ "category": "user identity",
+ "health": "defective",
+ "expected_causes": [
+  "tool_set"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "volatile value in prefix",
+ "rationale": "Per-user text in a tool definition sits at the very front.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders of Asha.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders of Ben.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders of Chen.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders of Dalia.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

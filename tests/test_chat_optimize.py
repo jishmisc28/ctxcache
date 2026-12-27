@@ -130,6 +130,10 @@ def test_optimize_chat_moves_clock_out_of_system_message() -> None:
     assert any(change.get("kind") == "volatile_relocated" for change in changes)
 
 
+# Longer than any cache minimum. optimize leaves a shorter prompt alone.
+RULES = "Follow the rules. " * 1500
+
+
 class ChatCompletions:
     def __init__(self) -> None:
         self.sent: list[dict[str, Any]] = []
@@ -156,10 +160,10 @@ def test_wrap_optimize_rewrites_chat_system_message(
     client = _Client()
     wrapped = ctxcache.wrap(client, mode="optimize")
     messages = [
-        {"role": "system", "content": "Rules.\nCurrent time: 2026-11-02T09:00:00"},
+        {"role": "system", "content": f"{RULES}\nCurrent time: 2026-11-02T09:00:00"},
         {"role": "user", "content": "Say ok."},
     ]
-    wrapped.chat.completions.create(model="openai.gpt-oss-120b-1:0", messages=messages)
+    wrapped.chat.completions.create(model="gpt-5.5", messages=messages)
     sent = client.chat.completions.sent[0]["messages"]
     assert "2026-11-02T09:00:00" not in sent[0]["content"]
     assert "2026-11-02T09:00:00" in sent[-1]["content"]
@@ -172,21 +176,17 @@ def test_wrap_optimize_repeats_the_clock_on_the_next_turn(
     client = _Client()
     wrapped = ctxcache.wrap(client, mode="optimize")
     first = [
-        {"role": "system", "content": "Rules.\nCurrent time: 2026-11-02T08:00:00"},
+        {"role": "system", "content": f"{RULES}\nCurrent time: 2026-11-02T08:00:00"},
         {"role": "user", "content": "Turn 1"},
     ]
     second = [
-        {"role": "system", "content": "Rules.\nCurrent time: 2026-11-02T08:00:10"},
+        {"role": "system", "content": f"{RULES}\nCurrent time: 2026-11-02T08:00:10"},
         {"role": "user", "content": "Turn 1"},
         {"role": "assistant", "content": "Noted."},
         {"role": "user", "content": "Turn 2"},
     ]
-    wrapped.chat.completions.create(
-        model="openai.gpt-oss-120b-1:0", messages=first, session_id="clock"
-    )
-    wrapped.chat.completions.create(
-        model="openai.gpt-oss-120b-1:0", messages=second, session_id="clock"
-    )
+    wrapped.chat.completions.create(model="gpt-5.5", messages=first, session_id="clock")
+    wrapped.chat.completions.create(model="gpt-5.5", messages=second, session_id="clock")
     sent_first = client.chat.completions.sent[0]["messages"]
     sent_second = client.chat.completions.sent[1]["messages"]
     assert sent_second[1]["content"] == sent_first[1]["content"]
@@ -226,8 +226,8 @@ def test_wrap_observe_leaves_chat_messages_unchanged(
     client = _Client()
     wrapped = ctxcache.wrap(client, mode="observe")
     messages = [
-        {"role": "system", "content": "Rules.\nCurrent time: 2026-11-02T09:00:00"},
+        {"role": "system", "content": f"{RULES}\nCurrent time: 2026-11-02T09:00:00"},
         {"role": "user", "content": "Say ok."},
     ]
-    wrapped.chat.completions.create(model="openai.gpt-oss-120b-1:0", messages=messages)
+    wrapped.chat.completions.create(model="gpt-5.5", messages=messages)
     assert client.chat.completions.sent[0]["messages"] == messages

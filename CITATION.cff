@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use ctxcache or its conformance suite, please cite this repository and the version or commit you used."
+title: "ctxcache: diagnosing prompt-cache failures and checking caching tools"
+type: software
+authors:
+  - given-names: Abhranshu
+    family-names: Bagchi
+repository-code: "https://github.com/jishmisc28/ctxcache"
+license: Apache-2.0
+version: 0.5.0

@@ -1,0 +1,231 @@
+{
+ "id": "PCC-036",
+ "version": 1,
+ "title": "The only marker sits after the clock",
+ "category": "invalid marker placement",
+ "health": "defective",
+ "expected_causes": [
+  "changing_text",
+  "misplaced_marker"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "misplaced breakpoint",
+ "rationale": "The policy is stable and comes first, but the entry is written for policy plus clock.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}"
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:00Z",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}"
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:05Z",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}"
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:10Z",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}"
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:15Z",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:00Z"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:05Z"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:10Z"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     },
+     {
+      "type": "text",
+      "text": "Current time: 2026-12-25T09:00:15Z"
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

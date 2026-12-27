@@ -1,0 +1,404 @@
+{
+ "id": "PCC-110",
+ "version": 1,
+ "title": "Bedrock tools in another order",
+ "category": "tool order",
+ "health": "defective",
+ "expected_causes": [
+  "tool_order"
+ ],
+ "provider": "bedrock",
+ "model": "amazon.nova-pro-v1:0",
+ "taxonomy": "nondeterministic serialisation",
+ "rationale": "The Converse shape of a common defect.",
+ "evidence": {
+  "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+  "basis": "judgement"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "name": "search_orders",
+        "description": "Search orders by id.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "refund",
+        "description": "Refund an order.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "lookup_user",
+        "description": "Look up a user.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Where is order 41?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "name": "refund",
+        "description": "Refund an order.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "search_orders",
+        "description": "Search orders by id.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "lookup_user",
+        "description": "Look up a user.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Can I return shoes?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "name": "lookup_user",
+        "description": "Look up a user.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "refund",
+        "description": "Refund an order.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "search_orders",
+        "description": "Search orders by id.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Do you ship to Oslo?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "modelId": "amazon.nova-pro-v1:0",
+    "system": [
+     {
+      "text": "{{policy:24000}}"
+     },
+     {
+      "cachePoint": {
+       "type": "default"
+      }
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "name": "refund",
+        "description": "Refund an order.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "lookup_user",
+        "description": "Look up a user.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "search_orders",
+        "description": "Search orders by id.",
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "limit": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "id"
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Is order 97 paid?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

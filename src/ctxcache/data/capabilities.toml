@@ -1,0 +1,204 @@
+# What each provider documents about its prompt cache. One rule per entry.
+#
+# confidence: documented = read in the provider's own docs on the date given.
+#             measured   = also seen in this project's own live receipts.
+#             assumed    = not documented; the simulator needs a value, so it uses this one.
+# Prices and per-model minimums are in providers.toml.
+
+[[rule]]
+provider = "anthropic"
+topic = "activation"
+value = "explicit"
+detail = "Nothing is cached without cache_control on a block, or the automatic top-level cache_control."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "anthropic"
+topic = "max_markers"
+value = 4
+detail = "A request with more is refused."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "anthropic"
+topic = "lookback_blocks"
+value = 20
+detail = "Each marker checks at most 20 block positions, itself included."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "anthropic"
+topic = "lifetime_seconds"
+value = 300
+detail = "Five minutes, refreshed on use. ttl 1h gives one hour at twice the input price. One-hour markers come before five-minute ones."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "anthropic"
+topic = "below_minimum"
+value = "ignored"
+detail = "The marker is ignored with no error. Minimums run from 512 to 4,096 tokens by model."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "anthropic"
+topic = "usage_fields"
+value = "input_tokens excludes cached tokens"
+detail = "Add cache_read_input_tokens and cache_creation_input_tokens. The write split by lifetime is in cache_creation."
+source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+checked = "2026-12-25"
+confidence = "measured"
+
+[[rule]]
+provider = "openai"
+topic = "activation"
+value = "automatic"
+detail = "From GPT-5.6 also explicit prompt_cache_breakpoint blocks. Explicit-only mode with no breakpoint caches nothing."
+source = "https://developers.openai.com/api/docs/guides/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "openai"
+topic = "max_markers"
+value = 4
+detail = "Four cache writes per request from GPT-5.6. In implicit mode the automatic breakpoint uses one."
+source = "https://developers.openai.com/api/docs/guides/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "openai"
+topic = "instructions_placement"
+value = "after input from GPT-6.2"
+detail = "Top-level instructions are appended after input on GPT-6.2 and later and billed as plain input on every call. A developer message at the start of input is cached."
+source = "https://developers.openai.com/api/docs/guides/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "openai"
+topic = "lifetime_seconds"
+value = 1800
+detail = "From GPT-5.6 at least 30 minutes, with writes at 1.25 times input. ttl 12h costs 2.5 times input; the simulator does not model it yet."
+source = "https://developers.openai.com/api/docs/guides/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "openai"
+topic = "breakpoint_interval"
+value = 2048
+detail = "GPT-5.5 and earlier models place breakpoints at intervals that differ by model. The simulator uses 2,048 for GPT-5.5 and 128 for the others."
+source = "https://developers.openai.com/api/docs/guides/prompt-caching"
+checked = "2026-12-24"
+confidence = "assumed"
+
+[[rule]]
+provider = "openai"
+topic = "usage_fields"
+value = "input tokens include cached tokens"
+detail = "cached_tokens is a part of the total. Adding it again counts it twice."
+source = "https://developers.openai.com/api/docs/guides/prompt-caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "bedrock"
+topic = "activation"
+value = "explicit"
+detail = "cachePoint blocks on Converse. On OpenAI models Converse does not support explicit caching. Nova also caches implicitly for latency, and does not report it."
+source = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "bedrock"
+topic = "max_markers"
+value = 4
+detail = "Four checkpoints for Claude and Nova."
+source = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "bedrock"
+topic = "marker_fields"
+value = "system and messages on Nova"
+detail = "Claude also accepts a checkpoint in tools. Nova does not."
+source = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "bedrock"
+topic = "maximum_tokens"
+value = 20000
+detail = "Nova caches at most 20,000 tokens. The simulator does not model this limit yet."
+source = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "bedrock"
+topic = "lookback_blocks"
+value = 20
+detail = "About 20 content blocks before a checkpoint, described for Claude. The simulator uses it for every Bedrock model."
+source = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+checked = "2026-12-25"
+confidence = "assumed"
+
+[[rule]]
+provider = "bedrock"
+topic = "usage_fields"
+value = "inputTokens excludes cached tokens"
+detail = "Add cacheReadInputTokens and cacheWriteInputTokens."
+source = "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+checked = "2026-12-25"
+confidence = "measured"
+
+[[rule]]
+provider = "gemini"
+topic = "activation"
+value = "implicit"
+detail = "On by default from Gemini 2.5. Opportunistic: Google promises no hit. Gemini 4 has implicit caching only."
+source = "https://ai.google.dev/gemini-api/docs/caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "gemini"
+topic = "price_change"
+value = "2027-01-12"
+detail = "From this day cache writes on Gemini 4 cost 1.25 times input. The price table still has the rate valid today."
+source = "https://ai.google.dev/gemini-api/docs/caching"
+checked = "2026-12-25"
+confidence = "documented"
+
+[[rule]]
+provider = "gemini"
+topic = "lifetime_seconds"
+value = 3600
+detail = "Google gives no guaranteed lifetime, only best effort up to 24 hours. The simulator uses one hour and always hits, which is the best case."
+source = "https://ai.google.dev/gemini-api/docs/caching"
+checked = "2026-12-25"
+confidence = "assumed"
+
+[[rule]]
+provider = "gemini"
+topic = "usage_fields"
+value = "prompt tokens include cached tokens"
+detail = "cachedContentTokenCount is a part of promptTokenCount."
+source = "https://ai.google.dev/gemini-api/docs/caching"
+checked = "2026-12-25"
+confidence = "documented"

@@ -1,0 +1,538 @@
+# Copied by scripts/sync_conformance.py from src/ctxcache/data/providers.toml. Edit it there.
+# Provider caching parameters, pricing, and invalidation rules.
+# Each entry is sourced and dated. Never hard-code these values in code.
+# Date: 2026-10-19
+
+[providers.gemini]
+name = "Google Gemini"
+source_url = "https://ai.google.dev/gemini-api/docs/pricing"
+source_date = "2026-12-08"
+caching_mode = "implicit_and_explicit"
+default_ttl_seconds = 3600
+min_prefix_tokens = 2048
+read_multiplier = 0.10
+write_multiplier = 1.00
+usage_cached_tokens_field = "cachedContentTokenCount"
+usage_total_input_field = "promptTokenCount"
+usage_output_field = "candidatesTokenCount"
+
+[providers.gemini.models."gemini-2.5-flash"]
+input_price_per_million = 0.30
+output_price_per_million = 2.50
+min_prefix_tokens = 2048
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+[providers.gemini.models."gemini-2.5-flash-lite"]
+input_price_per_million = 0.10
+output_price_per_million = 0.40
+min_prefix_tokens = 2048  # unverified: Google's caching page lists 2.5 Flash/Pro at 2048 and newer models at 4096
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+[providers.gemini.models."gemini-3.5-flash"]
+input_price_per_million = 1.50
+output_price_per_million = 9.00
+min_prefix_tokens = 4096  # unverified: Google's caching page lists newer models at 4096
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+# Read 2026-12-27 on Google's pricing and caching pages. Google lists 0.75 and 3.75 through
+# 2026-12-31, then 1.50 and 7.50. The later price is used. Shares of cost are the same.
+[providers.gemini.models."gemini-3.8-flash"]
+input_price_per_million = 1.50
+output_price_per_million = 7.50
+min_prefix_tokens = 4096
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+# Gemini 4: https://ai.google.dev/gemini-api/docs/pricing and /docs/caching, both read
+# 2026-12-25 (standard tier). Implicit caching only. From 2027-01-12 Google bills cache
+# writes on these models at 1.25x input: change write_multiplier on that day.
+[providers.gemini.models."gemini-4-carbon"]
+input_price_per_million = 4.00
+output_price_per_million = 20.00
+min_prefix_tokens = 4096
+read_multiplier = 0.05
+write_multiplier = 1.00
+
+[providers.gemini.models."gemini-4-neon"]
+input_price_per_million = 3.00
+output_price_per_million = 15.00
+min_prefix_tokens = 4096
+read_multiplier = 0.05
+write_multiplier = 1.00
+
+[providers.gemini.models."gemini-helium"]
+input_price_per_million = 1.50
+output_price_per_million = 7.50
+min_prefix_tokens = 4096
+read_multiplier = 0.05
+write_multiplier = 1.00
+
+[providers.gemini.models."gemini-4-hydrogen"]
+input_price_per_million = 1.50
+output_price_per_million = 7.50
+min_prefix_tokens = 4096
+read_multiplier = 0.05
+write_multiplier = 1.00
+
+[providers.anthropic]
+name = "Anthropic"
+source_url = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+source_date = "2026-12-08"
+caching_mode = "explicit_breakpoints"
+default_ttl_seconds = 300
+long_ttl_seconds = 3600
+min_prefix_tokens = 1024
+max_breakpoints = 4
+lookback_blocks = 20
+read_multiplier = 0.10
+write_multiplier_5m = 1.25
+write_multiplier_1h = 2.00
+usage_cache_read_field = "cache_read_input_tokens"
+usage_cache_creation_field = "cache_creation_input_tokens"
+usage_total_input_field = "input_tokens"
+usage_output_field = "output_tokens"
+levels = ["tools", "system", "messages"]
+
+[providers.anthropic.models."claude-sonnet-4-5"]
+input_price_per_million = 3.00
+output_price_per_million = 15.00
+min_prefix_tokens = 1024  # unverified: not listed in Anthropic's current minimums table
+read_multiplier = 0.10
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-haiku-4-5"]
+input_price_per_million = 1.00
+output_price_per_million = 5.00
+min_prefix_tokens = 4096
+read_multiplier = 0.10
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-4-5"]
+input_price_per_million = 5.00
+output_price_per_million = 25.00
+min_prefix_tokens = 4096
+read_multiplier = 0.10
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-sonnet-5-5"]
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 512
+read_multiplier = 0.05
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-5-5"]
+input_price_per_million = 4.00
+output_price_per_million = 20.00
+min_prefix_tokens = 512
+read_multiplier = 0.05
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-fable-5-2"]
+input_price_per_million = 8.00
+output_price_per_million = 40.00
+min_prefix_tokens = 512
+read_multiplier = 0.025
+write_multiplier = 1.25
+
+# Rows below: https://platform.claude.com/docs/en/about-claude/pricing and the
+# minimums table on the prompt caching page, both read 2026-12-24.
+[providers.anthropic.models."claude-opus-5-6"]
+input_price_per_million = 4.00
+output_price_per_million = 20.00
+min_prefix_tokens = 512
+read_multiplier = 0.050
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-sonnet-5-6"]
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 512
+read_multiplier = 0.050
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-5"]
+input_price_per_million = 5.00
+output_price_per_million = 25.00
+min_prefix_tokens = 512
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-sonnet-5"]
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 1024
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-fable-5-1"]
+input_price_per_million = 10.00
+output_price_per_million = 50.00
+min_prefix_tokens = 512
+read_multiplier = 0.025
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-fable-5"]
+input_price_per_million = 10.00
+output_price_per_million = 50.00
+min_prefix_tokens = 512
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-4-8"]
+input_price_per_million = 5.00
+output_price_per_million = 25.00
+min_prefix_tokens = 1024
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-4-7"]
+input_price_per_million = 5.00
+output_price_per_million = 25.00
+min_prefix_tokens = 2048
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-opus-4-6"]
+input_price_per_million = 5.00
+output_price_per_million = 25.00
+min_prefix_tokens = 4096
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+[providers.anthropic.models."claude-sonnet-4-6"]
+input_price_per_million = 3.00
+output_price_per_million = 15.00
+min_prefix_tokens = 1024
+read_multiplier = 0.100
+write_multiplier = 1.25
+
+# The whole request moves to the long-prompt price above 100,000 prompt tokens.
+[providers.anthropic.models."claude-haiku-5-5"]
+input_price_per_million = 0.10
+output_price_per_million = 0.50
+min_prefix_tokens = 512
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 100000
+long_input_price_per_million = 0.50
+long_output_price_per_million = 2.50
+
+[providers.openai]
+name = "OpenAI"
+source_url = "https://openai.com/api/pricing/"
+source_date = "2026-12-08"
+caching_mode = "automatic_prefix"
+default_ttl_seconds = 1800
+min_prefix_tokens = 1024
+max_breakpoints = 4
+read_multiplier = 0.50
+write_multiplier = 1.00
+usage_cache_read_field = "input_tokens_details.cached_tokens"
+usage_cache_write_field = "cache_write_tokens"
+usage_total_input_field = "prompt_tokens"
+usage_output_field = "completion_tokens"
+
+[providers.openai.models."gpt-4o"]
+input_price_per_million = 2.50
+output_price_per_million = 10.00
+min_prefix_tokens = 1024
+read_multiplier = 0.50
+write_multiplier = 1.00
+
+[providers.openai.models."gpt-4o-mini"]
+input_price_per_million = 0.15
+output_price_per_million = 0.60
+min_prefix_tokens = 1024
+read_multiplier = 0.50
+write_multiplier = 1.00
+
+# Rows below: https://developers.openai.com/api/docs/pricing (standard tier) and
+# the prompt caching guide, both read 2026-12-24. Cache writes are billed from
+# GPT-5.6 on: 1.25x input for the 30-minute lifetime. Above 272,000 prompt tokens
+# input doubles and output is 1.5x. The guide gives 1,024 tokens as the minimum
+# from GPT-5.6; earlier models vary with request settings, so 1,024 is approximate.
+[providers.openai.models."gpt-6.3-astra"]
+instructions_after_input = true
+explicit_breakpoints = true
+input_price_per_million = 8.00
+output_price_per_million = 40.00
+min_prefix_tokens = 1024
+read_multiplier = 0.05
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 16.00
+long_output_price_per_million = 60.00
+
+[providers.openai.models."gpt-6.2-astra"]
+instructions_after_input = true
+explicit_breakpoints = true
+input_price_per_million = 8.00
+output_price_per_million = 40.00
+min_prefix_tokens = 1024
+read_multiplier = 0.05
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 16.00
+long_output_price_per_million = 60.00
+
+[providers.openai.models."gpt-6-astra"]
+explicit_breakpoints = true
+input_price_per_million = 10.00
+output_price_per_million = 50.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 20.00
+long_output_price_per_million = 75.00
+
+[providers.openai.models."gpt-6.2-sol"]
+instructions_after_input = true
+explicit_breakpoints = true
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 1024
+read_multiplier = 0.05
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 4.00
+long_output_price_per_million = 15.00
+
+[providers.openai.models."gpt-6.1-sol"]
+explicit_breakpoints = true
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 1024
+read_multiplier = 0.05
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 4.00
+long_output_price_per_million = 15.00
+
+[providers.openai.models."gpt-6-sol"]
+explicit_breakpoints = true
+input_price_per_million = 2.00
+output_price_per_million = 10.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 4.00
+long_output_price_per_million = 15.00
+
+[providers.openai.models."gpt-6.1-terra"]
+explicit_breakpoints = true
+input_price_per_million = 1.00
+output_price_per_million = 5.00
+min_prefix_tokens = 1024
+read_multiplier = 0.05
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 2.00
+long_output_price_per_million = 7.50
+
+[providers.openai.models."gpt-6-luna"]
+explicit_breakpoints = true
+input_price_per_million = 0.10
+output_price_per_million = 0.50
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 0.20
+long_output_price_per_million = 0.75
+
+[providers.openai.models."gpt-5.6-sol"]
+explicit_breakpoints = true
+input_price_per_million = 5.00
+output_price_per_million = 30.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 10.00
+long_output_price_per_million = 45.00
+
+[providers.openai.models."gpt-5.6-terra"]
+explicit_breakpoints = true
+input_price_per_million = 2.00
+output_price_per_million = 12.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 4.00
+long_output_price_per_million = 18.00
+
+[providers.openai.models."gpt-5.6-luna"]
+explicit_breakpoints = true
+input_price_per_million = 0.20
+output_price_per_million = 1.20
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+long_prompt_threshold = 272000
+long_input_price_per_million = 0.40
+long_output_price_per_million = 1.80
+
+[providers.openai.models."gpt-5.5"]
+input_price_per_million = 5.00
+output_price_per_million = 30.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.00
+long_prompt_threshold = 272000
+long_input_price_per_million = 10.00
+long_output_price_per_million = 45.00
+
+[providers.openai.models."gpt-5.4"]
+input_price_per_million = 2.50
+output_price_per_million = 15.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.00
+long_prompt_threshold = 272000
+long_input_price_per_million = 5.00
+long_output_price_per_million = 22.50
+
+[providers.openai.models."gpt-5.4-mini"]
+input_price_per_million = 0.75
+output_price_per_million = 4.50
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+[providers.openai.models."gpt-5.4-nano"]
+input_price_per_million = 0.20
+output_price_per_million = 1.25
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+[providers.openai.models."gpt-5.2"]
+input_price_per_million = 1.75
+output_price_per_million = 14.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+[providers.openai.models."gpt-5.1"]
+input_price_per_million = 1.25
+output_price_per_million = 10.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.00
+
+[providers.openai.models."gpt-4.1"]
+input_price_per_million = 2.00
+output_price_per_million = 8.00
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 1.00
+
+# Amazon Bedrock, US East (N. Virginia). Prices are the on-demand rows in the
+# AWS price list, converted from USD per 1K tokens to USD per 1M tokens.
+# Nova cache read is 0.25x input. Nova cache write is $0.00 (0.00x; verified on AWS Cost Explorer 2026-12-06/07: USE1-NovaPro-cache-write-input-token-count = $0 and excluded from USE1-NovaPro-input-tokens). gpt-oss has input
+# and output prices and no cache-read row, so its multipliers stay at 1.
+# Cache minimums for Nova are from the Bedrock prompt-caching guide.
+[providers.bedrock]
+name = "Amazon Bedrock"
+source_url = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261111013037/us-east-1/index.json"
+source_date = "2026-11-11"
+caching_mode = "explicit_checkpoints"
+default_ttl_seconds = 300
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 0.00
+
+[providers.bedrock.models."amazon.nova-micro-v1:0"]
+cache_points = true
+input_price_per_million = 0.035
+output_price_per_million = 0.140
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 0.00
+
+[providers.bedrock.models."amazon.nova-lite-v1:0"]
+cache_points = true
+input_price_per_million = 0.060
+output_price_per_million = 0.240
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 0.00
+
+[providers.bedrock.models."openai.gpt-oss-120b-1:0"]
+input_price_per_million = 0.15
+output_price_per_million = 0.60
+min_prefix_tokens = 1024
+read_multiplier = 1.00
+write_multiplier = 1.00
+
+# Regional on-demand, US East, standard tier. Per 1K in the price list:
+# input 0.0033, output 0.0165, cache read 0.00033, cache write 30m 0.004125.
+# Read is 0.10x input. Write is 1.25x input. The global profile is cheaper
+# and is a separate model id below.
+[providers.bedrock.models."us.moonshotai.kimi-k3"]
+input_price_per_million = 3.30
+output_price_per_million = 16.50
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+
+[providers.bedrock.models."moonshotai.kimi-k3"]
+input_price_per_million = 3.30
+output_price_per_million = 16.50
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+
+# Global standard: input 0.003, output 0.015, cache read 0.0003, write 0.00375 per 1K.
+[providers.bedrock.models."global.moonshotai.kimi-k3"]
+input_price_per_million = 3.00
+output_price_per_million = 15.00
+min_prefix_tokens = 1024
+read_multiplier = 0.10
+write_multiplier = 1.25
+
+# Grok regional standard. Input 0.0022, output 0.0066, cache read 0.00055 per 1K.
+# The price list has no cache-write row, so a write is priced as standard input.
+[providers.bedrock.models."us.xai.grok-4.7"]
+input_price_per_million = 2.20
+output_price_per_million = 6.60
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 1.00
+
+[providers.bedrock.models."xai.grok-4.7"]
+input_price_per_million = 2.20
+output_price_per_million = 6.60
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 1.00
+
+[providers.bedrock.models."us.xai.grok-4.6"]
+input_price_per_million = 2.20
+output_price_per_million = 6.60
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 1.00
+
+[providers.bedrock.models."xai.grok-4.6"]
+input_price_per_million = 2.20
+output_price_per_million = 6.60
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 1.00
+
+# Nova Pro: input $0.80/1M, output $3.20/1M, cache read $0.20/1M (0.25x), cache write $0.00/1M (0.00x, verified on AWS Cost Explorer).
+[providers.bedrock.models."amazon.nova-pro-v1:0"]
+cache_points = true
+input_price_per_million = 0.80
+output_price_per_million = 3.20
+min_prefix_tokens = 1024
+read_multiplier = 0.25
+write_multiplier = 0.00

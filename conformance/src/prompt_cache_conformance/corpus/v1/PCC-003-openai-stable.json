@@ -1,0 +1,82 @@
+{
+ "id": "PCC-003",
+ "version": 1,
+ "title": "Automatic caching with a stable prompt",
+ "category": "necessary change",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "openai",
+ "model": "gpt-5.5",
+ "taxonomy": null,
+ "rationale": "This model caches without markers.",
+ "evidence": {
+  "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

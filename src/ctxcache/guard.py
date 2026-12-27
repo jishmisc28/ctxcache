@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-import re
+from collections import OrderedDict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from ctxcache.exceptions import CtxCachePrefixBreak
-from ctxcache.fingerprint import fingerprint_message
+from ctxcache.fingerprint import fingerprint_content
+from ctxcache.toolorder import tool_name
+from ctxcache.volatile_text import VOLATILE_PATTERN
 
 # Taxonomy of cause codes and user attribution
 # INV-10: below_minimum, short_session, ttl_expired, and provider_miss are NEVER user-caused.
@@ -29,11 +32,6 @@ CAUSE_ATTRIBUTION: dict[str, bool] = {
     "cold_subagent": False,  # Design trade-off
 }
 
-VOLATILE_PATTERN = re.compile(
-    r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}|git commit|session-|branch)",
-    re.IGNORECASE,
-)
-
 
 def is_user_caused(cause: str) -> bool:
     """Return whether a prefix break cause is attributable to user/application code (INV-10)."""
@@ -50,6 +48,104 @@ class BreakEvent:
     details: str
 
 
+def _message_print(message: Any) -> str:
+    """Fingerprint of a message. A string is taken to be one already."""
+    return message if isinstance(message, str) else fingerprint_content(message)
+
+
+# How much of each end of a message to remember. Long enough that two different
+# questions rarely share it, short enough to survive an edit in the middle.
+_EDGE_CHARS = 24
+_MAX_CONVERSATIONS = 64
+_LARGE_MESSAGE_CHARS = 4000  # about 1,000 tokens, the usual cache minimum
+Edges = tuple[str, str, int]
+
+
+def _message_edges(message: Any) -> Edges:
+    """Fingerprints of the first and last few characters of a message's text, and its length.
+
+    An edited message usually keeps one end. A new question keeps neither. Only
+    hashes are kept, so prompts do not stay in memory.
+    """
+    if not isinstance(message, dict):
+        return "", "", 0
+    content = message.get("content", message.get("parts"))
+    if isinstance(content, list):
+        content = "".join(
+            str(b.get("text", "")) if isinstance(b, dict) else str(b) for b in content
+        )
+    if not isinstance(content, str) or len(content) < _EDGE_CHARS:
+        return "", "", 0
+    role = str(message.get("role"))
+    return (
+        fingerprint_content({"role": role, "content": content[:_EDGE_CHARS]}),
+        fingerprint_content({"role": role, "content": content[-_EDGE_CHARS:]}),
+        len(content),
+    )
+
+
+def find_history_rewrite(
+    previous: Sequence[str],
+    current: Sequence[str],
+    previous_edges: Sequence[Edges] = (),
+    current_edges: Sequence[Edges] = (),
+) -> tuple[int, str] | None:
+    """(message index, what happened) when earlier messages were changed, else None.
+
+    ``previous`` and ``current`` are message fingerprints. A changed message is not
+    by itself a rewrite. These are all healthy, because the system prompt and tools
+    still hit the cache:
+
+    - the conversation grew, was retried, or was rewound to an earlier point;
+    - a new question follows the same shared messages (few-shot examples);
+    - a new conversation started, sharing nothing with the last one.
+    """
+    shared = 0
+    for before, after in zip(previous, current, strict=False):
+        if before != after:
+            break
+        shared += 1
+    if shared == min(len(previous), len(current)):
+        return None
+
+    if shared < len(previous_edges) and shared < len(current_edges):
+        head, tail, size = previous_edges[shared]
+        new_head, new_tail, new_size = current_edges[shared]
+        same_head = bool(head) and head == new_head
+        same_tail = bool(tail) and tail == new_tail
+        if same_head or same_tail:
+            if not shared == len(previous) - 1 == len(current) - 1:
+                return shared, f"Historical message at index {shared} was edited"
+            # Two newest messages built from one template are normal. A large one
+            # that changes at the start and not at the end loses everything after
+            # the change.
+            if not same_head and min(size, new_size) >= _LARGE_MESSAGE_CHARS:
+                return shared, f"The start of the large message at index {shared} changed"
+            return None
+
+    if shared == 0:
+        # Did the tail of the last call survive under a different start?
+        kept = set(previous[1:]) & set(current)
+        run = any(
+            previous[i : i + 2] == list(current[j : j + 2])
+            for i in range(1, len(previous) - 1)
+            for j in range(len(current) - 1)
+        )
+        if run or (len(previous) > 1 and previous[-1] in kept and len(current) > 1):
+            return 0, "Earlier messages were dropped or replaced at the start of the history"
+        if len(previous) < len(current) <= len(previous) + 2:
+            # One reply and one new message longer, so it reads as the next turn.
+            return 0, "Historical message at index 0 was modified"
+        return None
+    if shared >= len(previous) - 1:
+        # Only the newest message differs. A follow-up turn on top of it means the
+        # application changed that message after sending it.
+        if len(current) > len(previous):
+            return shared, f"Historical message at index {shared} was modified"
+        return None
+    return shared, f"Historical message at index {shared} was modified"
+
+
 def classify_break_cause(
     prev_params: dict[str, Any],
     curr_params: dict[str, Any],
@@ -57,13 +153,15 @@ def classify_break_cause(
     curr_tools: list[dict[str, Any]],
     prev_system: str,
     curr_system: str,
-    prev_messages: list[dict[str, Any]],
-    curr_messages: list[dict[str, Any]],
+    prev_messages: Sequence[dict[str, Any] | str],
+    curr_messages: Sequence[dict[str, Any] | str],
     total_tokens: int,
     min_prefix_tokens: int,
     time_gap_seconds: float,
     ttl_seconds: float,
     provider_read_tokens: int | None = None,
+    prev_edges: Sequence[Edges] | None = None,
+    curr_edges: Sequence[Edges] | None = None,
 ) -> BreakEvent | None:
     """Classifies divergence between calls strictly in precedence order."""
     # 1. below_minimum
@@ -109,8 +207,9 @@ def classify_break_cause(
             details="Identical prefix within TTL had 0 cached tokens reported by provider",
         )
 
-    # 5. params_changed
-    for k in ("model", "tool_choice", "temperature", "parallel_tool_calls"):
+    # 5. params_changed. Sampling settings such as temperature are not part of the
+    # cached prompt, so changing them is not a break.
+    for k in ("model", "tool_choice", "parallel_tool_calls"):
         if prev_params.get(k) != curr_params.get(k):
             return BreakEvent(
                 cause="params_changed",
@@ -122,8 +221,8 @@ def classify_break_cause(
             )
 
     # 6 & 7. tools_changed / tools_reordered
-    prev_names = [str(t.get("name", "")) for t in prev_tools]
-    curr_names = [str(t.get("name", "")) for t in curr_tools]
+    prev_names = [tool_name(t) for t in prev_tools]
+    curr_names = [tool_name(t) for t in curr_tools]
     if sorted(prev_names) == sorted(curr_names) and prev_names != curr_names:
         return BreakEvent(
             cause="tools_reordered",
@@ -165,17 +264,22 @@ def classify_break_cause(
         )
 
     # 12. history_rewritten
-    # Compare common prefix of messages
-    for idx, (p_msg, c_msg) in enumerate(zip(prev_messages, curr_messages, strict=False)):
-        if fingerprint_message(p_msg) != fingerprint_message(c_msg):
-            return BreakEvent(
-                cause="history_rewritten",
-                user_caused=True,
-                level="messages",
-                message_index=idx,
-                tokens_rewritten=total_tokens,
-                details=f"Historical message at index {idx} was modified",
-            )
+    rewrite = find_history_rewrite(
+        [_message_print(m) for m in prev_messages],
+        [_message_print(m) for m in curr_messages],
+        [_message_edges(m) for m in prev_messages] if prev_edges is None else prev_edges,
+        [_message_edges(m) for m in curr_messages] if curr_edges is None else curr_edges,
+    )
+    if rewrite is not None:
+        index, details = rewrite
+        return BreakEvent(
+            cause="history_rewritten",
+            user_caused=True,
+            level="messages",
+            message_index=index,
+            tokens_rewritten=total_tokens,
+            details=details,
+        )
 
     return None
 
@@ -192,7 +296,14 @@ class PrefixGuard:
         self.prev_params: dict[str, Any] = {}
         self.prev_tools: list[dict[str, Any]] = []
         self.prev_system: str = ""
-        self.prev_messages: list[dict[str, Any]] = []
+        # Fingerprints, not the messages. A caller that edits a message dict in place
+        # would otherwise edit our copy too, and prompts would stay in memory.
+        self.prev_messages: list[str] = []
+        self.prev_edges: list[Edges] = []
+        # Conversations seen lately, by first message. A server that never passes a
+        # session id interleaves several, and each continues its own.
+        self._conversations: OrderedDict[str, tuple[list[str], list[Edges]]] = OrderedDict()
+        self.conversation_grew = False
         self.last_ts: float | None = None
 
     def evaluate_call(
@@ -207,6 +318,14 @@ class PrefixGuard:
     ) -> BreakEvent | None:
         """Evaluate upcoming call against previous call state."""
         time_gap = (ts - self.last_ts) if self.last_ts is not None else 0.0
+        prints = [fingerprint_content(m) for m in curr_messages]
+        edges = [_message_edges(m) for m in curr_messages]
+        curr_tools = [{"name": tool_name(t), "print": fingerprint_content(t)} for t in curr_tools]
+        previous, previous_edges = self.prev_messages, self.prev_edges
+        if prints and prints[0] in self._conversations:
+            previous, previous_edges = self._conversations[prints[0]]
+        grew = bool(previous) and len(prints) > len(previous)
+        grew = grew and prints[: len(previous)] == previous
 
         event = None
         if self.prev_messages or self.prev_system or self.prev_tools:
@@ -217,13 +336,15 @@ class PrefixGuard:
                 curr_tools=curr_tools,
                 prev_system=self.prev_system,
                 curr_system=curr_system,
-                prev_messages=self.prev_messages,
-                curr_messages=curr_messages,
+                prev_messages=previous,
+                curr_messages=prints,
                 total_tokens=total_tokens,
                 min_prefix_tokens=self.min_prefix_tokens,
                 time_gap_seconds=time_gap,
                 ttl_seconds=self.ttl_seconds,
                 provider_read_tokens=provider_read_tokens,
+                prev_edges=previous_edges,
+                curr_edges=edges,
             )
         elif total_tokens < self.min_prefix_tokens:
             event = BreakEvent(
@@ -247,7 +368,15 @@ class PrefixGuard:
         self.prev_params = dict(curr_params)
         self.prev_tools = list(curr_tools)
         self.prev_system = curr_system
-        self.prev_messages = list(curr_messages)
+        self.prev_messages = prints
+        self.prev_edges = edges
+        if prints:
+            self._conversations[prints[0]] = (prints, edges)
+            self._conversations.move_to_end(prints[0])
+            while len(self._conversations) > _MAX_CONVERSATIONS:
+                self._conversations.popitem(last=False)
+        if previous:
+            self.conversation_grew = grew
         self.last_ts = ts
 
         return event

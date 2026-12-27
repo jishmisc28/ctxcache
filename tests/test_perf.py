@@ -51,13 +51,15 @@ def test_nfr1_safe_mode_latency_budget() -> None:
     for _ in range(15):
         wrapper._process_safe_request(kwargs, "perf-session")
 
+    # CPU time of this thread. It is all the wrapper costs here, because it does no waiting,
+    # and other programs on the machine cannot change it.
     durations_ms: list[float] = []
     gc.disable()
     try:
         for _ in range(100):
-            t0 = time.perf_counter()
+            t0 = time.thread_time()
             wrapper._process_safe_request(kwargs, "perf-session")
-            t1 = time.perf_counter()
+            t1 = time.thread_time()
             durations_ms.append((t1 - t0) * 1000.0)
     finally:
         gc.enable()

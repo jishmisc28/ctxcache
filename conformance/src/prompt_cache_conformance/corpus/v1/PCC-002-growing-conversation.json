@@ -1,0 +1,166 @@
+{
+ "id": "PCC-002",
+ "version": 1,
+ "title": "One conversation that grows",
+ "category": "conversation",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": null,
+ "rationale": "Old turns are repeated exactly. The automatic marker moves with the newest message.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 3."
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,719 @@
+{
+ "id": "PCC-026",
+ "version": 1,
+ "title": "An enum list built from a set",
+ "category": "schema serialisation",
+ "health": "defective",
+ "expected_causes": [
+  "tool_serialization",
+  "tool_set"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "nondeterministic serialisation",
+ "rationale": "Set order differs between processes. The allowed values are the same.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "open",
+          "paid",
+          "shipped",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "paid",
+          "shipped",
+          "closed",
+          "open"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "shipped",
+          "closed",
+          "open",
+          "paid"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "closed",
+          "open",
+          "paid",
+          "shipped"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "open",
+          "paid",
+          "shipped",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "open",
+          "paid",
+          "shipped",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "open",
+          "paid",
+          "shipped",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "open",
+          "paid",
+          "shipped",
+          "closed"
+         ]
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

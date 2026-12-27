@@ -1,5 +1,7 @@
 # PyPI long description (draft)
 
+**Out of date since 0.5.0.** `README.md` is the long description. Kept as a record.
+
 Not uploaded. `pyproject.toml` still points `readme` at `README.md`. A human publishes to PyPI.
 
 ## Short description

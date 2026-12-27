@@ -1,4 +1,7 @@
 # Cache Efficiency Report v1
+
+> **SIMULATED, and superseded.** Nothing on this page was measured on a provider. The framework rows are equal because no framework was run. Do not quote these numbers as savings. Current results: [BENCHMARK.md](BENCHMARK.md) and [LAB_FINDINGS.md](LAB_FINDINGS.md).
+
 **Data Frozen:** 2026-10-19 · CtxCache Milestone 4 (M4)
 **Scope:** 4 Frameworks × 2 Providers across 20 Pre-Registered Tasks (160 Evaluated Sessions)
 

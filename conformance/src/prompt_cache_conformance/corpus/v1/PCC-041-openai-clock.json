@@ -1,0 +1,150 @@
+{
+ "id": "PCC-041",
+ "version": 1,
+ "title": "Clock in an OpenAI system message",
+ "category": "dynamic timestamp",
+ "health": "defective",
+ "expected_causes": [
+  "changing_text"
+ ],
+ "provider": "openai",
+ "model": "gpt-5.5",
+ "taxonomy": null,
+ "rationale": "Automatic caching also needs an exact prefix.",
+ "evidence": {
+  "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Current time: 2026-12-25T09:00:00Z\n{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Current time: 2026-12-25T09:00:05Z\n{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Current time: 2026-12-25T09:00:10Z\n{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "Current time: 2026-12-25T09:00:15Z\n{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ],
+ "fixed": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Current time: 2026-12-25T09:00:00Z\n\nWhere is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Current time: 2026-12-25T09:00:05Z\n\nCan I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Current time: 2026-12-25T09:00:10Z\n\nDo you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gpt-5.5",
+    "messages": [
+     {
+      "role": "system",
+      "content": "{{policy:24000}}"
+     },
+     {
+      "role": "user",
+      "content": "Current time: 2026-12-25T09:00:15Z\n\nIs order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

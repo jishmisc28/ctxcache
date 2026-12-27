@@ -1,0 +1,50 @@
+[
+ {
+  "tool": "bash",
+  "args": {
+   "command": "cat cart.py test_cart.py"
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "python3 -c \"import cart; print(cart.total([10, 5], 20))\""
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "cat > cart.py <<'E'\ndef total(prices, discount=0):\n    return max(0, sum(prices) - discount)\nE"
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "python3 -c \"import cart; print(cart.total([10, 5], 20))\""
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "printf '\\n\\ndef test_empty():\\n    assert total([]) == 0\\n' >> test_cart.py"
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "git diff --stat"
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "sed -i 's/Adds up prices./Adds up prices. Totals stop at zero./' README.md"
+  }
+ },
+ {
+  "tool": "bash",
+  "args": {
+   "command": "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
+  }
+ }
+]
