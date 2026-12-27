@@ -1,0 +1,58 @@
+{
+ "id": "PCC-004",
+ "version": 1,
+ "title": "Implicit caching with a stable prompt",
+ "category": "necessary change",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "gemini",
+ "model": "gemini-2.5-flash",
+ "taxonomy": null,
+ "rationale": "Implicit caching needs no request change. Hits are likely, not promised.",
+ "evidence": {
+  "url": "https://ai.google.dev/gemini-api/docs/caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Where is order 41?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Can I return shoes?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Do you ship to Oslo?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Is order 97 paid?",
+    "config": {
+     "system_instruction": "{{policy:24000}}"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "id": "PCC-045",
+ "version": 1,
+ "title": "Examples are drawn at random for each call",
+ "category": "dynamic value",
+ "health": "defective",
+ "expected_causes": [
+  "changing_text"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "prefix reassembly",
+ "rationale": "Random few-shot selection placed before the policy.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Examples:\n{{policy:1500:e0}}\n{{policy:1500:e1}}\n{{policy:1500:e2}}\n{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Examples:\n{{policy:1500:e3}}\n{{policy:1500:e4}}\n{{policy:1500:e5}}\n{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Examples:\n{{policy:1500:e6}}\n{{policy:1500:e0}}\n{{policy:1500:e1}}\n{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "Examples:\n{{policy:1500:e2}}\n{{policy:1500:e3}}\n{{policy:1500:e4}}\n{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+name: Benchmark case
+description: Suggest a case for the conformance suite
+labels: [benchmark-case]
+body:
+  - type: textarea
+    id: pattern
+    attributes:
+      label: What does the application do?
+    validations: {required: true}
+  - type: dropdown
+    id: health
+    attributes:
+      label: Should a tool flag it?
+      options: ["Healthy", "Defective", "Careful people could disagree"]
+    validations: {required: true}
+  - type: input
+    id: evidence
+    attributes:
+      label: Link to provider documentation or a public bug
+    validations: {required: true}
+  - type: input
+    id: interest
+    attributes:
+      label: Do you work on a tool that this case would affect?

@@ -1,0 +1,106 @@
+{
+ "id": "PCC-011",
+ "version": 1,
+ "title": "Retrieved text goes in the user message",
+ "category": "necessary change",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": null,
+ "rationale": "Retrieval has to change. It sits after the shared prefix.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Context: record 0 {{policy:3000:r0}}\n\nWhere is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Context: record 1 {{policy:3000:r1}}\n\nCan I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Context: record 2 {{policy:3000:r2}}\n\nDo you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Context: record 3 {{policy:3000:r3}}\n\nIs order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

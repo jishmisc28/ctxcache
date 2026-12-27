@@ -1,0 +1,106 @@
+{
+ "id": "PCC-047",
+ "version": 1,
+ "title": "The policy is edited once",
+ "category": "genuinely necessary change",
+ "health": "judgement",
+ "expected_causes": [],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": null,
+ "rationale": "A real edit costs one miss. A tool cannot know from the requests alone whether it was meant, so this case is reported and never scored.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "judgement"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}\nNew rule: refunds need a receipt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}\nNew rule: refunds need a receipt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Is order 97 paid?"
+     }
+    ]
+   }
+  }
+ ]
+}

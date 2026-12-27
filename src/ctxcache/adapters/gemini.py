@@ -21,6 +21,9 @@ def parse_gemini_usage(usage_obj: Any) -> NormalizedUsage:
     read = int(raw.get("cached_content_token_count", raw.get("cachedContentTokenCount", 0)) or 0)
     output = int(raw.get("candidates_token_count", raw.get("candidatesTokenCount", 0)) or 0)
 
+    # Thinking tokens are billed at the output rate and are not in candidates.
+    output += int(raw.get("thoughts_token_count", raw.get("thoughtsTokenCount", 0)) or 0)
+
     write = 0
     uncached = max(0, prompt_tokens - read)
 

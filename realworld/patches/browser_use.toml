@@ -1,0 +1,5 @@
+about = "Prepare the judge's history the way the agent loop does, so that the system prompt is the same"
+[[change]]
+module = "browser_use.agent.judge"
+old = "\t\t\t\tmessages,\n\t\t\t\tmodel_settings=cast(Any, _cached_settings(agent)),\n"
+new = "\t\t\t\tcast(Any, model).prepare_messages(messages, params),\n\t\t\t\tmodel_settings=cast(Any, _cached_settings(agent)),\n"

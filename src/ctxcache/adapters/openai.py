@@ -22,14 +22,11 @@ def parse_openai_usage(usage_obj: Any) -> NormalizedUsage:
 
     # Read tokens from prompt_tokens_details.cached_tokens or input_tokens_details.cached_tokens (Responses API)
     details = raw.get("prompt_tokens_details") or raw.get("input_tokens_details") or {}
-    if isinstance(details, dict):
-        read = int(details.get("cached_tokens", 0) or 0)
-    elif hasattr(details, "cached_tokens"):
-        read = int(getattr(details, "cached_tokens", 0) or 0)
-    else:
-        read = 0
-
-    write = int(raw.get("cache_write_tokens", 0) or 0)
+    if not isinstance(details, dict):
+        details = {k: getattr(details, k, 0) for k in ("cached_tokens", "cache_write_tokens")}
+    read = int(details.get("cached_tokens", 0) or 0)
+    # GPT-5.6 and later bill cache writes and report them next to cached_tokens.
+    write = int(details.get("cache_write_tokens") or raw.get("cache_write_tokens") or 0)
     uncached = max(0, prompt_tokens - read - write)
 
     return NormalizedUsage(

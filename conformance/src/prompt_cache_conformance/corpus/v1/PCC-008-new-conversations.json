@@ -1,0 +1,108 @@
+{
+ "id": "PCC-008",
+ "version": 1,
+ "title": "Independent conversations that share a prompt",
+ "category": "new conversation",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": null,
+ "rationale": "A new conversation is not a rewritten history.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "Do you ship to Oslo?"
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Hello, I lost my card."
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Hello, I lost my card."
+     },
+     {
+      "role": "assistant",
+      "content": "I can help."
+     },
+     {
+      "role": "user",
+      "content": "Thanks."
+     }
+    ]
+   }
+  }
+ ]
+}

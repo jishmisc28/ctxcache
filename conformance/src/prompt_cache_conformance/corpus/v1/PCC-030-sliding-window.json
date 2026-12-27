@@ -1,0 +1,184 @@
+{
+ "id": "PCC-030",
+ "version": 1,
+ "title": "History trimmed from the front",
+ "category": "truncation",
+ "health": "defective",
+ "expected_causes": [
+  "history_edit"
+ ],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": "cross-turn mutation",
+ "rationale": "Dropping the oldest turn shifts everything after it.",
+ "evidence": {
+  "url": "https://arxiv.org/abs/2610.34817",
+  "basis": "published bug study"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:9000:h0}} Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 1."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h2}} Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h4}} Do you ship to Oslo?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:9000:h2}} Can I return shoes?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 2."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h4}} Do you ship to Oslo?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 3."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h6}} Is order 97 paid?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:9000:h4}} Do you ship to Oslo?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 3."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h6}} Is order 97 paid?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 4."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h8}} Where is order 41?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "{{policy:9000:h6}} Is order 97 paid?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 4."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h8}} Where is order 41?"
+     },
+     {
+      "role": "assistant",
+      "content": "Answer 5."
+     },
+     {
+      "role": "user",
+      "content": "{{policy:9000:h10}} Can I return shoes?"
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

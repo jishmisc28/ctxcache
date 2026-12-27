@@ -22,7 +22,7 @@ from ctxcache.layout import optimize_layout  # noqa: E402
 from ctxcache.sim.cache_sim import CacheSimulator, compute_calibration_mae  # noqa: E402
 
 
-def generate_cache_efficiency_report() -> dict[str, Any]:
+def generate_cache_efficiency_report(write: bool = False) -> dict[str, Any]:
     """Execute evaluation across 4 frameworks x 2 providers and freeze docs/REPORT.md."""
     tasks = get_all_tasks()
     frameworks = ["custom_loop", "pydantic_ai", "openai_agents_sdk", "langgraph"]
@@ -248,6 +248,9 @@ def generate_cache_efficiency_report() -> dict[str, Any]:
 
     # Format REPORT.md
     report_content = f"""# Cache Efficiency Report v1
+
+> **SIMULATED, and superseded.** Nothing on this page was measured on a provider. The framework rows are equal because no framework was run. Do not quote these numbers as savings. Current results: [BENCHMARK.md](BENCHMARK.md) and [LAB_FINDINGS.md](LAB_FINDINGS.md).
+
 **Data Frozen:** 2026-10-19 · CtxCache Milestone 4 (M4)
 **Scope:** 4 Frameworks × 2 Providers across 20 Pre-Registered Tasks (160 Evaluated Sessions)
 
@@ -319,7 +322,8 @@ python -m ctxcache.bench.runner --m4 --verify
 """
 
     report_path = _REPO_ROOT / "docs" / "REPORT.md"
-    report_path.write_text(report_content, encoding="utf-8")
+    if write:
+        report_path.write_text(report_content, encoding="utf-8")
 
     return {
         "milestone": "M4",
@@ -334,7 +338,7 @@ python -m ctxcache.bench.runner --m4 --verify
 
 
 def main() -> None:
-    res = generate_cache_efficiency_report()
+    res = generate_cache_efficiency_report(write=True)
     import json
 
     print(json.dumps(res, indent=2))

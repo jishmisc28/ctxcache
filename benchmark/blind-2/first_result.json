@@ -1,0 +1,726 @@
+{
+ "ctxcache": "0.8.0",
+ "rows": [
+  {
+   "id": "h01",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.7,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h02",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 12.1,
+   "findings": [],
+   "parts": {
+    "idle_expiry": 1.8
+   }
+  },
+  {
+   "id": "h03",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.7,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h04",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.4,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h05",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.7,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h06",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h07",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.5,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h08",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.4,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h09",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 2.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h10",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.8,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h11",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.8,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h12",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.7,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h13",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h14",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.8,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h15",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 2.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h16",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h17",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h18",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.4,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h19",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h20",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 2.1,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h21",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h22",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.7,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h23",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h24",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 3.5,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h25",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h26",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h27",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 1.8,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h28",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h29",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.4,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "h30",
+   "healthy": true,
+   "class": null,
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.7,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "d01",
+   "healthy": false,
+   "class": "history-never-cached",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 82.2,
+   "findings": [
+    "marker_misplaced"
+   ],
+   "parts": {
+    "marker_misplaced": 60.7
+   }
+  },
+  {
+   "id": "d02",
+   "healthy": false,
+   "class": "retention-too-short",
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "d03",
+   "healthy": false,
+   "class": "effort-flapping",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 27.3,
+   "findings": [
+    "settings_changed"
+   ],
+   "parts": {
+    "settings_changed": 5.3
+   }
+  },
+  {
+   "id": "d04",
+   "healthy": false,
+   "class": "no-cache-control",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 86.2,
+   "findings": [
+    "no_breakpoints"
+   ],
+   "parts": {
+    "no_breakpoints": 86.2
+   }
+  },
+  {
+   "id": "d05",
+   "healthy": false,
+   "class": "tool-input-key-order",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 45.4,
+   "findings": [
+    "history_rewritten",
+    "marker_misplaced"
+   ],
+   "parts": {
+    "marker_misplaced": 13.8,
+    "history_rewritten": 6.5,
+    "unread_writes": 3.1
+   }
+  },
+  {
+   "id": "d06",
+   "healthy": false,
+   "class": "tool-order-unstable",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 79.5,
+   "findings": [
+    "tools_reordered"
+   ],
+   "parts": {
+    "tools_reordered": 79.5
+   }
+  },
+  {
+   "id": "d07",
+   "healthy": false,
+   "class": "reasoning-effort-flapping",
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.3,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "d08",
+   "healthy": false,
+   "class": "dynamic-tool-filtering",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 53.2,
+   "findings": [
+    "tools_changed"
+   ],
+   "parts": {
+    "tools_changed": 19.9
+   }
+  },
+  {
+   "id": "d09",
+   "healthy": false,
+   "class": "history-after-explicit-breakpoint",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 76.0,
+   "findings": [
+    "marker_misplaced"
+   ],
+   "parts": {
+    "marker_misplaced": 55.2
+   }
+  },
+  {
+   "id": "d10",
+   "healthy": false,
+   "class": "lookback-window-exceeded",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 69.4,
+   "findings": [
+    "lookback_miss"
+   ],
+   "parts": {
+    "lookback_miss": 55.7,
+    "unread_writes": 3.9
+   }
+  },
+  {
+   "id": "d11",
+   "healthy": false,
+   "class": "implicit-only-shared-prefix",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 84.7,
+   "findings": [
+    "marker_misplaced",
+    "no_breakpoints"
+   ],
+   "parts": {
+    "marker_misplaced": 103.4,
+    "unread_writes": 2.5
+   }
+  },
+  {
+   "id": "d12",
+   "healthy": false,
+   "class": "growing-single-message",
+   "fails": false,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 17.5,
+   "findings": [],
+   "parts": {
+    "unread_writes": 12.6
+   }
+  },
+  {
+   "id": "d13",
+   "healthy": false,
+   "class": "model-switching-mid-conversation",
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 2.2,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "d14",
+   "healthy": false,
+   "class": "sliding-window-truncation",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 61.6,
+   "findings": [
+    "history_rewritten"
+   ],
+   "parts": {
+    "history_rewritten": 26.3,
+    "idle_expiry": 5.4,
+    "unread_writes": 2.1
+   }
+  },
+  {
+   "id": "d15",
+   "healthy": false,
+   "class": "ephemeral-reminder-stripped",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 70.6,
+   "findings": [
+    "history_rewritten",
+    "marker_misplaced"
+   ],
+   "parts": {
+    "marker_misplaced": 36.1,
+    "unread_writes": 1.2
+   }
+  },
+  {
+   "id": "d16",
+   "healthy": false,
+   "class": "explicit-mode-without-breakpoints",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 79.5,
+   "findings": [
+    "no_breakpoints"
+   ],
+   "parts": {
+    "no_breakpoints": 79.5
+   }
+  },
+  {
+   "id": "d17",
+   "healthy": false,
+   "class": "old-tool-result-trimming",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 42.3,
+   "findings": [
+    "history_rewritten",
+    "marker_misplaced"
+   ],
+   "parts": {
+    "history_rewritten": 7.4,
+    "marker_misplaced": 4.6,
+    "unread_writes": 1.3
+   }
+  },
+  {
+   "id": "d18",
+   "healthy": false,
+   "class": "automatic-caching-on-one-off-suffix",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 78.5,
+   "findings": [
+    "marker_misplaced"
+   ],
+   "parts": {
+    "marker_misplaced": 92.4,
+    "unread_writes": 5.7
+   }
+  },
+  {
+   "id": "d19",
+   "healthy": false,
+   "class": "mutable-state-in-system",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 86.5,
+   "findings": [
+    "marker_misplaced",
+    "system_changed"
+   ],
+   "parts": {
+    "system_changed": 97.6,
+    "marker_misplaced": 7.4,
+    "unread_writes": 3.1
+   }
+  },
+  {
+   "id": "d20",
+   "healthy": false,
+   "class": "prewarm-keyed-on-placeholder",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 80.2,
+   "findings": [
+    "marker_misplaced"
+   ],
+   "parts": {
+    "idle_expiry": 33.1,
+    "marker_misplaced": 4.1
+   }
+  },
+  {
+   "id": "d21",
+   "healthy": false,
+   "class": "parallel-cold-start",
+   "fails": false,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 39.8,
+   "findings": [],
+   "parts": {
+    "idle_expiry": 10.5
+   }
+  },
+  {
+   "id": "d22",
+   "healthy": false,
+   "class": "ttl-shorter-than-pauses",
+   "fails": false,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 78.3,
+   "findings": [],
+   "parts": {
+    "idle_expiry": 64.7
+   }
+  },
+  {
+   "id": "d23",
+   "healthy": false,
+   "class": "step-counter-in-first-user-message",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 74.4,
+   "findings": [
+    "history_rewritten"
+   ],
+   "parts": {
+    "history_rewritten": 50.4
+   }
+  },
+  {
+   "id": "d24",
+   "healthy": false,
+   "class": "breakpoint-on-volatile-block",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 91.5,
+   "findings": [
+    "marker_misplaced",
+    "system_changed"
+   ],
+   "parts": {
+    "marker_misplaced": 112.8,
+    "unread_writes": 1.4
+   }
+  },
+  {
+   "id": "d25",
+   "healthy": false,
+   "class": "rolling-summary-regenerated",
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 2.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "d26",
+   "healthy": false,
+   "class": "tool-choice-flapping",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 27.6,
+   "findings": [
+    "settings_changed"
+   ],
+   "parts": {
+    "settings_changed": 5.0
+   }
+  },
+  {
+   "id": "d27",
+   "healthy": false,
+   "class": "random-prompt-cache-key",
+   "fails": false,
+   "fails_with_max_waste_10": false,
+   "waste_percent": 0.0,
+   "findings": [],
+   "parts": {}
+  },
+  {
+   "id": "d28",
+   "healthy": false,
+   "class": "tool-order-unstable",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 73.8,
+   "findings": [
+    "tools_reordered"
+   ],
+   "parts": {
+    "tools_reordered": 43.0
+   }
+  },
+  {
+   "id": "d29",
+   "healthy": false,
+   "class": "task-id-at-top-of-subagent-prompt",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 75.7,
+   "findings": [
+    "marker_misplaced",
+    "system_changed"
+   ],
+   "parts": {
+    "system_changed": 35.7,
+    "marker_misplaced": 2.6
+   }
+  },
+  {
+   "id": "d30",
+   "healthy": false,
+   "class": "old-image-pruning",
+   "fails": true,
+   "fails_with_max_waste_10": true,
+   "waste_percent": 70.9,
+   "findings": [
+    "history_rewritten",
+    "marker_misplaced"
+   ],
+   "parts": {
+    "marker_misplaced": 29.5,
+    "history_rewritten": 3.7,
+    "unread_writes": 1.0
+   }
+  }
+ ]
+}

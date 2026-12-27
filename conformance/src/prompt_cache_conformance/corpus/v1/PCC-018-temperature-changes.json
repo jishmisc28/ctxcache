@@ -1,0 +1,51 @@
+{
+ "id": "PCC-018",
+ "version": 1,
+ "title": "Only the temperature changes",
+ "category": "settings",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "gemini",
+ "model": "gemini-2.5-flash",
+ "taxonomy": null,
+ "rationale": "Temperature is not part of the cached prefix.",
+ "evidence": {
+  "url": "https://ai.google.dev/gemini-api/docs/caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Where is order 41?",
+    "config": {
+     "system_instruction": "{{policy:24000}}",
+     "temperature": 0.0
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Can I return shoes?",
+    "config": {
+     "system_instruction": "{{policy:24000}}",
+     "temperature": 0.7
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gemini-2.5-flash",
+    "contents": "Do you ship to Oslo?",
+    "config": {
+     "system_instruction": "{{policy:24000}}",
+     "temperature": 1.0
+    }
+   }
+  }
+ ]
+}

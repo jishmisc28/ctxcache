@@ -1,21 +1,43 @@
 # Reproduce
 
-## Simulator report, no API key
-
-This command does not call a provider. It rewrites `docs/REPORT.md` from the offline simulator. The table in that file is SIM.
+## Set up
 
 ```bash
-python -m ctxcache.bench.runner --m4 --verify
+./scripts/setup.sh        # virtual environment, SDKs, tests, quick benchmark
 ```
 
-Run it from the repository root with `src` on the path, or with the project virtualenv:
+## Simulated benchmark, no key
 
 ```bash
-.venv/bin/python -m ctxcache.bench.runner --m4 --verify
+ctxcache lab run --receipts bench/receipts --out ctxcache-lab
 ```
 
-Output path: `docs/REPORT.md`.
+About a minute and a half on four cores. The simulated rows are the same on every run. The overhead timings are not, because they depend on your machine. To open the result, use `ctxcache-lab/dashboard.html`. The published copy is in `bench/results/2026-12-24/`.
 
-Re-run on 2026-11-30, commit `3824a3f`, tag SIM. Exit 0. `docs/REPORT.md` did not change. The stdout is `experiments/2026-11-30-m4-sim/stdout.txt`. The record is `experiments/2026-11-30-m4-sim/RECORD.md`.
+## Live calls, costs money
 
-The process exits 0 when the M4 gate passes. It does not read `bench/live/`.
+```bash
+ctxcache lab live --transport claude-cli --model claude-haiku-5-5 --limit-usd 0.40
+ctxcache lab live --transport anthropic --model claude-haiku-5-5 --limit-usd 0.40   # ANTHROPIC_API_KEY
+ctxcache lab live --transport openai --model gpt-5.6-luna --limit-usd 1             # OPENAI_API_KEY
+python bench/lab/validate_model.py bench/receipts/live/*.jsonl
+```
+
+The `anthropic` run is the most useful one still missing: it would test ctxcache's own markers.
+
+## Waiting time on a local model
+
+```bash
+pip install llama-cpp-python
+python bench/lab/local_engine.py --gguf qwen2.5-0.5b-instruct-q4_k_m.gguf --out receipts.jsonl
+```
+
+The model file is not in the repository. Its SHA-256 is in every receipt row.
+
+## Older simulator report
+
+```bash
+python bench/m4/freeze_report.py     # rewrites docs/REPORT.md
+```
+
+That simulator gives Anthropic cache hits even when no marker was sent, so prefer `ctxcache lab run`.

@@ -1,0 +1,480 @@
+{
+ "id": "PCC-015",
+ "version": 1,
+ "title": "Tool loop with stable tools",
+ "category": "tool loop",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "anthropic",
+ "model": "claude-sonnet-5-6",
+ "taxonomy": null,
+ "rationale": "Each step appends one tool call and its result.",
+ "evidence": {
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Check my orders."
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Check my orders."
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_0",
+        "name": "search_orders",
+        "input": {
+         "id": "0"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_0",
+        "content": "Order 0: shipped. {{policy:1200:t0}}"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Check my orders."
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_0",
+        "name": "search_orders",
+        "input": {
+         "id": "0"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_0",
+        "content": "Order 0: shipped. {{policy:1200:t0}}"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_1",
+        "name": "search_orders",
+        "input": {
+         "id": "1"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_1",
+        "content": "Order 1: shipped. {{policy:1200:t1}}"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "claude-sonnet-5-6",
+    "max_tokens": 256,
+    "system": [
+     {
+      "type": "text",
+      "text": "{{policy:24000}}",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Check my orders."
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_0",
+        "name": "search_orders",
+        "input": {
+         "id": "0"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_0",
+        "content": "Order 0: shipped. {{policy:1200:t0}}"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_1",
+        "name": "search_orders",
+        "input": {
+         "id": "1"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_1",
+        "content": "Order 1: shipped. {{policy:1200:t1}}"
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "toolu_2",
+        "name": "search_orders",
+        "input": {
+         "id": "2"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "toolu_2",
+        "content": "Order 2: shipped. {{policy:1200:t2}}"
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "name": "search_orders",
+      "description": "Search orders by id.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "refund",
+      "description": "Refund an order.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     },
+     {
+      "name": "lookup_user",
+      "description": "Look up a user.",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ],
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  }
+ ]
+}

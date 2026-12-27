@@ -1,0 +1,216 @@
+{
+ "id": "PCC-111",
+ "version": 1,
+ "title": "A growing tool loop on the Responses API",
+ "category": "tool loop",
+ "health": "healthy",
+ "expected_causes": [],
+ "provider": "openai",
+ "model": "gpt-5.5",
+ "taxonomy": null,
+ "rationale": "Items are appended and nothing is edited.",
+ "evidence": {
+  "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "basis": "provider documentation"
+ },
+ "calls": [
+  {
+   "at": 0,
+   "request": {
+    "model": "gpt-5.5",
+    "instructions": "{{policy:24000}}",
+    "input": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "search_orders",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 5,
+   "request": {
+    "model": "gpt-5.5",
+    "instructions": "{{policy:24000}}",
+    "input": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "type": "function_call",
+      "call_id": "c1",
+      "name": "search_orders",
+      "arguments": "{\"id\": \"7\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "paid {{policy:900:o1}}"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "search_orders",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 10,
+   "request": {
+    "model": "gpt-5.5",
+    "instructions": "{{policy:24000}}",
+    "input": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "type": "function_call",
+      "call_id": "c1",
+      "name": "search_orders",
+      "arguments": "{\"id\": \"7\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "paid {{policy:900:o1}}"
+     },
+     {
+      "type": "function_call",
+      "call_id": "c2",
+      "name": "search_orders",
+      "arguments": "{\"id\": \"7\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "c2",
+      "output": "paid {{policy:900:o2}}"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "search_orders",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "at": 15,
+   "request": {
+    "model": "gpt-5.5",
+    "instructions": "{{policy:24000}}",
+    "input": [
+     {
+      "role": "user",
+      "content": "Where is order 41?"
+     },
+     {
+      "type": "function_call",
+      "call_id": "c1",
+      "name": "search_orders",
+      "arguments": "{\"id\": \"7\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "c1",
+      "output": "paid {{policy:900:o1}}"
+     },
+     {
+      "type": "function_call",
+      "call_id": "c2",
+      "name": "search_orders",
+      "arguments": "{\"id\": \"7\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "c2",
+      "output": "paid {{policy:900:o2}}"
+     },
+     {
+      "type": "function_call",
+      "call_id": "c3",
+      "name": "search_orders",
+      "arguments": "{\"id\": \"7\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "c3",
+      "output": "paid {{policy:900:o3}}"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "search_orders",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "limit": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "id"
+       ]
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

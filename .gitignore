@@ -13,3 +13,8 @@ dist/
 build/
 .coverage
 .DS_Store
+
+# ctxcache lab run output
+/ctxcache-lab/
+node_modules/
+package-lock.json

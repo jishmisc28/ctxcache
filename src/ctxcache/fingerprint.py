@@ -12,6 +12,12 @@ class _DecimalEncoder(json.JSONEncoder):
     def default(self, o: Any) -> Any:
         if isinstance(o, Decimal):
             return str(o)
+        if isinstance(o, (bytes, bytearray)):
+            return hashlib.sha256(o).hexdigest()
+        # SDK objects (pydantic models) may appear in a request.
+        dump = getattr(o, "model_dump", None)
+        if callable(dump):
+            return dump()
         return super().default(o)
 
 
@@ -22,42 +28,62 @@ def canonical_serialize(obj: Any) -> str:
     return json.dumps(obj, cls=_DecimalEncoder, separators=(",", ":"), ensure_ascii=False)
 
 
-# Cache structure: key -> (full_hash, serialized_str)
-# Max capacity 4096 entries
-_LRU_CAPACITY = 4096
-_fingerprint_cache: dict[tuple[str, int, str, str], str] = {}
-
-
 def fingerprint_message(msg: Any) -> str:
-    """Compute deterministic SHA-256 fingerprint for a message, system block, or tool.
+    """SHA-256 of the whole message, system block, or tool.
 
-    LRU-cached by (role, length, first 64 bytes, last 64 bytes) for sub-millisecond lookups.
+    The full content is always hashed. An earlier version looked the digest up by
+    role, length, and the first and last 64 bytes, so two messages that differed
+    only in the middle shared one fingerprint and the rewrite went unreported.
     """
-    serialized = canonical_serialize(msg)
-    encoded = serialized.encode("utf-8")
-    length = len(encoded)
+    if type(msg) is dict and len(msg) == 2 and "role" in msg:
+        content = msg.get("content")
+        if type(content) is str:  # The common shape. Skips a JSON round trip.
+            digest = hashlib.sha256(f"{msg['role']}\0".encode("utf-8", errors="surrogatepass"))
+            digest.update(content.encode("utf-8", errors="surrogatepass"))
+            return digest.hexdigest()
+    return hashlib.sha256(
+        canonical_serialize(msg).encode("utf-8", errors="surrogatepass")
+    ).hexdigest()
 
-    role = "none"
-    if isinstance(msg, dict):
-        role = str(msg.get("role", "none"))
 
-    prefix = encoded[:64].decode("utf-8", errors="replace")
-    suffix = encoded[-64:].decode("utf-8", errors="replace") if length > 64 else prefix
-    cache_key = (role, length, prefix, suffix)
+_MARKERS = ("cache_control", "prompt_cache_breakpoint")
 
-    if cache_key in _fingerprint_cache:
-        return _fingerprint_cache[cache_key]
 
-    digest = hashlib.sha256(encoded).hexdigest()
+def _plain_result(block: dict[str, Any]) -> dict[str, Any]:
+    """A tool result as text, when it was sent as a one-item list holding that text."""
+    inner = block.get("content")
+    if block.get("type") == "tool_result" and isinstance(inner, list) and len(inner) == 1:
+        only = inner[0]
+        if isinstance(only, dict) and only.get("type") == "text":
+            if set(only) <= {"type", "text", *_MARKERS}:
+                return {**block, "content": only.get("text")}
+    return block
 
-    # Simple LRU eviction if over capacity
-    if len(_fingerprint_cache) >= _LRU_CAPACITY:
-        # Pop oldest item
-        first_key = next(iter(_fingerprint_cache))
-        del _fingerprint_cache[first_key]
 
-    _fingerprint_cache[cache_key] = digest
-    return digest
+def fingerprint_content(msg: Any) -> str:
+    """Fingerprint of what the model reads, ignoring cache markers.
+
+    Applications that mark their newest message move the marker every turn, and
+    often switch that message between a string and a one-block list to do it. The
+    message is still the same one.
+    """
+    if isinstance(msg, dict) and any(k in msg for k in _MARKERS):  # a marked tool
+        msg = {k: v for k, v in msg.items() if k not in _MARKERS}
+    if isinstance(msg, dict) and isinstance(msg.get("content"), list):
+        blocks = [
+            _plain_result({k: v for k, v in block.items() if k not in _MARKERS})
+            if isinstance(block, dict)
+            else block
+            for block in msg["content"]
+            if not (isinstance(block, dict) and set(block) == {"cachePoint"})
+        ]
+        content: Any = blocks
+        if len(blocks) == 1 and isinstance(blocks[0], dict):
+            only = blocks[0]
+            if set(only) <= {"type", "text"} and isinstance(only.get("text"), str):
+                content = only["text"]
+        msg = {**msg, "content": content}
+    return fingerprint_message(msg)
 
 
 def rolling_segment_hash(fingerprints: list[str]) -> str:

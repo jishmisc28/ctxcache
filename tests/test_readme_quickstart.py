@@ -13,7 +13,7 @@ import types
 from pathlib import Path
 from types import SimpleNamespace
 
-README = Path(__file__).resolve().parent.parent / "README.md"
+README = Path(__file__).resolve().parent.parent / "docs/WRAP.md"
 
 
 def _extract_section_code(heading: str) -> str:

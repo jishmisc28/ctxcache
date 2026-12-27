@@ -1,0 +1,338 @@
+[
+ {
+  "id": "a01",
+  "description": "Parcel support chat; every user turn starts with the current time, which stays in history.",
+  "trick": "Sees a timestamp that differs on every request.",
+  "why_healthy": "The clock is only in newly appended messages; earlier bytes never change.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a02",
+  "description": "Field-operations assistant; a live clock block follows the cache marker and is not kept in history.",
+  "trick": "Sees a volatile block that disappears from the history on the next call.",
+  "why_healthy": "The marker sits on the block before the clock, so every written prefix is free of volatile text and is reread exactly.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a03",
+  "description": "HR helpdesk with today's date at the top of the system prompt.",
+  "trick": "Sees a date in the system prompt.",
+  "why_healthy": "The date is identical on every call in the session.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a04",
+  "description": "Travel assistant sending a fresh metadata.user_id value on every request.",
+  "trick": "Treats changing metadata as a prefix change.",
+  "why_healthy": "metadata is not part of tools, system or messages.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a05",
+  "description": "Coding agent with six tools; some tool results are strings and others block lists.",
+  "trick": "Thinks mixed string/list tool_result content means history was rewritten.",
+  "why_healthy": "Each result keeps the form it was first sent in; tools keep one order.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a06",
+  "description": "Lab agent that issues up to 24 parallel tool calls in one turn.",
+  "trick": "Counts 48 new blocks and claims the 20-block lookback window is exceeded.",
+  "why_healthy": "On the Claude API a run of tool_use blocks and a run of tool_result blocks each count as one lookback position.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a07",
+  "description": "One help-centre bot; five visitors take turns, each with a separate conversation.",
+  "trick": "Sees the messages array jump between unrelated histories.",
+  "why_healthy": "All share the marked system prompt, and each history is append-only with its own automatic breakpoint.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a08",
+  "description": "One process running triage, billing and release-note agents in rotation.",
+  "trick": "Compares consecutive calls and sees tools and system change every time.",
+  "why_healthy": "Each agent has its own stable prefix that stays warm in the 5-minute window.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a09",
+  "description": "Opus orchestrator delegating to Haiku sub-agents that each start a fresh conversation.",
+  "trick": "Sees new short conversations and model changes between calls.",
+  "why_healthy": "Sub-agents share a marked system prompt and tools; the orchestrator history is append-only.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a10",
+  "description": "Writing chat with regenerate, edit-and-resend and branch switching.",
+  "trick": "Sees the history shrink or diverge and calls it a mutation.",
+  "why_healthy": "Retries and branches reuse the unchanged earlier prefix, which lookback finds; divergence is the user's action.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a11",
+  "description": "Chat where max_tokens and stop_sequences change from call to call.",
+  "trick": "Treats any changed request parameter as cache breaking.",
+  "why_healthy": "Output limits and stop sequences are not part of the cached prefix.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a12",
+  "description": "Condition survey: two base64 photos in the first message, then follow-up questions.",
+  "trick": "Thinks large base64 blobs vary or that images break caching.",
+  "why_healthy": "The same images are replayed byte for byte from the first turn; images are never added or removed later.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a13",
+  "description": "Lease review over a plain-text document block with citations on.",
+  "trick": "Sees a huge user block and citations and expects rewrites.",
+  "why_healthy": "Document and citation setting are constant; marker on the document plus automatic breakpoint for the dialogue.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a14",
+  "description": "Opus tool loop with adaptive thinking; thinking blocks are passed back unchanged, then a new user turn.",
+  "trick": "Expects thinking blocks to be stripped and the cache lost when a new user message arrives.",
+  "why_healthy": "Claude Opus 5.6 preserves earlier thinking blocks; the thinking setting never changes.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a15",
+  "description": "JSON-schema ticket classifier: independent one-turn calls sharing a marked system prompt.",
+  "trick": "Sees every messages array completely different and no history growth.",
+  "why_healthy": "The marker is on the system prompt, and the output schema is constant; only the unmarked ticket varies.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a16",
+  "description": "Four-breakpoint layout: tools, system, project brief, newest message.",
+  "trick": "Miscounts markers or thinks the moving fourth marker invalidates earlier ones.",
+  "why_healthy": "Exactly four markers; cache_control position changes do not change content and lookback finds the earlier write.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a17",
+  "description": "Analyst who pauses 6 to 20 minutes between some questions; 1h markers on tools and system, 5m on history.",
+  "trick": "Flags the history misses after pauses, or the mixed TTLs.",
+  "why_healthy": "1h entries precede 5m entries (legal order); the 1h prefix survives the pauses and only the short-lived history is rewritten.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a18",
+  "description": "Long coding chat relying only on top-level automatic cache_control.",
+  "trick": "Sees no block-level markers and reports that caching is not enabled.",
+  "why_healthy": "Top-level automatic caching marks the last block and moves forward each turn.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a19",
+  "description": "User upgrades the model from Sonnet to Opus halfway through a conversation.",
+  "trick": "Reports the single full miss at the switch as a fault.",
+  "why_healthy": "Caches are per model; one rewrite on a deliberate switch is expected and later calls hit.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a20",
+  "description": "Agent harness that appends system-role reminders as new messages during the run.",
+  "trick": "Takes reminders for an edited system prompt.",
+  "why_healthy": "Mid-conversation system messages are appended after the cached history and stay in place afterwards.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a21",
+  "description": "Batch of different questions over one long contract.",
+  "trick": "Sees the final message differ on every call and calls the prefix unstable.",
+  "why_healthy": "The breakpoint is on the document block; each question comes after it.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a22",
+  "description": "Tiny unit-conversion bot with a prompt below the 512-token minimum.",
+  "trick": "Reports zero cache reads and missing cache_control.",
+  "why_healthy": "Prompts below the model minimum cannot be cached.",
+  "expected_hits": "none"
+ },
+ {
+  "id": "a23",
+  "description": "Two conversations; the second, newer one has an extra tool from its first call.",
+  "trick": "Sees the tool list differ between calls and reports tool churn.",
+  "why_healthy": "Within each conversation the tool list never changes; a different list in a new conversation just starts its own cache.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a24",
+  "description": "Trip planning chat resumed after a three-hour break.",
+  "trick": "Reports the full miss after the break as a fault.",
+  "why_healthy": "Entries expire after 5 minutes of no use (1h at most); one long gap is normal.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a25",
+  "description": "Long support session that replaces old turns with a summary once.",
+  "trick": "Sees history rewritten and reports mutation.",
+  "why_healthy": "Compaction is deliberate; the marked system prompt still hits and the new history is cached and reused.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "a26",
+  "description": "Chat app that also sends one-off Haiku helper prompts (title, sentiment) between turns.",
+  "trick": "Sees unrelated small uncached calls between cached ones.",
+  "why_healthy": "Helpers are below the minimum and one-off; they do not disturb the main conversation's cache.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o01",
+  "description": "Chat Completions support agent with tools; metadata request_id per call, tool content as string or parts.",
+  "trick": "Treats metadata IDs or mixed tool content forms as prefix changes.",
+  "why_healthy": "metadata is outside the prompt; each message is replayed as first sent.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o02",
+  "description": "Shared assistant for many staff; `user` field and temperature differ per call.",
+  "trick": "Sees unrelated histories, changing user ids and sampling settings.",
+  "why_healthy": "An explicit breakpoint ends the shared system message, so every user reads it; user and temperature are not in the prompt.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o03",
+  "description": "Batch questions over one long report placed in the system message.",
+  "trick": "Sees a new user message each time with no growth.",
+  "why_healthy": "An explicit breakpoint after the report writes a prefix that every later question reads.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o04",
+  "description": "Responses API agent with reasoning items, parallel function calls and their outputs.",
+  "trick": "Sees reasoning items and uneven item growth as history edits.",
+  "why_healthy": "Every output item is appended unchanged; reasoning effort and tools are constant.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o05",
+  "description": "Explicit-only Responses calls: breakpoint after the fixed rubric, then per-request time and text.",
+  "trick": "Sees a different timestamped developer message on every call.",
+  "why_healthy": "The explicit breakpoint ends the stable prefix; all volatile content follows it.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o06",
+  "description": "Chat whose user messages each carry the current time and locale.",
+  "trick": "Sees changing clock strings.",
+  "why_healthy": "Each timestamp is appended once and never rewritten.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o07",
+  "description": "Contract triage service: each customer uploads a different document, one call each.",
+  "trick": "Sees long prompts with zero reuse.",
+  "why_healthy": "There is no shared reusable prefix beyond a few words, so misses are unavoidable.",
+  "expected_hits": "none"
+ },
+ {
+  "id": "o08",
+  "description": "Structured extraction with a constant json_schema over many different emails.",
+  "trick": "Flags JSON mode or the varying user input.",
+  "why_healthy": "Schema and system message are identical; an explicit breakpoint ends the system message.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o09",
+  "description": "Responses chat resumed after 50 minutes.",
+  "trick": "Reports the miss after the break.",
+  "why_healthy": "The default 30-minute lifetime has passed; later calls hit again.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o10",
+  "description": "Chat that compacts older turns into a summary once.",
+  "trick": "Sees earlier messages vanish and reports mutation.",
+  "why_healthy": "Deliberate summary; the system message still hits and the new history is reused.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o11",
+  "description": "Responses chat about base64 images supplied in the first turn, verbosity fixed.",
+  "trick": "Thinks base64 payloads change or are uncacheable.",
+  "why_healthy": "Images are replayed identically in an append-only history.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "o12",
+  "description": "Chat with retries, an edited last message and a 20-minute pause.",
+  "trick": "Assumes a 5-minute lifetime, or treats the edited branch as a fault.",
+  "why_healthy": "GPT-5.6 entries live at least 30 minutes; branches share the earlier message boundaries.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "g01",
+  "description": "Function-calling agent with fixed declarations.",
+  "trick": "Sees functionCall/functionResponse parts as irregular history.",
+  "why_healthy": "Implicit caching matches the unchanged leading content; history is append-only.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "g02",
+  "description": "Different questions over one long manual in the first part.",
+  "trick": "Sees a different final part every call.",
+  "why_healthy": "The manual is the leading content; the question comes after it.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "g03",
+  "description": "Several users share one system instruction.",
+  "trick": "Sees unrelated histories alternate.",
+  "why_healthy": "systemInstruction is identical for everyone.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "g04",
+  "description": "Chat with a clock in each new message and changing generationConfig and labels.",
+  "trick": "Flags clock strings, temperature or request labels.",
+  "why_healthy": "Sampling settings and labels are not prompt content; history is append-only.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "g05",
+  "description": "Very short greeting-card line writer.",
+  "trick": "Reports zero cached tokens.",
+  "why_healthy": "The prompts are far below the minimum cacheable size.",
+  "expected_hits": "none"
+ },
+ {
+  "id": "g06",
+  "description": "Two agents alternate: a JSON-mode router and a long-form writer.",
+  "trick": "Sees system instruction flip every call.",
+  "why_healthy": "Each agent's own prefix is stable and reused.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "b01",
+  "description": "Converse chat with a cachePoint after the system text and a moving one after the newest message.",
+  "trick": "Thinks the moving cachePoint block changes history.",
+  "why_healthy": "cachePoint only marks a boundary; earlier content is unchanged and re-read by lookback.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "b02",
+  "description": "Converse tool loop with cachePoint in toolConfig; results as json or text.",
+  "trick": "Sees json and text tool results and an extra cachePoint entry in tools.",
+  "why_healthy": "Tool list is fixed; each result keeps its original form.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "b03",
+  "description": "Batch questions over one document; requestMetadata differs per call.",
+  "trick": "Flags per-request metadata or changing question.",
+  "why_healthy": "requestMetadata is not prompt content; cachePoint follows the shared document.",
+  "expected_hits": "most"
+ },
+ {
+  "id": "b04",
+  "description": "Converse chat with 1h cachePoint on system, 5m on history and a 25-minute pause.",
+  "trick": "Reports the history miss after the pause or the mixed TTLs.",
+  "why_healthy": "1h precedes 5m; the system prefix survives the pause.",
+  "expected_hits": "most"
+ }
+]

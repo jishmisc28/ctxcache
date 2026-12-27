@@ -1,0 +1,54 @@
+# The systems in the published results. Run ./setup_tools.sh first.
+# Paths starting with ./ are relative to this file. Adapter names are looked up in the package.
+
+[[system]]
+name = "none"
+command = ["python", "none.py"]
+
+[[system]]
+name = "provider caching, manual"
+command = ["python", "provider_manual.py"]
+
+[[system]]
+name = "ctxcache 0.4.6 safe"
+command = ["./.tools/ctxcache-0.4.6/bin/python", "ctxcache_tool.py", "safe"]
+
+[[system]]
+name = "ctxcache 0.4.6 optimize"
+ops = ["transform"]
+command = ["./.tools/ctxcache-0.4.6/bin/python", "ctxcache_tool.py", "optimize"]
+
+[[system]]
+name = "ctxcache 0.5.0 observe"
+ops = ["transform"]
+command = ["./.tools/ctxcache-dev/bin/python", "ctxcache_tool.py", "observe"]
+
+[[system]]
+name = "ctxcache 0.5.0 safe"
+command = ["./.tools/ctxcache-dev/bin/python", "ctxcache_tool.py", "safe"]
+
+[[system]]
+name = "ctxcache 0.5.0 optimize"
+ops = ["transform"]
+command = ["./.tools/ctxcache-dev/bin/python", "ctxcache_tool.py", "optimize"]
+
+[[system]]
+name = "prefixwise"
+command = ["./.tools/prefixwise/bin/python", "prefixwise_tool.py", "default"]
+
+[[system]]
+name = "prefixwise strict"
+ops = ["detect"]
+command = ["./.tools/prefixwise/bin/python", "prefixwise_tool.py", "strict"]
+
+[[system]]
+name = "LangChain middleware"
+command = ["./.tools/langchain/bin/python", "langchain_middleware.py"]
+
+[[system]]
+name = "LiteLLM injection"
+command = ["./.tools/litellm/bin/python", "litellm_injection.py"]
+
+[[system]]
+name = "agent-prompt-cache-bench"
+command = ["python", "agent_prompt_cache_bench.py", "./.tools/agent-prompt-cache-bench"]
