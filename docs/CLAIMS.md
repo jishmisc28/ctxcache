@@ -46,7 +46,7 @@ The README is corrected in 0.5.0. The Zenodo record is not yet.
 | 125 broken, 45 healthy, 46 after the fix | SIMULATED | `examples/first-test`, Claude rules read 2026-12-25 | Claude Sonnet 5.6, 3 calls, about 2,400 tokens | One example. Longer sessions save more |
 | About 25% extra for writes nobody reads | List price | 1.25 times input: [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching), 2026-12-25 | | One-hour writes on Claude cost 2 times input |
 | Held-out: 10 of 10 defects, 1 false alarm on 5 | LOCAL | `conformance/results/2026-12-25-heldout-1/receipts.jsonl` | 15 cases | We wrote the cases |
-| prefixwise 72, ctxcache `safe` 74, `optimize` 68, others 78 | SIMULATED | Same file, 12 common cases | | An average over test cases, not a forecast |
+| ctxcache `safe` 74, `optimize` 68, others 78 | SIMULATED | Same file, 12 common cases | | An average over test cases, not a forecast |
 
 ## Older claims, no longer in the README
 

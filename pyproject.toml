@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ctxcache"
-version = "0.5.0"
+version = "0.5.1"
 description = "Find out why your LLM prompt cache is not working. Test any AI agent for prompt caching waste on Claude, OpenAI, Gemini and Bedrock, with no API key."
 readme = "README.md"
 requires-python = ">=3.10"
