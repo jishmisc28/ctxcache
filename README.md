@@ -1,26 +1,53 @@
-# ctxcache: find out why your prompt cache is not working
+# ctxcache
 
 [![CI](https://github.com/jishmisc28/ctxcache/actions/workflows/ci.yml/badge.svg)](https://github.com/jishmisc28/ctxcache/actions)
 [![PyPI version](https://img.shields.io/pypi/v/ctxcache.svg)](https://pypi.org/project/ctxcache/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/jishmisc28/ctxcache/blob/main/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-ctxcache runs your AI agent against a local stand-in for Claude, OpenAI, Gemini, or Bedrock. It shows what your prompt cache wastes, the line that causes it, and whether a fix helps. **No API key, no code change, no proxy.**
+ctxcache checks whether your AI agent's prompt cache is working. If it is not, it shows which part of the prompt breaks it, what that costs, and what to change.
+
+It works with Claude, OpenAI, Gemini, and Amazon Bedrock. You do not need an API key, and you do not change your code.
+
+## What a prompt cache is
+
+An agent sends the same long instructions to the model on every call. Providers keep a copy of that text and charge much less for it the next time, but only if the prompt **starts with exactly the same text**. If something near the top changes, such as the current time, you pay for the whole prompt again. The provider does not report an error.
+
+![Two calls compared. With the time on the first line, the second call pays for the whole prompt again. With the time at the end, the instructions are read from the cache](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/prompt-cache.png)
+
+## How ctxcache works
+
+![Your agent runs as usual. ctxcache answers its model calls on your machine, compares the prompts, and prints a report](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/how-it-works.png)
+
+## Get started
+
+**1. Install it** in the same environment as your agent.
 
 ```bash
 pip install ctxcache
+```
+
+**2. Run your agent through it.** Put `ctxcache test --` in front of the command you normally use.
+
+```bash
 ctxcache test -- python my_agent.py
 ```
 
-![Terminal session: ctxcache test finds the current time on line 1 of an agent's system prompt, and passes after the time is moved to the user message](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-test.gif)
+**3. Read the first line of the result.** It says `CACHE WORKING` or `CACHE BROKEN`.
 
-## Why it matters
+If you do not have an agent at hand, use this small example:
 
-Providers often charge a tenth of the price, or less, for the part of a prompt they have just seen, but only if it starts exactly the same. A clock, a shuffled tool list, or an edited old message silently turns that off. There is no error. On Claude, and on GPT-5.6 and later, you can then pay about 25% more than with no caching at all.
+```bash
+pip install anthropic
+curl -O https://raw.githubusercontent.com/jishmisc28/ctxcache/main/examples/first-test/broken.py
+ctxcache test -- python broken.py
+```
 
-## What it prints
+![Terminal session: the test finds the current time on line 1 of an agent's system prompt, and passes after the time is moved to the user message](https://raw.githubusercontent.com/jishmisc28/ctxcache/main/docs/media/ctxcache-test.gif)
 
-[This small app](https://github.com/jishmisc28/ctxcache/blob/main/examples/first-test/broken.py) has a clock on line 1 of its system prompt:
+## Read the result
+
+This is what the example prints:
 
 ```text
 CACHE BROKEN   anthropic claude-sonnet-5-6
@@ -44,58 +71,81 @@ CACHE BROKEN   anthropic claude-sonnet-5-6
   SIMULATED from https://platform.claude.com/docs/en/build-with-claude/prompt-caching (read 2026-12-08). Not a bill.
 ```
 
-Every token has one price and one reason, so the parts add up. A fix is shown only after it was replayed on your own requests.
+| Part | What it tells you |
+|---|---|
+| `Where` | The place in the prompt that changed, and in which calls |
+| `Fix` | What to change |
+| `Input cost 125` | What the prompts cost compared with no caching, which is always 100. Lower is better. Above 100 means that caching costs you extra |
+| `waste` | The part of the cost you could avoid |
+| `Fix that was tested` | ctxcache made the change on a copy of your requests and worked out the new cost |
 
-## What we found in 20 real agents
+## What it can find
 
-We ran 20 open-source agents and frameworks, unmodified and pinned. **None had a changing clock in its system prompt, the bug most guides warn about.** We found these instead:
+| Problem | What to change |
+|---|---|
+| A time, date, or ID near the top of the prompt | Move it to the end of each new message, and keep it there in the history |
+| Tools sent in a different order | Keep one order |
+| Old messages edited or removed | Add new messages, and leave the old ones as they are |
+| No cache marker sent to Claude | Turn on caching in your framework, or add `cache_control` |
+| A pause longer than the cache lasts | Use the longer cache time |
+| Several sub-agents started at the same moment | Start one first, then the others |
 
-- **Eight send no cache marker to Claude unless you ask:** LangChain, LlamaIndex, Pydantic AI, Strands, Agno, CAMEL, Aider, and Open Interpreter. In five of them, the documented option cut the simulated input cost by 72% to 77%.
-- **A caching option that does nothing** on newer models, and says nothing.
-- **History sent in the wrong order,** which also changes what the model reads.
-- **Skills listed in disk order,** so resuming a session can lose the cache.
-- Codex, OpenCode, CrewAI, deepagents, smolagents, and others were fine.
+[Every problem it can report](https://github.com/jishmisc28/ctxcache/blob/main/docs/DIAGNOSTICS.md) · [Why is my prompt cache not working?](https://github.com/jishmisc28/ctxcache/blob/main/docs/PROMPT_CACHE_NOT_WORKING.md)
 
-Real agents, simulated provider. [Every result, the source line behind it, and how to repeat it](https://github.com/jishmisc28/ctxcache/blob/main/docs/REAL_AGENTS.md)
+## What you can configure
 
-## Test a whole agent session
+### Options for the test
 
-Give the stand-in a list of replies, and your agent runs its real tools through a long session, sub-agents and pauses included:
+Put these before the `--`. For example: `ctxcache test --runs 2 -- python my_agent.py`
+
+| Option | What it does |
+|---|---|
+| `--script FILE` | Gives your agent a list of replies, so it runs a whole session with its tools |
+| `--call-tools` | Answers the first question with a call to your first tool |
+| `--runs N` | Runs your command N times. For programs that make one call per run |
+| `--model MODEL` | Judges the prompts as if they were sent to this model |
+| `--max-waste PERCENT` | Fails when more than this share of the cost could be avoided |
+| `--save FILE` | Saves the requests, with the full prompts, to a file |
+| `--show-text` | Shows up to 60 characters of the text that changed |
+| `--json` | Prints the result as JSON |
+
+With `--script` and `--call-tools`, your own tools really run.
+
+### A session with tools
+
+Without a script, the model's answer is one fixed sentence, so most agents stop after one step. A script says what the model should answer. Save this as `session.json`, with the names of your own tools:
+
+```json
+[
+  {"tool": "find_order", "args": {"order_id": "A-1042"}},
+  {"text": "Order A-1042 can be refunded."}
+]
+```
 
 ```bash
 ctxcache test --script session.json -- python my_agent.py
 ```
 
-It also finds entries that expired in a pause, and sub-agents that started before the first one filled the cache. Try it on a [text-to-SQL agent](https://github.com/jishmisc28/ctxcache/blob/main/examples/text-to-sql) whose cache stays broken after the clock is fixed. [Write a script](https://github.com/jishmisc28/ctxcache/blob/main/docs/QUICKSTART.md#run-a-whole-agent-session)
+[All fields of a script](https://github.com/jishmisc28/ctxcache/blob/main/docs/QUICKSTART.md#run-a-whole-agent-session)
 
-## Keep it fixed in CI
+### A check on every change
+
+The command exits with an error when the cache is broken, so it can run in GitHub Actions:
 
 ```yaml
 - run: pip install ctxcache -r requirements.txt
 - run: ctxcache test --max-waste 10 -- python my_agent.py
 ```
 
-The step fails when something breaks the cache, or when more than 10% of the input cost could have been avoided.
+### Fixes inside your app
 
-## Check that a fix did not change your prompt
-
-This works for any caching tool, not only ctxcache:
-
-```bash
-ctxcache test --save before.jsonl -- python app.py
-ctxcache test --save after.jsonl  -- python app_fixed.py
-ctxcache verify before.jsonl after.jsonl
-```
-
-## Fix it in your app
-
-Change the line yourself, or wrap the client:
+You can change the prompt yourself. Or wrap the client you already use, and ctxcache prepares each request before it is sent:
 
 ```python
 import ctxcache
 from anthropic import Anthropic
 
-client = ctxcache.wrap(Anthropic())  # adds markers, keeps tool order stable
+client = ctxcache.wrap(Anthropic(), mode="safe")
 client.messages.create(
     model="claude-sonnet-5-6",
     max_tokens=200,
@@ -104,34 +154,42 @@ client.messages.create(
 )
 ```
 
-`mode="optimize"` also moves clocks and IDs out of the system prompt. [Modes, OpenAI, Gemini, Bedrock, and when it does not help](https://github.com/jishmisc28/ctxcache/blob/main/docs/WRAP.md)
-
-## Common questions
-
-**Why is `cache_read_input_tokens` always 0?** Usually the start of the prompt changes, the prompt is too short, or no marker was sent. `ctxcache test` tells you which. [All causes and fixes](https://github.com/jishmisc28/ctxcache/blob/main/docs/PROMPT_CACHE_NOT_WORKING.md)
-
-**I moved the timestamp to the end. Is that enough?** Not always. On Claude, if the marker sits on the timestamp, a 40-call session costs nearly as much as no caching (96 of 100, simulated). Marking the block before it brings that to 10. [The experiment](https://github.com/jishmisc28/ctxcache/blob/main/docs/TIMESTAMP_AT_THE_END.md)
-
-**Does it send my prompts anywhere?** No. `ctxcache test` answers every model call on your machine. Your agent's own tools do run, and may use the network.
-
-**Are the numbers real?** `ctxcache test` simulates each provider's published rules, so treat its costs as an estimate. On 235 real Claude calls it predicted hit or miss correctly every time. In those calls, moving a clock cut input cost by 58% on Haiku 5.5 and 49% on Sonnet 5.6. They ran through Claude Code, which sets its own markers. We have not yet checked OpenAI, Gemini, or ctxcache's own markers on Claude with live calls. [Method and receipts](https://github.com/jishmisc28/ctxcache/blob/main/docs/LAB_FINDINGS.md)
-
-**Is it a response cache like GPTCache, or a KV cache like LMCache?** No. It is about the prompt cache your model provider runs. [The difference](https://github.com/jishmisc28/ctxcache/blob/main/docs/CONCEPTS.md)
-
-## How it compares
-
-| You want | Use |
+| Mode | What it does to your requests |
 |---|---|
-| To test an agent before release, with no key and no traffic | ctxcache |
-| To know that a caching tool did not change your prompt | ctxcache |
-| To watch live traffic through a proxy, or self-hosted models | [prefixwise](https://github.com/tejachavali/prefixwise) |
-| The cost of cache misses in Claude Code or Codex logs you already have | prefixwise or cachonomics |
-| Caching for a stable prompt in LangChain or LiteLLM | Their own option |
+| `observe` | Changes nothing. Records what the cache does |
+| `safe` (default) | Keeps the tool order the same and adds cache markers. Your text is not edited |
+| `optimize` | The same as `safe`, and moves lines with a time or an ID out of the system prompt |
 
-In a blind test of 30 broken and 30 healthy sessions, written by an AI agent without access to our code, ctxcache found 25 and raised 1 false alarm, with `--max-waste 10`. [All results, and where others do better](https://github.com/jishmisc28/ctxcache/blob/main/docs/BENCHMARK.md)
+[Examples for OpenAI and Bedrock, and more about the modes](https://github.com/jishmisc28/ctxcache/blob/main/docs/WRAP.md)
+
+## Check that a fix kept your prompt
+
+Save the requests before and after a change, and compare them:
+
+```bash
+ctxcache test --save before.jsonl -- python my_agent.py
+ctxcache test --save after.jsonl  -- python my_agent_fixed.py
+ctxcache verify before.jsonl after.jsonl
+```
+
+## What it works with
+
+| | |
+|---|---|
+| **Providers** | Anthropic Messages, OpenAI Chat and Responses, Gemini, Bedrock Converse |
+| **Languages** | Python, and the Anthropic, OpenAI, and Gemini SDKs for TypeScript |
+| **Frameworks** | Those that use these SDKs. We ran it on 20, including LangChain, LlamaIndex, CrewAI, and Pydantic AI. [Results](https://github.com/jishmisc28/ctxcache/blob/main/docs/REAL_AGENTS.md) |
+| **Not supported** | Bedrock `converse_stream` in `ctxcache test`, WebSocket APIs, and clients with a fixed server address |
+
+## Limits
+
+- The costs are calculated from the providers' published rules. They are an estimate, not your bill.
+- On 235 real Claude calls, the calculation was right every time about whether the cache was used. OpenAI and Gemini have not been checked with real calls.
+- The markers that `ctxcache.wrap` adds for Claude have not been checked with real calls.
+- `ctxcache test` sends nothing to a provider. Your agent's own tools can still use the network.
+
+[All limits](https://github.com/jishmisc28/ctxcache/blob/main/docs/LIMITS.md) · [Where each number comes from](https://github.com/jishmisc28/ctxcache/blob/main/docs/CLAIMS.md)
 
 ## More
 
-[Quickstart](https://github.com/jishmisc28/ctxcache/blob/main/docs/QUICKSTART.md) · [What the results mean](https://github.com/jishmisc28/ctxcache/blob/main/docs/DIAGNOSTICS.md) · [Provider rules](https://github.com/jishmisc28/ctxcache/blob/main/docs/PROVIDERS.md) · [Limits](https://github.com/jishmisc28/ctxcache/blob/main/docs/LIMITS.md) · [Source of every number here](https://github.com/jishmisc28/ctxcache/blob/main/docs/CLAIMS.md) · [Contributing](https://github.com/jishmisc28/ctxcache/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/jishmisc28/ctxcache/blob/main/CHANGELOG.md)
-
-If ctxcache got your agent wrong, [tell us](https://github.com/jishmisc28/ctxcache/issues). A wrong result is the most useful report we can get.
+[Quickstart](https://github.com/jishmisc28/ctxcache/blob/main/docs/QUICKSTART.md) · [Provider rules](https://github.com/jishmisc28/ctxcache/blob/main/docs/PROVIDERS.md) · [Changelog](https://github.com/jishmisc28/ctxcache/blob/main/CHANGELOG.md) · [Contributing](https://github.com/jishmisc28/ctxcache/blob/main/CONTRIBUTING.md) · [Report a problem](https://github.com/jishmisc28/ctxcache/issues)

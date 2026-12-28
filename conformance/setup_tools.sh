@@ -13,7 +13,6 @@ make_env() { # name, packages...
 
 make_env ctxcache-dev -e .. "anthropic==2.25.0" "openai==3.76.1" &
 make_env ctxcache-0.4.6 "ctxcache==0.4.6" &
-make_env prefixwise "prefixwise==0.19.0" "anthropic==2.25.0" "openai==3.76.1" &
 make_env langchain "langchain==1.7.1" "langchain-anthropic==1.9.3" &
 make_env litellm "litellm==1.115.1" &
 wait

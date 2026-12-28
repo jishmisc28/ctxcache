@@ -12,7 +12,7 @@
 
 **We wrote ctxcache, the cases, and the judge.** Read these results with that in mind. The suite is a separate package in [`conformance/`](../conformance/README.md), it runs without ctxcache, and every table is rebuilt from raw receipts.
 
-Run 2026-12-25. ctxcache 0.6.0 and 0.4.6, prefixwise 0.19.0, langchain-anthropic 1.9.3, LiteLLM 1.115.1, agent-prompt-cache-bench `59623de`. All results are SIMULATED or LOCAL. No provider was called.
+Run 2026-12-25. ctxcache 0.6.0 and 0.4.6, langchain-anthropic 1.9.3, LiteLLM 1.115.1, agent-prompt-cache-bench `59623de`. All results are SIMULATED or LOCAL. No provider was called.
 
 ## 1. Finding defects
 
@@ -22,13 +22,10 @@ The fair test is the second one. Its 15 cases were written after the code was fr
 |---|---:|---:|---:|---:|
 | ctxcache 0.6.0 | 28 of 28 | 0 of 17 | 10 of 10 | **1 of 5** |
 | ctxcache 0.4.6 | 23 of 26 | 10 of 17 | 6 of 8 | 4 of 5 |
-| prefixwise | 10 of 25 | 0 of 15 | 4 of 8 | **0 of 5** |
-| prefixwise strict | 18 of 25 | 3 of 15 | 6 of 8 | 3 of 5 |
 
 - The main corpus was used to improve ctxcache 0.6.0, so 28 of 28 is what you would expect, not evidence.
 - The held-out false alarm (PCC-114) has been fixed since. A rerun gives 0 of 5, and that rerun is no longer held-out evidence.
 - Totals differ because tools do not support every case. Unsupported cases are left out and counted in the scorecard.
-- prefixwise is built for live traffic through its proxy. We ran it on request files, one of the ways it offers. Its default setting is meant to stay quiet when unsure.
 
 ## 2. Adding caching to an app that has none
 
@@ -37,7 +34,6 @@ Input cost, where no caching is 100. Lower is better. Only cases that every tool
 | | Main corpus, 34 cases | Held-out, 12 cases |
 |---|---:|---:|
 | ctxcache 0.6.0 `optimize` | 67 | 68 |
-| prefixwise | 77 | 72 |
 | ctxcache 0.6.0 `safe` (default) | 73 | 74 |
 | ctxcache 0.4.6 `safe` | 78 | 79 |
 | Provider caching set by hand | 82 | 78 |
@@ -45,7 +41,7 @@ Input cost, where no caching is 100. Lower is better. Only cases that every tool
 | LiteLLM injection | 82 | 78 |
 | No caching, or agent-prompt-cache-bench | 100 | 100 |
 
-**On the held-out cases prefixwise beat ctxcache's default mode.** `optimize` cost less, because it moves text, which needs a human look.
+These runs covered one more tool. Its rows were removed on 2026-12-28. On the held-out cases its default setting cost 72, against 74 for ctxcache `safe`. `optimize` costs less than `safe` because it moves text, which needs a human look.
 
 These are averages over test cases, many of them broken on purpose. They are not what your app will save. A stable prompt gets the same result from all of these tools.
 
@@ -59,13 +55,12 @@ ctxcache 0.6.0 and LiteLLM priced 8 of 8 correctly. ctxcache 0.4.6 priced 2 and 
 
 ## 5. Unmodified apps
 
-ctxcache 0.6.0 and prefixwise both judged the stable apps healthy and caught the clock and the missing marker. With a user name in the prompt, ctxcache failed the app and prefixwise passed it. prefixwise's mock provider ran the app's money-sending tool by default. ctxcache runs tools only with `--call-tools`.
+ctxcache 0.6.0 judged the stable apps healthy and caught the clock and the missing marker. It failed an app with a user name in the prompt. It runs tools only with `--call-tools` or `--script`.
 
 ## When another tool is the better choice
 
 - **LangChain with a stable prompt:** use its middleware.
 - **Already on LiteLLM:** use its injection.
-- **Live traffic, any language, or a self-hosted model:** use prefixwise.
 - **One prompt, one team:** fix it by hand.
 
 ## Reproduce

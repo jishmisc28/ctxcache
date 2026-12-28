@@ -1,6 +1,6 @@
 # How ctxcache compares
 
-This page explains the kinds of cache. For the closest tools see [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md), and for results [BENCHMARK.md](BENCHMARK.md).
+This page explains the kinds of cache. For test results see [BENCHMARK.md](BENCHMARK.md).
 
 Read 2026-12-24 from each project's own pages. Numbers in quotes are the projects' claims. We have not reproduced them, and they cannot be compared with each other, because each measures a different thing.
 
@@ -10,7 +10,7 @@ Read 2026-12-24 from each project's own pages. Numbers in quotes are the project
 |---|---|---|---|---|
 | Response cache | A finished answer, for the same or a similar question | No | You | GPTCache, vCache |
 | Provider prompt cache | The provider's work on the start of the prompt | Yes | The provider | Anthropic, OpenAI, Gemini, Bedrock |
-| Prompt layout and measurement | Nothing itself. It helps the layer above hit | Yes | You, in the client | ctxcache, prefixwise, LangChain's Anthropic middleware, LiteLLM's marker injection |
+| Prompt layout and measurement | Nothing itself. It helps the layer above hit | Yes | You, in the client | ctxcache, LangChain's Anthropic middleware, LiteLLM's marker injection |
 | Inference engine cache | Attention state on your GPUs | Yes | You, if you host the model | vLLM, SGLang, LMCache |
 
 These layers stack. A response cache can sit in front of ctxcache, and a stable prompt also helps a self-hosted engine.
@@ -24,8 +24,6 @@ These layers stack. A response cache can sit in front of ctxcache, and a stable 
 ctxcache never returns a stored answer, so it cannot save as much on repeated questions. It also cannot serve a stale or mismatched one.
 
 ## The same layer as ctxcache
-
-**[prefixwise](https://github.com/tejachavali/prefixwise)** is the closest project. It names one cause for each miss with its cost, and it has a proxy, an in-process wrapper, a LiteLLM callback, and a CI gate. That is wider reach than ctxcache has. Its README reports agreement with Anthropic's own miss reason in "32 of 32" cases. We have since run both on the same cases: see [BENCHMARK.md](BENCHMARK.md).
 
 **[LangChain's Anthropic middleware](https://docs.langchain.com/oss/python/integrations/middleware/anthropic)** places cache markers. If you use LangChain with a stable prompt, it is enough. Its page describes no ledger and no handling of changing text.
 

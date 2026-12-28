@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+Documentation only. The code behaves as in 0.5.0.
+
+- New README: install, first run, how to read the result, and every option in one place, with two diagrams.
+- The pages that compared ctxcache with similar tools are gone. The benchmark no longer includes one of the tools it ran.
+
 ## 0.5.0
 
 Everything since 0.4.6. While it was being built, parts of this version were called 0.6.0 and 0.8.0. Some recorded results carry those names.

@@ -33,15 +33,6 @@ ops = ["transform"]
 command = ["./.tools/ctxcache-dev/bin/python", "ctxcache_tool.py", "optimize"]
 
 [[system]]
-name = "prefixwise"
-command = ["./.tools/prefixwise/bin/python", "prefixwise_tool.py", "default"]
-
-[[system]]
-name = "prefixwise strict"
-ops = ["detect"]
-command = ["./.tools/prefixwise/bin/python", "prefixwise_tool.py", "strict"]
-
-[[system]]
 name = "LangChain middleware"
 command = ["./.tools/langchain/bin/python", "langchain_middleware.py"]
 
